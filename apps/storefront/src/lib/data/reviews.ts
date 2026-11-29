@@ -82,3 +82,32 @@ export const getProductReviews = async (
     return EMPTY_REVIEWS
   }
 }
+
+export type ReviewQueueItem = {
+  id: string
+  order_id: string
+  order_group_id: string | null
+  product_id: string
+  title: string
+  seller: string
+  thumbnail: string | null
+  delivered_at: string
+}
+
+/** Delivered order items the customer has not reviewed yet (max 10). */
+export const getReviewQueue = async (): Promise<ReviewQueueItem[]> => {
+  try {
+    const res = await fetch(`${BACKEND_URL}/store/review-queue`, {
+      headers: {
+        'x-publishable-api-key': PUBLISHABLE_KEY,
+        ...(await getAuthHeaders()),
+      },
+      cache: 'no-store',
+    })
+    if (!res.ok) return []
+    const data = (await res.json()) as { items?: ReviewQueueItem[] }
+    return data.items ?? []
+  } catch {
+    return []
+  }
+}

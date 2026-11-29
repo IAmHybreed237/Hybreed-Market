@@ -1,0 +1,5 @@
+import { Stack } from "expo-router";
+
+export default function SecondhandLayout() {
+  return <Stack screenOptions={{ headerShown: false }} />;
+}

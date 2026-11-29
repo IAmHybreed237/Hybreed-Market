@@ -6,6 +6,7 @@ const PushSubscription = model.define("push_subscription", {
   p256dh: model.text(),
   auth: model.text(),
   customer_id: model.text().nullable(),
+  seller_id: model.text().nullable(),
   user_agent: model.text().nullable(),
 })
 

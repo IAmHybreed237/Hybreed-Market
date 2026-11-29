@@ -1,6 +1,7 @@
 import { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { sendPush } from "../lib/push"
+import { notify } from "../lib/notify"
 
 /**
  * Sends a push to the customer when a fulfillment is created for their order.
@@ -33,6 +34,16 @@ export default async function orderShippedPush({
       },
       { customerId: order.customer_id }
     )
+
+    await notify(container, {
+      customer_id: order.customer_id,
+      type: "shipping",
+      title: "Order on the way",
+      body: `Your Hybreed order${
+        order.display_id ? ` #${order.display_id}` : ""
+      } has been shipped.`,
+      link: "/user/orders",
+    })
   } catch (e) {
     const logger = container.resolve("logger")
     logger.error(`Failed to send shipped push for ${fulfillmentId}: ${e}`)

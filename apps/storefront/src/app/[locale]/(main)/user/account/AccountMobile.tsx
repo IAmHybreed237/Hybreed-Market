@@ -90,6 +90,8 @@ const ACHIEVEMENTS = [
 type ReviewItem = {
   id: string
   orderId: string
+  orderGroupId?: string | null
+  productId: string
   title: string
   seller: string
   thumbnail: string | null
@@ -117,6 +119,7 @@ export const AccountMobile = ({
   const [activeAchievement, setActiveAchievement] = useState<(typeof ACHIEVEMENTS)[number] | null>(null)
   const [rating, setRating] = useState(0)
   const [reviewText, setReviewText] = useState("")
+  const [submitting, setSubmitting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   // Mobile-only page: bounce desktop to the profile page.
@@ -140,12 +143,36 @@ export const AccountMobile = ({
 
   const visibleItems = items.filter((i) => !hidden.has(i.id))
 
-  const submitReview = () => {
-    // No reviews backend yet - this removes the card client-side only.
-    if (activeItem) setHidden((s) => new Set(s).add(activeItem.id))
-    setSheet(null)
-    toast.success?.({ title: "Thanks for your review" } as never) ??
-      toast({ title: "Thanks for your review" } as never)
+  const submitReview = async () => {
+    if (!activeItem || rating === 0 || submitting) return
+    setSubmitting(true)
+    try {
+      const res = await fetch("/api/reviews/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: activeItem.orderId,
+          product_id: activeItem.productId,
+          rating,
+          customer_note: reviewText.trim() || null,
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        toast.error({
+          title: "Could not send review",
+          description: data?.message ?? undefined,
+        })
+        return
+      }
+      setHidden((s) => new Set(s).add(activeItem.id))
+      setSheet(null)
+      toast.success({ title: "Thanks for your review" })
+    } catch {
+      toast.error({ title: "Could not send review" })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const hideItem = () => {
@@ -158,7 +185,7 @@ export const AccountMobile = ({
 
   return (
     <div
-      className="md:hidden min-h-screen"
+      className="hb-account-root md:hidden min-h-screen"
       style={
         {
           "--page-bg": "#F5F5F7",
@@ -173,6 +200,8 @@ export const AccountMobile = ({
         } as React.CSSProperties
       }
     >
+      <style>{`@media (prefers-reduced-motion: reduce){.hb-account-root *{transition:none !important;animation:none !important}}`}</style>
+
       {/* A) PROFILE HEADER */}
       <div
         className="rounded-b-[28px] pb-4"
@@ -295,7 +324,7 @@ export const AccountMobile = ({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={item.thumbnail} alt="" loading="lazy" className="w-[99px] h-[132px] rounded-2xl object-cover bg-white" />
                 ) : (
-                  <div className="w-[99px] h-[132px] rounded-2xl" style={{ background: "var(--tile)" }} />
+                  <div className="w-[99px] h-[132px] rounded-2xl animate-pulse" style={{ background: "var(--tile)" }} />
                 )}
                 <div className="flex-1 min-w-0 flex flex-col">
                   <div className="flex items-start justify-between">
@@ -349,7 +378,7 @@ export const AccountMobile = ({
                 <button className="w-full h-12 text-left text-lg" style={{ color: "var(--text)" }} onClick={hideItem}>
                   Don&apos;t ask about this item
                 </button>
-                <LocalizedClientLink href={`/user/orders/${activeItem.orderId}`} className="block h-12 leading-[48px] text-lg" style={{ color: "var(--text)" }}>
+                <LocalizedClientLink href={`/user/orders/${activeItem.orderGroupId ?? activeItem.orderId}`} className="block h-12 leading-[48px] text-lg" style={{ color: "var(--text)" }}>
                   View order
                 </LocalizedClientLink>
               </div>
@@ -408,10 +437,10 @@ export const AccountMobile = ({
                 </button>
                 <button
                   className="mt-4 h-12 w-full rounded-3xl bg-[#2563EB] text-white font-semibold disabled:opacity-50"
-                  disabled={rating === 0}
+                  disabled={rating === 0 || submitting}
                   onClick={submitReview}
                 >
-                  Send review
+                  {submitting ? "Sending…" : "Send review"}
                 </button>
               </div>
             )}

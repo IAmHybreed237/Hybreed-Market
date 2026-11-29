@@ -415,7 +415,7 @@ export async function confirmNotchPayInstallment(
   if (result.allPaid) {
     await maybeCompletePlan(scope, input.planId)
   }
-  return { status: "paid", result }
+  return { status: "paid", result, transaction: txn }
 }
 
 /* ------------------------------------------------------------------ */

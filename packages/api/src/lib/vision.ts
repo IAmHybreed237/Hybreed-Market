@@ -19,7 +19,11 @@ const loadEmbedding = () => {
   if (!_emb) {
     _emb = (async () => {
       const { pipeline } = await import("@huggingface/transformers")
-      return pipeline("image-feature-extraction" as never, "Xenova/clip-vit-base-patch32" as never)
+      return pipeline(
+        "image-feature-extraction" as never,
+        "Xenova/clip-vit-base-patch32" as never,
+        { dtype: "q8" } as never,
+      )
     })()
   }
   return _emb
@@ -31,8 +35,14 @@ const loadDetection = () => {
     _detCls = (async () => {
       const { pipeline } = await import("@huggingface/transformers")
       const [det, cls] = await Promise.all([
-        pipeline("object-detection" as never, "Xenova/yolos-tiny" as never),
-        pipeline("zero-shot-image-classification" as never, "Xenova/clip-vit-base-patch32" as never),
+        pipeline("object-detection" as never, "Xenova/yolos-tiny" as never, {
+          dtype: "q8",
+        } as never),
+        pipeline(
+          "zero-shot-image-classification" as never,
+          "Xenova/clip-vit-base-patch32" as never,
+          { dtype: "q8" } as never,
+        ),
       ])
       return { det, cls }
     })()
@@ -42,8 +52,11 @@ const loadDetection = () => {
 
 const toImage = async (input: string | Buffer) => {
   const { RawImage } = await import("@huggingface/transformers")
-  const source =
-    typeof input === "string"
+  const dataUri =
+    typeof input === "string" ? input.match(/^data:[^;]+;base64,(.+)$/s) : null
+  const source = dataUri
+    ? new Blob([Buffer.from(dataUri[1], "base64")])
+    : typeof input === "string"
       ? input
       : new Blob([input as unknown as BlobPart])
   return RawImage.read(source)
@@ -62,13 +75,34 @@ export const detectComponents = async (image: string | Buffer) => {
   const img = await toImage(image)
   const detections: Det[] = await det(img, { threshold: 0.35, percentage: true } as never)
 
+  const boxes = detections.slice(0, 8).map((d) => d.box)
+  if (!boxes.length) {
+    return { width: img.width, height: img.height, components: [] }
+  }
+
+  // One batched classify call for all crops — encodes the candidate labels
+  // once instead of re-embedding them per detection.
+  const crops = await Promise.all(
+    boxes.map(({ xmin, ymin, xmax, ymax }) =>
+      img.crop([
+        Math.round(xmin * img.width),
+        Math.round(ymin * img.height),
+        Math.round(xmax * img.width),
+        Math.round(ymax * img.height),
+      ]),
+    ),
+  )
+  const classified: { label: string; score: number }[][] = (await cls(
+    crops,
+    FASHION_LABELS,
+  )) as never
+
   const seen = new Map<string, { label: string; x: number; y: number; score: number; box: { x: number; y: number; w: number; h: number } }>()
 
-  for (const d of detections.slice(0, 8)) {
-    const { xmin, ymin, xmax, ymax } = d.box
-    const crop = await img.crop([xmin, ymin, xmax, ymax])
-    const [best] = await cls(crop, FASHION_LABELS)
+  for (let i = 0; i < boxes.length; i++) {
+    const best = classified[i]?.[0]
     if (!best || best.score < 0.25) continue
+    const { xmin, ymin, xmax, ymax } = boxes[i]
 
     const label = best.label
     const prev = seen.get(label)
@@ -124,6 +158,12 @@ export const embedImagesMean = async (urls: string[]): Promise<number[] | null> 
 
 export const cosine = (a: number[], b: number[]) => {
   let dot = 0
-  for (let i = 0; i < a.length; i++) dot += a[i] * b[i]
-  return dot // both vectors are L2-normalized
+  let na = 0
+  let nb = 0
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i]
+    na += a[i] * a[i]
+    nb += b[i] * b[i]
+  }
+  return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1)
 }

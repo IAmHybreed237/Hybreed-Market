@@ -1,10 +1,15 @@
 import { MedusaService } from "@medusajs/framework/utils"
 import Auction from "./models/auction"
 import Bid from "./models/bid"
+import AuctionComment from "./models/comment"
 
 export const AUCTION_MODULE = "auction"
 
-class AuctionModuleService extends MedusaService({ Auction, Bid }) {
+class AuctionModuleService extends MedusaService({
+  Auction,
+  Bid,
+  AuctionComment,
+}) {
   /**
    * Recomputes the standing price and leader for an auction using
    * second-price (proxy) semantics:

@@ -1,0 +1,242 @@
+import { router } from "expo-router";
+import { Image } from "expo-image";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { CssGradient } from "./CssGradient";
+
+const bannerMobile = require("../../assets/img/hero/banner-mobile.png");
+
+const SLIDES = [
+  {
+    kind: "image" as const,
+    heading: "Big sale - up to 50% off",
+    href: "/categories",
+  },
+  {
+    kind: "gradient" as const,
+    heading: "Your money stays protected",
+    bg: {
+      angle: 120,
+      stops: [
+        { offset: 0, color: "#1d4ed8" },
+        { offset: 0.55, color: "#2563eb" },
+        { offset: 1, color: "#3b82f6" },
+      ],
+    },
+    href: "/categories",
+  },
+  {
+    kind: "gradient" as const,
+    heading: "Sell where you already sell",
+    bg: {
+      angle: 120,
+      stops: [
+        { offset: 0, color: "#1e3a8a" },
+        { offset: 0.55, color: "#1d4ed8" },
+        { offset: 1, color: "#2563eb" },
+      ],
+    },
+    href: "/seller",
+  },
+  {
+    kind: "gradient" as const,
+    heading: "Pay small small",
+    bg: {
+      angle: 120,
+      stops: [
+        { offset: 0, color: "#1e40af" },
+        { offset: 0.55, color: "#3b82f6" },
+        { offset: 1, color: "#60a5fa" },
+      ],
+    },
+    href: "/categories",
+  },
+  {
+    kind: "gradient" as const,
+    heading: "Timed auctions are coming",
+    bg: {
+      angle: 120,
+      stops: [
+        { offset: 0, color: "#172554" },
+        { offset: 0.55, color: "#1e3a8a" },
+        { offset: 1, color: "#1d4ed8" },
+      ],
+    },
+    href: "/categories",
+  },
+];
+
+const REAL_SLIDE_COUNT = SLIDES.length;
+// web loops slides + a clone of slide 0 for the silent wrap-around
+const LOOPED = [...SLIDES, SLIDES[0]];
+
+const goTo = (href: string) => {
+  if (href === "/seller") {
+    router.push("/sell");
+  } else {
+    router.push("/(tabs)/catalog");
+  }
+};
+
+const SlideContent = ({ slide }: { slide: (typeof LOOPED)[number] }) => {
+  if (slide.kind === "image") {
+    return (
+      <Pressable
+        style={styles.slideInner}
+        onPress={() => goTo(slide.href)}
+        accessibilityLabel={`Advertisement: ${slide.heading}`}
+      >
+        <Image
+          source={bannerMobile}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
+        <View style={styles.adBadge} pointerEvents="none">
+          <Text style={styles.adText}>Ad</Text>
+        </View>
+      </Pressable>
+    );
+  }
+  return (
+    <Pressable
+      style={styles.slideInner}
+      onPress={() => goTo(slide.href)}
+      accessibilityLabel={slide.heading}
+    >
+      <CssGradient angle={slide.bg.angle} stops={slide.bg.stops} />
+      <View style={styles.headingWrap} pointerEvents="none">
+        <Text style={styles.heading}>{slide.heading}</Text>
+      </View>
+    </Pressable>
+  );
+};
+
+export const HeroCarousel = () => {
+  const { width } = useWindowDimensions();
+  const slideWidth = width;
+  const slideHeight = ((width - 12) * 400) / 750;
+  const [index, setIndex] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const listRef = useRef<FlatList<(typeof LOOPED)[number]>>(null);
+
+  const scrollTo = useCallback(
+    (i: number, animated = true) => {
+      listRef.current?.scrollToIndex({ index: i, animated });
+    },
+    []
+  );
+
+  // auto-advance every 7s, resets on slide change, pauses while dragging
+  useEffect(() => {
+    if (dragging) return;
+    const t = setTimeout(() => {
+      scrollTo((index + 1) % LOOPED.length);
+    }, 7000);
+    return () => clearTimeout(t);
+  }, [index, dragging, scrollTo]);
+
+  const onMomentumScrollEnd = useCallback(
+    (e: { nativeEvent: { contentOffset: { x: number } } }) => {
+      const i = Math.round(e.nativeEvent.contentOffset.x / slideWidth);
+      setIndex(i);
+      if (i === REAL_SLIDE_COUNT) {
+        // silently snap back to slide 0 after reaching the clone
+        requestAnimationFrame(() => {
+          listRef.current?.scrollToOffset({ offset: 0, animated: false });
+          setIndex(0);
+        });
+      }
+    },
+    [slideWidth]
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: (typeof LOOPED)[number] }) => (
+      <View style={{ width: slideWidth, height: slideHeight }}>
+        <SlideContent slide={item} />
+      </View>
+    ),
+    [slideWidth, slideHeight]
+  );
+
+  return (
+    <View style={styles.section}>
+      <FlatList
+        ref={listRef}
+        data={LOOPED}
+        keyExtractor={(item, i) => `${item.heading}-${i}`}
+        renderItem={renderItem}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        getItemLayout={(_, i) => ({
+          length: slideWidth,
+          offset: slideWidth * i,
+          index: i,
+        })}
+        onMomentumScrollBegin={() => setDragging(true)}
+        onMomentumScrollEnd={e => {
+          setDragging(false);
+          onMomentumScrollEnd(e);
+        }}
+        onScrollBeginDrag={() => setDragging(true)}
+        onScrollEndDrag={e => {
+          if (!e.nativeEvent.velocity?.x) setDragging(false);
+        }}
+        initialNumToRender={3}
+        windowSize={3}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  section: {
+    width: "100%",
+  },
+  slideInner: {
+    flex: 1,
+    marginHorizontal: 6,
+    borderRadius: 16,
+    overflow: "hidden",
+    backgroundColor: "#1d4ed8",
+  },
+  headingWrap: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    width: "75%",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+  },
+  heading: {
+    fontSize: 24,
+    fontWeight: "800",
+    lineHeight: 30,
+    color: "#FFFFFF",
+  },
+  adBadge: {
+    position: "absolute",
+    bottom: 8,
+    right: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 5,
+    backgroundColor: "rgba(0,0,0,0.35)",
+  },
+  adText: {
+    fontSize: 10,
+    fontWeight: "500",
+    lineHeight: 10,
+    letterSpacing: 0.2,
+    color: "rgba(255,255,255,0.9)",
+  },
+});

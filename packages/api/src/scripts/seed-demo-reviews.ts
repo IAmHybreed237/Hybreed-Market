@@ -29,8 +29,27 @@ const AUTHORS = [
 type Media = { type: "image" | "video"; url: string; thumb?: string }
 type Seed = { author: number; rating: number; lang: "fr" | "en"; text: string; days: number; media?: Media[]; variant?: number; edited?: boolean }
 
-const img = (url: string): Media => ({ type: "image", url })
+const STATIC =
+  process.env.FILE_BACKEND_URL ?? "http://localhost:9000/static"
+
+const img = (url: string): Media => ({
+  type: "image",
+  url: url.startsWith("/") ? `${STATIC}${url}` : url,
+})
 const vid: Media = { type: "video", url: VIDEO, thumb: VIDEO_THUMB }
+
+const DR = `${STATIC}/images/demo-reviews`
+const PHOTOS = [
+  `${DR}/review-photo.jpg`,
+  "/images/noellys-bodywave/bodywave-1.png",
+  "/images/noellys-bodywave/bodywave-2.jpg",
+]
+const dimg = (i = 0): Media => img(PHOTOS[i % PHOTOS.length])
+const dvid = (n: number): Media => ({
+  type: "video",
+  url: `${DR}/review-video-${n}.mp4`,
+  thumb: `${DR}/video-${n}.jpg`,
+})
 
 const PRODUCTS: { handle: string; reviews: Seed[] }[] = [
   {
@@ -52,6 +71,17 @@ const PRODUCTS: { handle: string; reviews: Seed[] }[] = [
       { author: 7, rating: 4, lang: "en", days: 7, variant: 0, text: "Good band, the velcro is strong. I wish it came in more colours." },
       { author: 3, rating: 5, lang: "fr", days: 11, edited: true, variant: 1, text: "Je l'utilise pour toutes mes perruques maintenant, ça change tout. Livraison en 24h.", media: [vid, img("/images/noellys-wigband/band-3.png")] },
       { author: 1, rating: 5, lang: "en", days: 16, variant: 1, text: "Affordable and it does the job. Comfortable even for long hours." },
+    ],
+  },
+  {
+    handle: "noellys-hair-blend-body-wave-lace-front",
+    reviews: [
+      { author: 0, rating: 5, lang: "fr", days: 1, edited: true, text: "La perruque est exactement comme sur les photos, les ondulations sont superbes et la dentelle frontale est indétectable. Je l'ai mise pendant 10 heures sans aucune gêne. Livraison rapide.", media: [dvid(1), dimg(0)] },
+      { author: 1, rating: 5, lang: "en", days: 3, text: "This wig is honestly the best I've had. The body wave holds its shape beautifully and the hairline melts into my skin. Worth every franc.", media: [dvid(2), dimg(1)] },
+      { author: 2, rating: 4, lang: "fr", days: 5, text: "Très belle qualité de cheveux, doux et soyeux. Seul bémol : elle est un peu dense au début, mais après un shampooing elle est parfaite." },
+      { author: 3, rating: 5, lang: "en", days: 8, text: "I wore it to a wedding in Douala and everyone asked where I got it. The lace front looks completely natural in photos too.", media: [dvid(3)] },
+      { author: 4, rating: 4, lang: "fr", days: 12, text: "Bonne perruque, le volume est incroyable. Attention juste à la stocker sur un support pour garder la forme des ondulations." },
+      { author: 5, rating: 5, lang: "en", days: 18, text: "Easy to install, comfy all day, and the curls bounce back even after washing. Buying a second one in a different style.", media: [dimg(2), dimg(0)] },
     ],
   },
 ]

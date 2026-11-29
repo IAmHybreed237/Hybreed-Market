@@ -1,33 +1,53 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { AUCTION_MODULE } from "../../../../modules/auction/service"
 
-const maskBidder = (id: string) =>
-  id.length <= 6 ? `${id.slice(0, 2)}***` : `${id.slice(0, 6)}***${id.slice(-2)}`
-
 /**
- * GET /store/auctions/:id - auction detail with recent bid history
- * (bidder ids masked for privacy).
+ * GET /store/auctions/:id - fetch a single auction by ID with enrichment.
+ * Enriches with bid_count, product summary, and seller summary.
  */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const service = req.scope.resolve(AUCTION_MODULE)
-  const id = req.params.id
+  const { id } = req.params
+  const service = req.scope.resolve(AUCTION_MODULE) as any
+  const query = req.scope.resolve("query") as any
 
-  const auction = await service.retrieveAuction(id).catch(() => null)
-  if (!auction || ["draft", "canceled"].includes(auction.status)) {
+  const auction = await service.retrieveAuction(id)
+  if (!auction) {
     res.status(404).json({ message: "Auction not found" })
     return
   }
 
-  const bids = await service.listBids(
-    { auction_id: id },
-    { order: { created_at: "DESC" }, take: 50 }
-  )
+  // bid count
+  const bids = await service.listBids({ auction_id: id }, { select: ["id"] })
+  const bidCount = bids.length
+
+  // product summary
+  let product = null
+  if (auction.product_id) {
+    const { data: products } = await query.graph({
+      entity: "product",
+      fields: ["id", "title", "handle", "thumbnail", "images.url"],
+      filters: { id: auction.product_id },
+    })
+    product = products[0] ?? null
+  }
+
+  // seller summary
+  let seller = null
+  if (auction.seller_id) {
+    const { data: sellers } = await query.graph({
+      entity: "seller",
+      fields: ["id", "name", "handle"],
+      filters: { id: auction.seller_id },
+    })
+    seller = sellers[0] ?? null
+  }
 
   res.json({
-    auction,
-    bids: bids.map((b) => ({
-      ...b,
-      bidder_id: maskBidder(b.bidder_id),
-    })),
+    auction: {
+      ...auction,
+      bid_count: bidCount,
+      product,
+      seller,
+    },
   })
 }

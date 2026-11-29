@@ -13,6 +13,7 @@ interface StoredSubscription {
   p256dh: string
   auth: string
   customer_id?: string | null
+  seller_id?: string | null
 }
 
 let vapidReady = false
@@ -43,19 +44,20 @@ const isGone = (err: unknown): boolean => {
 }
 
 /**
- * Sends a push to stored subscriptions. When customerId is provided only
- * that customer's devices receive it; otherwise it's a broadcast.
+ * Sends a push to stored subscriptions. When customerId or sellerId is
+ * provided only that actor's devices receive it; otherwise it's a broadcast.
  * Expired subscriptions (404/410 from the push service) are deleted.
  */
 export async function sendPush(
   container: { resolve: (key: string) => any },
   payload: PushPayload,
-  opts: { customerId?: string } = {}
+  opts: { customerId?: string; sellerId?: string } = {}
 ): Promise<{ sent: number; failed: number; pruned: number }> {
   ensureVapid()
   const service = container.resolve(PUSH_MODULE)
   const filters: Record<string, unknown> = {}
   if (opts.customerId) filters.customer_id = opts.customerId
+  if (opts.sellerId) filters.seller_id = opts.sellerId
 
   const subs: StoredSubscription[] = await service.listPushSubscriptions(filters)
   if (!subs.length) return { sent: 0, failed: 0, pruned: 0 }

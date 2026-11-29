@@ -40,6 +40,9 @@ export const AFRO_PUFF_METADATA = {
   country_of_origin: "Imported",
 }
 
+const STATIC =
+  process.env.FILE_BACKEND_URL ?? "http://localhost:9000/static"
+
 export const AFRO_PUFF_IMAGES = [1, 2, 3].map(
-  (i) => `/images/noellys-afropuff/afro-${i}.png`
+  (i) => `${STATIC}/images/noellys-afropuff/afro-${i}.png`
 )

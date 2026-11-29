@@ -7,12 +7,11 @@ export const categories: {
   handle: string
   image?: string
 }[] = [
-  { id: 1, name: "Boots", handle: "boots", image: "boots" },
+  { id: 1, name: "Sneakers", handle: "sneakers", image: "/catalog/sneakers.png" },
   { id: 2, name: "Sportswear", handle: "sport", image: "sport" },
   { id: 3, name: "Accessories", handle: "accessories", image: "/catalog/accessories.png" },
   { id: 4, name: "Fashion", handle: "shirt", image: "shirt" },
   { id: 5, name: "Hair & beauty", handle: "beauty", image: "/catalog/hair-beauty.png" },
-  { id: 6, name: "Sneakers", handle: "sneakers", image: "/catalog/sneakers.png" },
   { id: 7, name: "Sandals", handle: "sandals", image: "sandals" },
   { id: 8, name: "Phones", handle: "phones", image: "/catalog/phones.png" },
   { id: 9, name: "Electronics", handle: "electronics", image: "/catalog/electronics.png" },

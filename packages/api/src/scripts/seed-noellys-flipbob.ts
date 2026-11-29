@@ -28,14 +28,17 @@ Care: detangle gently with a wide-tooth comb and use a synthetic-safe serum afte
 
 const COLORS = ["Black", "Brown", "Burgundy"]
 
+const STATIC =
+  process.env.FILE_BACKEND_URL ?? "http://localhost:9000/static"
+
 // gallery order: black pair, brown pair, burgundy pair
 const IMAGES = [
-  `/images/noellys-flipbob/flip-2.jpg`,
-  `/images/noellys-flipbob/flip-3.jpg`,
-  `/images/noellys-flipbob/flip-4.jpg`,
-  `/images/noellys-flipbob/flip-5.jpg`,
-  `/images/noellys-flipbob/flip-6.jpg`,
-  `/images/noellys-flipbob/flip-1.jpg`,
+  `${STATIC}/images/noellys-flipbob/flip-2.jpg`,
+  `${STATIC}/images/noellys-flipbob/flip-3.jpg`,
+  `${STATIC}/images/noellys-flipbob/flip-4.jpg`,
+  `${STATIC}/images/noellys-flipbob/flip-5.jpg`,
+  `${STATIC}/images/noellys-flipbob/flip-6.jpg`,
+  `${STATIC}/images/noellys-flipbob/flip-1.jpg`,
 ]
 
 export default async function seedNoellysFlipBob({ container }: ExecArgs) {
@@ -196,9 +199,9 @@ export default async function seedNoellysFlipBob({ container }: ExecArgs) {
             color_options:
               "Natural Black / Darkest Brown, Rich Chocolate Brown, Deep Burgundy / Plum Wine",
             color_images: {
-              Black: `/images/noellys-flipbob/flip-2.jpg`,
-              Brown: `/images/noellys-flipbob/flip-4.jpg`,
-              Burgundy: `/images/noellys-flipbob/flip-6.jpg`,
+              Black: `${STATIC}/images/noellys-flipbob/flip-2.jpg`,
+              Brown: `${STATIC}/images/noellys-flipbob/flip-4.jpg`,
+              Burgundy: `${STATIC}/images/noellys-flipbob/flip-6.jpg`,
             },
             country_of_origin: "Imported",
           },

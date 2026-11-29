@@ -56,6 +56,9 @@ export const WIGKIT_METADATA = {
   country_of_origin: "Imported",
 }
 
+const STATIC =
+  process.env.FILE_BACKEND_URL ?? "http://localhost:9000/static"
+
 export const WIGKIT_IMAGES = [1, 2, 3].map(
-  (i) => `/images/noellys-wigkit/kit-${i}.png`
+  (i) => `${STATIC}/images/noellys-wigkit/kit-${i}.png`
 )

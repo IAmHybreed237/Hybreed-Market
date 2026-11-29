@@ -7,29 +7,61 @@ import {
   createProductsWorkflow,
 } from "@mercurjs/core/workflows"
 import { AttributeType } from "@mercurjs/types"
+import { Modules } from "@medusajs/framework/utils"
 import { createProductCategoriesWorkflow } from "@medusajs/medusa/core-flows"
 
 const SELLER_EMAIL = "noellys@hybreed.dev"
 
-const DESCRIPTION = `Secure your wig like a pro with this Adjustable Elastic Wig Band! Tired of your wig shifting or feeling too tight? This adjustable elastic strap na the ultimate hair accessory every wig wearer needs. With a smooth slide buckle, you fit am well well to your head size — no more "one size fits all" wahala.
+const ensureTagIds = async (container: any, values: string[]) => {
+  const productModule = container.resolve(Modules.PRODUCT) as any
+  const existing = await productModule.listProductTags({ value: values })
+  const byValue = new Map<string, string>(
+    existing.map((t: any) => [t.value, t.id])
+  )
+  const missing = values.filter((v) => !byValue.has(v))
+  if (missing.length) {
+    const created = await productModule.createProductTags(
+      missing.map((value) => ({ value }))
+    )
+    for (const t of created) byValue.set(t.value, t.id)
+  }
+  return values.map((v) => ({ id: byValue.get(v)! }))
+}
 
-Why you need am for your hair vanity:
-- 100% glueless freedom: save your hairline and natural edges! This band keeps your lace flat and secure without glue or gel wey go damage your edges.
-- Perfect custom fit: the metal slide buckle lets you tighten or loosen the strap exactly how you like am.
-- Heavy-duty & comfortable: made of durable, breathable elastic wey no lose shape. E dey sit well for your head back, no pinch.
-- Easy DIY project: simple to sew inside any wig cap, lace closure or frontal.
-- Unbeatable market deal: 1 piece na 500 frs, or take the 3-piece bundle for 1,000 frs — save 500 frs and always get spare!
+const DESCRIPTION = `Keep your wigs secure, flat, and comfortable all day — with zero glue required. These Adjustable Elastic Wig Bands are designed for both everyday wig wearers and professional wig makers, giving you a snug, custom fit that keeps lace fronts and closures laid flat against your hairline.
+
+Key features:
+- 100% glueless security: sew or attach the band inside your wig from ear to ear to prevent slipping and keep your lace melting seamlessly — no adhesives, no edge damage.
+- Custom adjustable fit: a sturdy metal sliding buckle lets you easily tighten or loosen the tension to match your exact head size.
+- Strong & breathable elastic: high-elasticity woven polyester holds its stretch over time without digging into your skin or causing headaches.
+- Versatile use: ideal for custom wig making on dome caps, upgrading existing lace front/closure wigs, or replacing worn-out straps.
+
+Specifications:
+- Color: Black
+- Material: High-stretch woven elastic + durable metal slider buckle
+- Available options: Single (1 pc) or 3-Piece Value Pack (3 pcs)
+
+Pricing:
+- 1 Piece: 500 FRS
+- 3-Piece Value Pack: 1,000 FRS (save 500 FRS!)
 
 How to use:
-1. Sew each end of the elastic strap inside your wig cap mesh (usually ear to ear across the back).
-2. Put the wig on your head.
-3. Slide the buckle until the strap dey snug, secure and comfortable.
+1. Turn your wig or dome cap inside out.
+2. Sew or hook each end of the elastic band onto the inner cap lining, right behind each ear.
+3. Slide the metal buckle to adjust the tightness for a secure, comfortable fit.`
 
-Perfect for stylists, wig influencers and anyone wey wan glueless install without stress.`
+const TAGS = [
+  "wig band",
+  "wig accessories",
+  "elastic wig band",
+  "glueless wig",
+  "wig making",
+  "hair accessories",
+]
 
 const PACKS = [
   { title: "1 Piece", sku: "NOELLYS-BAND-1PC", price: 500 },
-  { title: "3 Pieces (Promo Bundle)", sku: "NOELLYS-BAND-3PC", price: 1000 },
+  { title: "3-Piece Value Pack", sku: "NOELLYS-BAND-3PC", price: 1000 },
 ]
 
 export default async function seedNoellysWigBand({ container }: ExecArgs) {
@@ -160,17 +192,18 @@ export default async function seedNoellysWigBand({ container }: ExecArgs) {
     return
   }
 
-  const images = [1, 2, 3].map((i) => `/images/noellys-wigband/band-${i}.png`)
+  const images = [1, 2, 3].map((i) => `/images/noellys-wigband/band-${i}.jpg`)
 
   const { result: products } = await createProductsWorkflow(container).run({
     input: {
       created_by: memberId,
       products: [
         {
-          title: `Adjustable Elastic Wig Band / Wig Strap`,
+          title:
+            "Adjustable Elastic Wig Bands – Glueless Wig Grip & Making Straps",
           handle,
           subtitle:
-            "Glueless secure fit · Slide buckle · 1pc 500 frs / 3pc bundle 1,000 frs",
+            "Glueless secure fit · Adjustable buckle · 1pc 500 / 3pc value pack 1,000",
           description: DESCRIPTION,
           status: "published",
           category_ids: [accessoriesId],
@@ -203,6 +236,7 @@ export default async function seedNoellysWigBand({ container }: ExecArgs) {
             },
           })),
           seller_ids: [seller.id],
+          tags: await ensureTagIds(container, TAGS),
           metadata: {
             brand: "Noellys' Hair",
             gender: "Unisex",
@@ -218,7 +252,7 @@ export default async function seedNoellysWigBand({ container }: ExecArgs) {
             fit: "Adjustable - fits most head sizes",
             country_of_origin: "Imported",
             video_url:
-              "https://res.cloudinary.com/mykk0ao4/video/upload/19398949472971.mp4",
+              "https://res.cloudinary.com/mykk0ao4/video/upload/v1794088533/19398949472971.mp4",
           },
         },
       ],

@@ -11,11 +11,11 @@ export default async function createTestAuction({ container }: ExecArgs) {
   const now = Date.now()
   const { result: auction } = await wf.run(createAuctionWorkflow, {
     input: {
-      title: "Nike Air Max 90 - Test Auction",
+      title: "Premium Coup Waterwaves Wig - Test Auction",
       description: "Sandbox test auction for the bidding flow. Ends in 2 hours.",
-      offer_id: "offer_01M5N7EKB8QDX8RAKV4XW8HV18",
-      product_id: "prod_01M5N7EEPS15KXZVS3Y6WSXXDN",
-      seller_id: "sel_01M5N7EE1AFD1HECD5WMZP7HAS",
+      offer_id: "offer_01M6SFWGDHS9W9DS1Z8FZMC5P8",
+      product_id: "prod_01M6SFWAZZM976AJ2MGDGAT8BF",
+      seller_id: "sel_01M6SFFF0CNM2HBKWRK4VG472D",
       currency_code: "xaf",
       starting_price: 25000,
       bid_increment: 2500,

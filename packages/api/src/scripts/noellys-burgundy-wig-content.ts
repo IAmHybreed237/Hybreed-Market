@@ -38,6 +38,9 @@ export const BURGUNDY_WIG_METADATA = {
   country_of_origin: "Imported",
 }
 
+const STATIC =
+  process.env.FILE_BACKEND_URL ?? "http://localhost:9000/static"
+
 export const BURGUNDY_WIG_IMAGES = [1, 2, 3, 4].map(
-  (i) => `/images/noellys-burgundy-wig/wig-${i}.png`
+  (i) => `${STATIC}/images/noellys-burgundy-wig/wig-${i}.png`
 )

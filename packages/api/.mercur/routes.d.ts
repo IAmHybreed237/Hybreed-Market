@@ -511,6 +511,28 @@ export type Routes = {
         };
         auctions: typeof import("../src/api/admin/auctions/route");
         custom: typeof import("../src/api/admin/custom/route");
+        pickup: {
+            handover: typeof import("../src/api/admin/pickup/handover/route");
+            scan: typeof import("../src/api/admin/pickup/scan/route");
+        };
+        productQuestions: typeof import("../src/api/admin/product-questions/route") & {
+            $id: {
+                answer: typeof import("../src/api/admin/product-questions/[id]/answer/route");
+            };
+        };
+        productReports: typeof import("../src/api/admin/product-reports/route") & {
+            $id: {
+                resolve: typeof import("../src/api/admin/product-reports/[id]/resolve/route");
+            };
+        };
+        push: {
+            send: typeof import("../src/api/admin/push/send/route");
+            subscribers: typeof import("../src/api/admin/push/subscribers/route");
+        };
+        sellerApplications: typeof import("../src/api/admin/seller-applications/route") & {
+            $id: typeof import("../src/api/admin/seller-applications/[id]/route");
+        };
+        siteFlags: typeof import("../src/api/admin/site-flags/route");
         wallet: {
             topups: typeof import("../src/api/admin/wallet/topups/route") & {
                 $id: typeof import("../src/api/admin/wallet/topups/[id]/route");
@@ -600,6 +622,8 @@ export type Routes = {
                     decline: typeof import("@medusajs/medusa/api/store/orders/[id]/transfer/decline/route");
                     request: typeof import("@medusajs/medusa/api/store/orders/[id]/transfer/request/route");
                 };
+                cancel: typeof import("../src/api/store/orders/[id]/cancel/route");
+                confirmDelivery: typeof import("../src/api/store/orders/[id]/confirm-delivery/route");
             };
         };
         paymentCollections: typeof import("@medusajs/medusa/api/store/payment-collections/route") & {
@@ -647,11 +671,124 @@ export type Routes = {
         auctions: typeof import("../src/api/store/auctions/route") & {
             $id: typeof import("../src/api/store/auctions/[id]/route") & {
                 bids: typeof import("../src/api/store/auctions/[id]/bids/route");
+                comments: typeof import("../src/api/store/auctions/[id]/comments/route") & {
+                    $commentId: typeof import("../src/api/store/auctions/[id]/comments/[commentId]/route");
+                };
+            };
+        };
+        auth: {
+            whatsapp: typeof import("../src/api/store/auth/whatsapp/route") & {
+                verify: typeof import("../src/api/store/auth/whatsapp/verify/route");
             };
         };
         custom: typeof import("../src/api/store/custom/route");
+        deals: typeof import("../src/api/store/deals/route");
+        directPurchases: typeof import("../src/api/store/direct-purchases/route");
+        hiddenProducts: typeof import("../src/api/store/hidden-products/route") & {
+            $productId: typeof import("../src/api/store/hidden-products/[productId]/route");
+        };
+        imageSearch: {
+            detect: typeof import("../src/api/store/image-search/detect/route");
+            query: typeof import("../src/api/store/image-search/query/route");
+        };
+        installments: typeof import("../src/api/store/installments/route") & {
+            $id: typeof import("../src/api/store/installments/[id]/route") & {
+                cancel: typeof import("../src/api/store/installments/[id]/cancel/route");
+                pause: typeof import("../src/api/store/installments/[id]/pause/route");
+                pay: typeof import("../src/api/store/installments/[id]/pay/route") & {
+                    notchpay: typeof import("../src/api/store/installments/[id]/pay/notchpay/route") & {
+                        confirm: typeof import("../src/api/store/installments/[id]/pay/notchpay/confirm/route");
+                    };
+                };
+            };
+        };
+        loyalty: typeof import("../src/api/store/loyalty/route") & {
+            task: typeof import("../src/api/store/loyalty/task/route");
+        };
+        me: {
+            money: typeof import("../src/api/store/me/money/route");
+            orders: typeof import("../src/api/store/me/orders/route");
+            productQuestions: typeof import("../src/api/store/me/product-questions/route") & {
+                $id: {
+                    answer: typeof import("../src/api/store/me/product-questions/[id]/answer/route");
+                };
+            };
+            products: typeof import("../src/api/store/me/products/route") & {
+                $id: typeof import("../src/api/store/me/products/[id]/route");
+            };
+            sellerApplication: typeof import("../src/api/store/me/seller-application/route");
+        };
+        myBids: typeof import("../src/api/store/my-bids/route");
+        notifications: typeof import("../src/api/store/notifications/route") & {
+            read: typeof import("../src/api/store/notifications/read/route");
+        };
+        payments: {
+            notchpay: {
+                sync: typeof import("../src/api/store/payments/notchpay/sync/route");
+            };
+        };
+        personalized: {
+            feed: typeof import("../src/api/store/personalized/feed/route");
+        };
+        pickup: typeof import("../src/api/store/pickup/route") & {
+            reset: typeof import("../src/api/store/pickup/reset/route");
+            token: typeof import("../src/api/store/pickup/token/route");
+        };
+        productQuestions: typeof import("../src/api/store/product-questions/route") & {
+            $id: {
+                vote: typeof import("../src/api/store/product-questions/[id]/vote/route");
+            };
+        };
+        productReports: typeof import("../src/api/store/product-reports/route");
+        productReviews: {
+            $id: typeof import("../src/api/store/product-reviews/[id]/route");
+        };
+        push: {
+            subscribe: typeof import("../src/api/store/push/subscribe/route");
+        };
+        reviewActions: {
+            $id: {
+                reactions: typeof import("../src/api/store/review-actions/[id]/reactions/route");
+                report: typeof import("../src/api/store/review-actions/[id]/report/route");
+                translate: typeof import("../src/api/store/review-actions/[id]/translate/route");
+            };
+        };
+        reviewAuthors: {
+            $id: {
+                follow: typeof import("../src/api/store/review-authors/[id]/follow/route");
+            };
+        };
+        reviewQueue: typeof import("../src/api/store/review-queue/route");
+        reviews: typeof import("../src/api/store/reviews/route");
+        search: typeof import("../src/api/store/search/route");
+        sellerApplications: typeof import("../src/api/store/seller-applications/route") & {
+            cancel: typeof import("../src/api/store/seller-applications/cancel/route");
+        };
+        sellerFollow: {
+            $id: typeof import("../src/api/store/seller-follow/[id]/route");
+        };
+        sellerFollows: typeof import("../src/api/store/seller-follows/route");
+        sellerStats: {
+            $id: typeof import("../src/api/store/seller-stats/[id]/route");
+        };
+        similarItems: typeof import("../src/api/store/similar-items/route");
+        siteFlags: typeof import("../src/api/store/site-flags/route");
+        tracking: {
+            events: typeof import("../src/api/store/tracking/events/route");
+        };
+        translate: typeof import("../src/api/store/translate/route");
+        trending: typeof import("../src/api/store/trending/route");
         wallet: typeof import("../src/api/store/wallet/route") & {
-            topups: typeof import("../src/api/store/wallet/topups/route");
+            lookup: typeof import("../src/api/store/wallet/lookup/route");
+            topups: typeof import("../src/api/store/wallet/topups/route") & {
+                receipt: typeof import("../src/api/store/wallet/topups/receipt/route");
+            };
+            transfer: typeof import("../src/api/store/wallet/transfer/route");
+        };
+        wishlist: typeof import("../src/api/store/wishlist/route") & {
+            product: {
+                $referenceId: typeof import("../src/api/store/wishlist/product/[reference_id]/route");
+            };
         };
     };
     vendor: {
@@ -939,5 +1076,14 @@ export type Routes = {
         };
         stores: typeof import("@mercurjs/core/api/vendor/stores/route");
         uploads: typeof import("@mercurjs/core/api/vendor/uploads/route");
+        productQuestions: typeof import("../src/api/vendor/product-questions/route") & {
+            $id: {
+                answer: typeof import("../src/api/vendor/product-questions/[id]/answer/route");
+            };
+        };
+        push: {
+            subscribe: typeof import("../src/api/vendor/push/subscribe/route");
+            vapid: typeof import("../src/api/vendor/push/vapid/route");
+        };
     };
 };

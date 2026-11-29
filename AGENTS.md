@@ -55,3 +55,11 @@ The app DB is a manual cluster at `../.devdata/pg` (workspace root, outside the 
 ```
 
 `DATABASE_URL` points at `localhost:5434/hybreed`. Start this cluster BEFORE `medusa develop` or the API crashes on ECONNREFUSED. Other postgres instances on this machine (ASCON service on 5433, `postgresql-x64-17` on 5432) are unrelated — do not stop them.
+
+## Testing authenticated /store endpoints locally
+
+- A local proxy on port 10809 intercepts localhost HTTP — always `curl --noproxy localhost` for API tests. Publishable key: `pk_ecb6c439849923bed2b09921d83ad8af35fb5cef113bb727021d11c5fab01390`.
+- Seller customer accounts use WhatsApp OTP (emails like `wa237...@whatsapp.hybreed`) — no password login. To test as a customer, mint a JWT directly: write a script in `packages/api/src/scripts/` that calls `generateJwtToken({ actor_id, actor_type: "customer", auth_identity_id: "", app_metadata: {} }, { secret: configModule.projectConfig.http.jwtSecret, expiresIn: "1h" })` and run it with `node ./node_modules/@medusajs/cli/cli.js exec ./src/scripts/x.ts` from `packages/api` (npx medusa does not resolve here). Delete the script after.
+- DB access: `"C:/Program Files/PostgreSQL/17/bin/psql.exe" -h localhost -p 5434 -U hybreed -d hybreed` (no password needed locally).
+- Medusa module service method names derive from the registration key in `MedusaService({...})` — `MedusaService({ Notification })` yields `listNotifications` regardless of the model's `define("app_notification")` name. Verify real method names before wiring new module calls; silent `catch`-and-continue helpers like `lib/notify.ts` can hide broken methods for months.
+- Order `payment_status`/`fulfillment_status` are NOT columns, NOT in order_summary, and NOT resolvable via query graph — Medusa derives them at runtime from `payment_collections` + `fulfillments` relations inside `getOrdersListWorkflow` / `getOrderDetailWorkflow`. Any custom route that needs them must run those workflows (or replicate the aggregation in `@medusajs/core-flows/dist/order/utils/aggregate-status`); reading the fields off a raw `query.graph` silently yields undefined for every order.

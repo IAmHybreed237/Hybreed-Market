@@ -100,7 +100,16 @@ module.exports = withMercur({
       resolve: './src/modules/push-notifications',
     },
     {
+      resolve: './src/modules/notifications',
+    },
+    {
       resolve: './src/modules/trending',
+    },
+    {
+      resolve: './src/modules/site-flags',
+    },
+    {
+      resolve: './src/modules/search',
     },
     {
       resolve: './src/modules/review-extras',
@@ -115,11 +124,23 @@ module.exports = withMercur({
       resolve: './src/modules/product-qa',
     },
     {
+      resolve: './src/modules/product-feedback',
+    },
+    {
+      resolve: './src/modules/whatsapp-otp',
+    },
+    {
+      resolve: './src/modules/seller-application',
+    },
+    {
       resolve: '@medusajs/medusa/file',
       options: {
         providers: [
           {
-            resolve: '@medusajs/medusa/file-local',
+            // Optimizing wrapper around file-local: every image upload is
+            // auto-rotated, metadata-stripped, capped at 1600px and re-encoded
+            // as WebP with -card/-thumb siblings. See src/providers/file-optimized.
+            resolve: './src/providers/file-optimized',
             id: 'local',
             options: {
               // The local provider bakes this into every uploaded file URL.

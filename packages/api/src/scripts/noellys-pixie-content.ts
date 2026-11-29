@@ -37,6 +37,9 @@ export const PIXIE_METADATA = {
   country_of_origin: "Imported",
 }
 
+const STATIC =
+  process.env.FILE_BACKEND_URL ?? "http://localhost:9000/static"
+
 export const PIXIE_IMAGES = [1, 2, 3].map(
-  (i) => `/images/noellys-pixie/pixie-${i}.png`
+  (i) => `${STATIC}/images/noellys-pixie/pixie-${i}.png`
 )

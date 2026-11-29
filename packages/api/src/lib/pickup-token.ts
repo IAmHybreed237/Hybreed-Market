@@ -37,3 +37,51 @@ export const verifyPickupToken = (
 
 export const pickupTokenHash = (token: string) =>
   crypto.createHash("sha256").update(token.trim()).digest("hex")
+
+/**
+ * Customer pickup codes (v2): `hbp2.<customerId>.<day>.<epoch>.<hmac>`
+ * One QR covers every package the customer has waiting — the Ozon/WB model.
+ *
+ * - `day` is the calendar day at the pickup point (Africa/Douala, UTC+1 —
+ *   Cameroon has no DST so a fixed offset is safe). Tokens carry no expiry;
+ *   they are only valid while `day` equals today, i.e. they rotate at
+ *   midnight local time with zero server work.
+ * - `epoch` is a per-customer counter stored in the pickup module. Bumping
+ *   it instantly kills the current code (lost phone, shared by mistake)
+ *   without waiting for the day to roll over.
+ */
+const PREFIX_V2 = "hbp2"
+const DOUALA_OFFSET_MIN = 60
+
+export const pickupDay = (d = new Date()) =>
+  new Date(d.getTime() + DOUALA_OFFSET_MIN * 60_000).toISOString().slice(0, 10)
+
+const sign = (body: string) =>
+  crypto.createHmac("sha256", secret()).update(body).digest("hex")
+
+const sigOk = (sig: string, body: string) => {
+  const a = Buffer.from(sig)
+  const b = Buffer.from(sign(body))
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
+export const createCustomerPickupToken = (
+  customerId: string,
+  epoch = 0,
+  day = pickupDay(),
+) => `${PREFIX_V2}.${customerId}.${day}.${epoch}.${sign(`${PREFIX_V2}.${customerId}.${day}.${epoch}`)}`
+
+export const verifyCustomerPickupToken = (
+  token: string,
+): { customerId: string; day: string; epoch: number } | null => {
+  const parts = token.trim().split(".")
+  if (parts.length !== 5 || parts[0] !== PREFIX_V2) return null
+  const [, customerId, day, epochStr, sig] = parts
+  const epoch = Number(epochStr)
+  if (!customerId || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(epoch))
+    return null
+  if (day !== pickupDay()) return null
+  const body = `${PREFIX_V2}.${customerId}.${day}.${epochStr}`
+  if (!sigOk(sig, body)) return null
+  return { customerId, day, epoch }
+}

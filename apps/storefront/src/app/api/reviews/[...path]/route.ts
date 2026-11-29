@@ -8,7 +8,7 @@ const BACKEND_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
 const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY as string
 
 // only these backend namespaces may be reached through the proxy
-const ALLOWED = ["product-reviews", "review-actions", "review-authors"]
+const ALLOWED = ["product-reviews", "review-actions", "review-authors", "reviews"]
 
 const forward = async (req: Request, path: string[], method: "GET" | "POST") => {
   if (!ALLOWED.includes(path[0]) || path.some((p) => !/^[\w-]+$/.test(p))) {

@@ -8,12 +8,14 @@ class ProductQaModuleService extends MedusaService({
 }) {
   async ask(input: {
     productId: string
+    sellerId?: string | null
     customerId?: string | null
     authorName: string
     body: string
   }) {
     const created = await this.createProductQuestions({
       product_id: input.productId,
+      seller_id: input.sellerId ?? null,
       customer_id: input.customerId ?? null,
       author_name: input.authorName,
       body: input.body,
@@ -22,10 +24,15 @@ class ProductQaModuleService extends MedusaService({
     return Array.isArray(created) ? created[0] : created
   }
 
-  async answer(input: { id: string; answer: string }) {
+  async answer(input: {
+    id: string
+    answer: string
+    answeredBy: "seller" | "admin"
+  }) {
     const updated = await this.updateProductQuestions({
       id: input.id,
       answer: input.answer,
+      answered_by: input.answeredBy,
       status: "answered",
       answered_at: new Date(),
     })

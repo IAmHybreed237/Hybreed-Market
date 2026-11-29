@@ -1,6 +1,7 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { INSTALLMENTS_MODULE } from "../../../../../../../modules/installments/service"
 import { confirmNotchPayInstallment } from "../../../../../../../lib/layaway"
+import { captureMomoFromTxn } from "../../../../../../../lib/momo"
 
 /**
  * POST /store/installments/:id/pay/notchpay/confirm - verify a MoMo charge
@@ -29,6 +30,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       planId: req.params.id,
       reference,
     })
+    if (result.status === "paid" && result.transaction) {
+      await captureMomoFromTxn(req.scope, customerId, result.transaction)
+    }
     res.json(result)
   } catch (err) {
     const e = err as Error & { status?: number }

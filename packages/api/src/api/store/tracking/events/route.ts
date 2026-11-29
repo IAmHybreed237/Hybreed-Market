@@ -2,40 +2,32 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { TRENDING_MODULE } from "../../../../modules/trending/service"
 
-const TYPES = new Set(["search", "view"])
-
+/**
+ * POST /store/tracking/events — batched behavioral event ingestion.
+ *
+ * Accepts either a single event object (legacy shape) or { events: [...] }.
+ * Tracking is never user-facing, so this endpoint is maximally forgiving:
+ * junk rows are dropped silently and it always answers 200 — a client on a
+ * flaky connection should never retry-storm because of a 4xx.
+ */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  const body = (req.body ?? {}) as {
-    type?: string
-    term?: string
-    product_id?: string
-    category_ids?: string[]
-  }
+  try {
+    const body = (req.body ?? {}) as any
+    const rawEvents = Array.isArray(body.events)
+      ? body.events
+      : body.type
+        ? [body]
+        : []
 
-  const type = body.type === "search" ? "search" : body.type === "view" ? "view" : null
-  if (!type || !TYPES.has(type)) {
-    res.status(400).json({ message: "Invalid event type" })
-    return
+    const service = req.scope.resolve(TRENDING_MODULE)
+    const clean = service.sanitizeBatch(rawEvents)
+    if (clean.length) {
+      const customerId =
+        (req.auth_context?.actor_id as string | undefined) ?? null
+      await service.recordEvents(clean, customerId)
+    }
+  } catch {
+    // swallow — tracking must never surface errors to the client
   }
-  if (type === "search" && !body.term?.trim()) {
-    res.status(400).json({ message: "Missing search term" })
-    return
-  }
-  if (type === "view" && !body.product_id) {
-    res.status(400).json({ message: "Missing product_id" })
-    return
-  }
-
-  const service = req.scope.resolve(TRENDING_MODULE)
-  await service.recordEvent({
-    type,
-    term: body.term,
-    productId: body.product_id,
-    categoryIds: Array.isArray(body.category_ids)
-      ? body.category_ids.slice(0, 10).map(String)
-      : [],
-    customerId: (req.auth_context?.actor_id as string | undefined) ?? null,
-  })
-
   res.json({ ok: true })
 }
