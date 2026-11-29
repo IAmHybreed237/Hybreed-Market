@@ -1,12 +1,26 @@
 #!/bin/bash
 cd "$(dirname "$0")/.."
-export PATH="/usr/lib/postgresql/17/bin:$HOME/.bun/bin:$PATH"
+PGBIN="$(dirname "$(find /usr/lib/postgresql -name initdb 2>/dev/null | sort -V | tail -1)")"
+export PATH="$PGBIN:$HOME/.bun/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 PGDATA="$HOME/pgdata"
 if [ -d "$PGDATA" ] && ! pg_ctl -D "$PGDATA" status >/dev/null 2>&1; then
   pg_ctl -D "$PGDATA" -o "-p 5433 -c listen_addresses=localhost -k /tmp" -l "$HOME/pg.log" -w start >/dev/null 2>&1 || true
+fi
+
+# Keep forwarded ports public + mobile .env pointed at this codespace
+if [ -n "$CODESPACE_NAME" ]; then
+  DOMAIN="${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+  gh codespace ports visibility 9000:public 3000:public -c "$CODESPACE_NAME" >/dev/null 2>&1 || true
+  cat > apps/mobile/.env <<EOF
+EXPO_PUBLIC_DATA_MODE=live
+EXPO_PUBLIC_MEDUSA_BACKEND_URL=https://${CODESPACE_NAME}-9000.${DOMAIN}
+EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_ecb6c439849923bed2b09921d83ad8af35fb5cef113bb727021d11c5fab01390
+EXPO_PUBLIC_DEFAULT_COUNTRY=cm
+EXPO_PUBLIC_STOREFRONT_URL=https://${CODESPACE_NAME}-3000.${DOMAIN}
+EOF
 fi
 
 LOGS="$HOME/hybreed-logs"
