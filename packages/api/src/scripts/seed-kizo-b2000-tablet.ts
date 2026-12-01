@@ -117,7 +117,7 @@ export default async function seedKizoB2000({ container }: ExecArgs) {
       created_by: memberId,
       products: [
         {
-          title: "Kids Tablet - BML B2000 Labubu",
+          title: "Kids Tablet BML B2000 Labubu – 256GB, Dual SIM 5G, Shockproof Case + Free Gifts",
           handle,
           subtitle:
             "256GB storage · Dual SIM 5G cellular · shockproof Labubu case + free gifts · brand new sealed",
