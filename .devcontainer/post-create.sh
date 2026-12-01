@@ -87,6 +87,9 @@ EOF
 echo "==> Installing dependencies (bun install)..."
 bun install
 
+echo "==> Syncing product images into the API static layer..."
+node scripts/optimize-static-images.js || echo "    image sync failed - product images may not render"
+
 echo "==> Restoring database..."
 if [ -f .devcontainer/hybreed.dump ]; then
   pg_restore -h localhost -p $PGPORT -U hybreed -d hybreed --clean --if-exists --no-owner .devcontainer/hybreed.dump || true
