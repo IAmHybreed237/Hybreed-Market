@@ -233,10 +233,10 @@ const ProfileSkeleton = ({ cardW }: { cardW: number }) => (
         style={{ width: "100%", height: 36, borderRadius: 10, marginTop: 8 }}
       />
     </View>
-    <View style={styles.row}>
-      <SkeletonBox style={{ width: cardW, height: 108, borderRadius: 14 }} />
-      <SkeletonBox style={{ width: cardW, height: 108, borderRadius: 14 }} />
-      <SkeletonBox style={{ width: cardW, height: 108, borderRadius: 14 }} />
+    <View style={styles.quickRow}>
+      <SkeletonBox style={{ width: cardW, height: 88, borderRadius: 14 }} />
+      <SkeletonBox style={{ width: cardW, height: 88, borderRadius: 14 }} />
+      <SkeletonBox style={{ width: cardW, height: 88, borderRadius: 14 }} />
     </View>
     <SkeletonBox style={{ width: "100%", height: 72, borderRadius: 14 }} />
     <SkeletonBox style={{ width: "100%", height: 96, borderRadius: 14 }} />
@@ -271,7 +271,7 @@ export default function ProfileScreen() {
   const [sellerState, setSellerState] = useState<SellerState | null>(null);
   const [loading, setLoading] = useState(true);
   const name = getCustomerName(customer);
-  const cardW = (width - 16 - 16) / 3;
+  const cardW = (width - 16 - 10) / 3;
 
   // reload on every focus — tabs stay mounted, so sign-in / logout elsewhere
   // must be picked up when the user comes back here
@@ -527,7 +527,7 @@ export default function ProfileScreen() {
 
           {/* 2) QUICK CARDS — favorites / reorder / installments. Finances
               deliberately live in the wallet tab, not here */}
-          <View style={styles.row}>
+          <View style={styles.quickRow}>
             <Pressable
               style={[card, styles.miniCard, { width: cardW }]}
               onPress={() => router.push("/(tabs)/favorites" as never)}
@@ -568,19 +568,16 @@ export default function ProfileScreen() {
               style={[card, styles.pssCard, { width: cardW }]}
               onPress={() => router.push("/installments")}
             >
-              <View style={styles.walletTop}>
-                <Text style={styles.pssTitle} numberOfLines={2}>
-                  Pay Small Small
-                </Text>
-                <Chevron />
-              </View>
-              <Text style={styles.walletLabel} numberOfLines={1}>
-                Installments
-              </Text>
               <Image
                 source={require("../../../assets/img/profile/pay-small-small.png")}
                 style={styles.pssImg}
               />
+              <Text style={styles.miniTitle} numberOfLines={1}>
+                Pay Small Small
+              </Text>
+              <Text style={styles.miniSub} numberOfLines={1}>
+                installments
+              </Text>
             </Pressable>
           </View>
 
@@ -1484,12 +1481,12 @@ const styles = StyleSheet.create({
   bellWrap: { marginLeft: "auto" },
   sections: { marginTop: 4, gap: 8 },
   row: { flexDirection: "row", gap: 8 },
+  quickRow: { flexDirection: "row", gap: 5 },
   miniCard: {
-    height: 108,
+    height: 88,
     padding: 12,
     flexDirection: "column",
   },
-  pssTitle: { fontSize: 15, fontWeight: "600", color: "#1F1F23", flex: 1 },
   miniTitle: {
     fontSize: 14,
     fontWeight: "600",
@@ -1498,7 +1495,7 @@ const styles = StyleSheet.create({
   },
   miniSub: { fontSize: 12, color: "#8A8A96", marginTop: 2 },
   pssCard: {
-    height: 108,
+    height: 88,
     padding: 12,
     overflow: "hidden",
   },
@@ -1519,11 +1516,8 @@ const styles = StyleSheet.create({
     marginTop: -2,
   },
   pssImg: {
-    position: "absolute",
-    bottom: 6,
-    right: 6,
-    width: 34,
-    height: 34,
+    width: 24,
+    height: 24,
     resizeMode: "contain",
   },
   cashbackCard: {
