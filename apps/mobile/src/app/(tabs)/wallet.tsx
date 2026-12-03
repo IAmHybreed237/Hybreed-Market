@@ -844,7 +844,7 @@ const styles = StyleSheet.create({
   },
   discountBox: {
     marginTop: 6,
-    height: 127,
+    height: 133,
     borderRadius: 22,
     marginHorizontal: -12,
     overflow: "hidden",
