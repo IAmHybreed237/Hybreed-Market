@@ -36,7 +36,6 @@ import { API_URL, setAuthToken } from "../../lib/api";
 import {
   formatXafCompact,
   getCustomer,
-  getCustomerOrderStats,
   getCustomerName,
   getSellerState,
   getWalletStatement,
@@ -142,6 +141,8 @@ const ServiceIcon = ({ d }: { d: string }) => (
 const SERVICE_PATHS = {
   home: "M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5",
   orders: "M6 2h12l2 6v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8l2-6zM6 8h12M9 12h6",
+  heart: "M12 21C12 21 3 13.9 3 8.7a5.1 5.1 0 0 1 9-3.2 5.1 5.1 0 0 1 9 3.2C21 13.9 12 21 12 21z",
+  historyBag: "M6 2h12l2 6v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8l2-6zM6 8h12M12 12v5M9.5 14.5L12 12l2.5 2.5",
   cart: "M6 2 3 7v14a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7l-3-5M3 7h18M9 11v5M15 11v5",
   back: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
   star: "M12 2l3 6.3L22 9.3l-5 4.9L18.2 21 12 17.8 5.8 21 7 14.2 2 9.3l7-1z",
@@ -266,7 +267,6 @@ export default function ProfileScreen() {
   const [hub, setHub] = useState<Hub>({
     wishlistCount: 0,
   });
-  const [orderCount, setOrderCount] = useState(0);
   const [activeOrderItems, setActiveOrderItems] = useState<ActiveItem[]>([]);
   const [sellerState, setSellerState] = useState<SellerState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -285,8 +285,7 @@ export default function ProfileScreen() {
       getWalletStatement(),
       getWishlistIds(),
       getSellerState(),
-      getCustomerOrderStats(),
-    ]).then(async ([c, w, wishlistIds, ss, orderStats]) => {
+    ]).then(async ([c, w, wishlistIds, ss]) => {
       if (!alive) return;
       setCustomer(c);
       setWallet(w);
@@ -295,7 +294,6 @@ export default function ProfileScreen() {
       setHub({
         wishlistCount: wishlistIds?.length ?? 0,
       });
-      setOrderCount(orderStats.count);
     });
     return () => {
       alive = false;
@@ -534,37 +532,37 @@ export default function ProfileScreen() {
               style={[card, styles.miniCard, { width: cardW }]}
               onPress={() => router.push("/(tabs)/favorites" as never)}
             >
-              <View style={styles.walletTop}>
-                {loading ? (
-                  <SkeletonBox style={{ width: 40, height: 18 }} />
-                ) : (
-                  <Text style={styles.balance} numberOfLines={1}>
-                    {hub.wishlistCount}
-                  </Text>
-                )}
-                <Chevron />
-              </View>
-              <Text style={styles.walletLabel} numberOfLines={1}>
+              <Svg width={24} height={24} viewBox="0 0 24 24" {...strokeIconProps} stroke="#EF4444">
+                <Path d={SERVICE_PATHS.heart} strokeWidth={1.75} />
+              </Svg>
+              <Text style={styles.miniTitle} numberOfLines={1}>
                 Favorites
               </Text>
+              {loading ? (
+                <SkeletonBox style={{ width: 50, height: 12 }} />
+              ) : (
+                <Text style={styles.miniSub} numberOfLines={1}>
+                  {hub.wishlistCount} product{hub.wishlistCount === 1 ? "" : "s"}
+                </Text>
+              )}
             </Pressable>
             <Pressable
               style={[card, styles.miniCard, { width: cardW }]}
               onPress={() => router.push("/history" as never)}
             >
-              <View style={styles.walletTop}>
-                {loading ? (
-                  <SkeletonBox style={{ width: 40, height: 18 }} />
-                ) : (
-                  <Text style={styles.balance} numberOfLines={1}>
-                    {orderCount}
-                  </Text>
-                )}
-                <Chevron />
-              </View>
-              <Text style={styles.walletLabel} numberOfLines={1}>
-                Order again
+              <Svg width={24} height={24} viewBox="0 0 24 24" {...strokeIconProps} stroke="#1F1F23">
+                <Path d={SERVICE_PATHS.historyBag} strokeWidth={1.75} />
+              </Svg>
+              <Text style={styles.miniTitle} numberOfLines={1}>
+                History
               </Text>
+              {loading ? (
+                <SkeletonBox style={{ width: 50, height: 12 }} />
+              ) : (
+                <Text style={styles.miniSub} numberOfLines={1}>
+                  order again
+                </Text>
+              )}
             </Pressable>
             <Pressable
               style={[card, styles.pssCard, { width: cardW }]}
@@ -1492,6 +1490,13 @@ const styles = StyleSheet.create({
     flexDirection: "column",
   },
   pssTitle: { fontSize: 15, fontWeight: "600", color: "#1F1F23", flex: 1 },
+  miniTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1F1F23",
+    marginTop: "auto",
+  },
+  miniSub: { fontSize: 12, color: "#8A8A96", marginTop: 2 },
   pssCard: {
     height: 108,
     padding: 12,
