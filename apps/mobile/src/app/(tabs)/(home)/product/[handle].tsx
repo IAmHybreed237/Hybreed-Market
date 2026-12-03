@@ -798,36 +798,39 @@ export default function ProductScreen() {
             }
           >
             {displayImages.map((uri, i) => (
-              <Pressable
-                key={uri + i}
-                style={[styles.slide, { height: slideH(uri) }]}
-                onPress={() => setViewerIdx(i)}
-              >
-                <Image
-                  source={{ uri }}
-                  style={StyleSheet.absoluteFill}
-                  contentFit="cover"
-                  transition={200}
-                  recyclingKey={uri}
-                  onLoad={(e: any) => {
-                    const w = e?.source?.width;
-                    const h = e?.source?.height;
-                    if (w && h) {
-                      const r = w / h;
-                      setImgRatios((prev) =>
-                        prev[uri] === r ? prev : { ...prev, [uri]: r },
-                      );
-                    }
-                  }}
-                />
-              </Pressable>
+              <React.Fragment key={uri + i}>
+                <Pressable
+                  style={[styles.slide, { height: slideH(uri) }]}
+                  onPress={() => setViewerIdx(i)}
+                >
+                  <Image
+                    source={{ uri }}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                    transition={200}
+                    recyclingKey={uri}
+                    onLoad={(e: any) => {
+                      const w = e?.source?.width;
+                      const h = e?.source?.height;
+                      if (w && h) {
+                        const r = w / h;
+                        setImgRatios((prev) =>
+                          prev[uri] === r ? prev : { ...prev, [uri]: r },
+                        );
+                      }
+                    }}
+                  />
+                </Pressable>
+                {i === 0 && videoUrl && (
+                  <View style={[styles.slide, { height: maxSlideH }]}>
+                    <PdpVideoSlide uri={videoUrl} active={galleryPage === 1} />
+                  </View>
+                )}
+              </React.Fragment>
             ))}
-            {videoUrl && (
+            {videoUrl && displayImages.length === 0 && (
               <View style={[styles.slide, { height: maxSlideH }]}>
-                <PdpVideoSlide
-                  uri={videoUrl}
-                  active={galleryPage === displayImages.length}
-                />
+                <PdpVideoSlide uri={videoUrl} active={galleryPage === 0} />
               </View>
             )}
           </ScrollView>
@@ -1487,7 +1490,8 @@ export default function ProductScreen() {
   );
 }
 
-// Last gallery slide: product video. Player mounts lazily on first view so
+// Second gallery slide (after the hero image): product video. Player mounts
+// lazily on first view so
 // never-swiped slides don't buffer on metered data; autoplay muted, tap = play/pause.
 const PdpVideoSlide = ({ uri, active }: { uri: string; active: boolean }) => {
   const [activated, setActivated] = useState(false);
