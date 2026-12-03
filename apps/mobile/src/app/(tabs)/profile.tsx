@@ -33,6 +33,7 @@ import {
 } from "../../components/ActiveOrdersRow";
 import { openPickupDrawer } from "../../components/PickupDrawer";
 import { TopUpSheet } from "../../components/TopUpSheet";
+import { WhatsAppGate } from "../../components/WhatsAppGate";
 import { API_URL, setAuthToken } from "../../lib/api";
 import {
   formatXaf,
@@ -276,6 +277,7 @@ export default function ProfileScreen() {
   const [activeOrderItems, setActiveOrderItems] = useState<ActiveItem[]>([]);
   const [sellerState, setSellerState] = useState<SellerState | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signinGateOpen, setSigninGateOpen] = useState(false);
   const name = getCustomerName(customer);
   const cardW = (width - 16 - 8) / 2;
 
@@ -370,6 +372,45 @@ export default function ProfileScreen() {
             <ProfileSkeleton cardW={cardW} />
           ) : (
           <>
+          {/* 0) GUEST SIGN-IN — the one place the app proactively offers
+              login: visible, benefit-led, never forced */}
+          {!customer && (
+            <View style={[card, styles.guestCard]}>
+              <Text style={styles.guestTitle}>Sign in with WhatsApp</Text>
+              <Text style={styles.guestSub}>
+                One code, no password - and everything stays yours on any
+                phone:
+              </Text>
+              {[
+                "Your wallet and escrow protection",
+                "Orders, pickups and delivery confirmations",
+                "Favorites that follow you, even if you change phones",
+              ].map(text => (
+                <View style={styles.guestBenefitRow} key={text}>
+                  <Svg width={15} height={15} viewBox="0 0 24 24">
+                    <Path
+                      d="M20 6L9 17l-5-5"
+                      stroke="#16A34A"
+                      strokeWidth={2.5}
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </Svg>
+                  <Text style={styles.guestBenefitText}>{text}</Text>
+                </View>
+              ))}
+              <Pressable
+                style={styles.guestCta}
+                onPress={() => setSigninGateOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Continue with WhatsApp"
+              >
+                <Text style={styles.guestCtaText}>Continue with WhatsApp</Text>
+              </Pressable>
+            </View>
+          )}
+
           {/* 1) SHOP HERO — sellers see their business first */}
           {liveSeller && (
             <>
@@ -972,6 +1013,17 @@ export default function ProfileScreen() {
       </Modal>
 
       {menuOpen && <MenuSheet onClose={() => setMenuOpen(false)} />}
+      {signinGateOpen && (
+        <WhatsAppGate
+          visible
+          reason="Your wallet, orders and favorites all live on your WhatsApp number."
+          onClose={() => setSigninGateOpen(false)}
+          onDone={c => {
+            setSigninGateOpen(false);
+            setCustomer(c);
+          }}
+        />
+      )}
       <TopUpSheet
         visible={topUpOpen}
         onClose={() => setTopUpOpen(false)}
@@ -1397,6 +1449,34 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 24,
   },
+  guestCard: {
+    paddingHorizontal: 18,
+    paddingVertical: 18,
+    marginBottom: 4,
+  },
+  guestTitle: { fontSize: 17, fontWeight: "700", color: "#1F1F23" },
+  guestSub: {
+    fontSize: 13,
+    color: "#5A5A66",
+    lineHeight: 19,
+    marginTop: 4,
+    marginBottom: 12,
+  },
+  guestBenefitRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 7,
+  },
+  guestBenefitText: { fontSize: 13, color: "#1F1F23", flex: 1 },
+  guestCta: {
+    backgroundColor: "#1F1F23",
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: "center",
+    marginTop: 10,
+  },
+  guestCtaText: { color: "#fff", fontSize: 14, fontWeight: "700" },
   logoutBtn: {
     flexDirection: "row",
     alignItems: "center",

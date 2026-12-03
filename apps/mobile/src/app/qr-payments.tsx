@@ -49,6 +49,8 @@ import {
   type Customer,
   type Offer,
 } from "../lib/data";
+import { getAuthToken } from "../lib/api";
+import { WhatsAppGate } from "../components/WhatsAppGate";
 
 const BLUE = "#2563EB";
 const GREEN = "#22C55E";
@@ -288,11 +290,23 @@ export default function QrPaymentsScreen() {
     [PANEL_EXPANDED, PANEL_FULL],
   );
 
-  useEffect(() => {
+  const [gateOpen, setGateOpen] = useState(false);
+
+  const loadAccount = () => {
     getCustomer().then(setCustomer);
     getWalletStatement().then(s => {
       if (s) setBalance(s.balance);
     });
+  };
+
+  useEffect(() => {
+    // This page is personal money in both directions - scanning pays from the
+    // wallet, "My QR" receives into it. Guests have nothing to do here, so
+    // the gate comes first; dismissing it leaves the page entirely.
+    getAuthToken().then(token => {
+      if (!token) setGateOpen(true);
+    });
+    loadAccount();
   }, []);
 
   useEffect(() => {
@@ -958,6 +972,22 @@ export default function QrPaymentsScreen() {
         <View style={[styles.toast, { top: insets.top + 76 }]}>
           <Text style={styles.toastText}>{toast}</Text>
         </View>
+      )}
+
+      {gateOpen && (
+        <WhatsAppGate
+          visible
+          reason="QR payments move money in and out of your wallet - sign in to use them."
+          onClose={() => {
+            setGateOpen(false);
+            if (router.canGoBack()) router.back();
+            else router.replace("/(tabs)/wallet" as never);
+          }}
+          onDone={() => {
+            setGateOpen(false);
+            loadAccount();
+          }}
+        />
       )}
     </View>
   );

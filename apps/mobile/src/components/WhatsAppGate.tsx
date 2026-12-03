@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
 import React, { useEffect, useRef, useState } from "react";
 import {
+  AppState,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -118,6 +120,30 @@ export const WhatsAppGate = ({
     }
   };
 
+  const verifyRef = useRef(verify);
+  verifyRef.current = verify;
+
+  // Clipboard autofill: the WhatsApp message has a copy-code button, so the
+  // typical flow is copy → switch back → done. When the app returns to the
+  // foreground with a bare 6-digit clipboard, that is almost certainly the
+  // code — fill it in (which auto-submits) with zero typing.
+  useEffect(() => {
+    if (step !== "code" || !visible) return;
+    const sub = AppState.addEventListener("change", state => {
+      if (state !== "active") return;
+      Clipboard.getStringAsync()
+        .then(text => {
+          const trimmed = text.trim();
+          if (/^\d{6}$/.test(trimmed)) {
+            setCode(trimmed);
+            void verifyRef.current(trimmed);
+          }
+        })
+        .catch(() => {});
+    });
+    return () => sub.remove();
+  }, [step, visible]);
+
   const finishSignup = async () => {
     const trimmed = name.trim();
     if (!challengeId || trimmed.length < 2 || busy) return;
@@ -192,6 +218,10 @@ export const WhatsAppGate = ({
                   editable={!busy}
                 />
               </View>
+              <Text style={styles.hint}>
+                Use the number you always use - your orders, wallet and
+                favorites live on it.
+              </Text>
             </>
           )}
 
@@ -234,6 +264,11 @@ export const WhatsAppGate = ({
                   <Text style={styles.link}>Wrong number?</Text>
                 </Pressable>
               </View>
+              <Text style={styles.hint}>
+                Tip: tap the copy button on our WhatsApp message, then come
+                back - the code fills itself in. If nothing arrives, check
+                WhatsApp is online and resend.
+              </Text>
             </>
           )}
 
@@ -371,6 +406,12 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   link: { fontSize: 13, fontWeight: "600", color: "#1F1F23" },
+  hint: {
+    fontSize: 12,
+    color: colors.textTertiary,
+    lineHeight: 17,
+    marginBottom: 12,
+  },
   error: { color: "#DC2626", fontSize: 13, marginBottom: 8 },
   cta: {
     backgroundColor: "#1F1F23",
