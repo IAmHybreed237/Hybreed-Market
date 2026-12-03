@@ -32,12 +32,11 @@ import {
   type ActiveItem,
 } from "../../components/ActiveOrdersRow";
 import { openPickupDrawer } from "../../components/PickupDrawer";
-import { TopUpSheet } from "../../components/TopUpSheet";
 import { API_URL, setAuthToken } from "../../lib/api";
 import {
-  formatXaf,
   formatXafCompact,
   getCustomer,
+  getCustomerOrderStats,
   getCustomerName,
   getSellerState,
   getWalletStatement,
@@ -236,6 +235,7 @@ const ProfileSkeleton = ({ cardW }: { cardW: number }) => (
     <View style={styles.row}>
       <SkeletonBox style={{ width: cardW, height: 108, borderRadius: 14 }} />
       <SkeletonBox style={{ width: cardW, height: 108, borderRadius: 14 }} />
+      <SkeletonBox style={{ width: cardW, height: 108, borderRadius: 14 }} />
     </View>
     <SkeletonBox style={{ width: "100%", height: 72, borderRadius: 14 }} />
     <SkeletonBox style={{ width: "100%", height: 96, borderRadius: 14 }} />
@@ -254,7 +254,6 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [topUpOpen, setTopUpOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
   const logout = async () => {
@@ -267,11 +266,12 @@ export default function ProfileScreen() {
   const [hub, setHub] = useState<Hub>({
     wishlistCount: 0,
   });
+  const [orderCount, setOrderCount] = useState(0);
   const [activeOrderItems, setActiveOrderItems] = useState<ActiveItem[]>([]);
   const [sellerState, setSellerState] = useState<SellerState | null>(null);
   const [loading, setLoading] = useState(true);
   const name = getCustomerName(customer);
-  const cardW = (width - 16 - 8) / 2;
+  const cardW = (width - 16 - 16) / 3;
 
   // reload on every focus — tabs stay mounted, so sign-in / logout elsewhere
   // must be picked up when the user comes back here
@@ -285,7 +285,8 @@ export default function ProfileScreen() {
       getWalletStatement(),
       getWishlistIds(),
       getSellerState(),
-    ]).then(async ([c, w, wishlistIds, ss]) => {
+      getCustomerOrderStats(),
+    ]).then(async ([c, w, wishlistIds, ss, orderStats]) => {
       if (!alive) return;
       setCustomer(c);
       setWallet(w);
@@ -294,6 +295,7 @@ export default function ProfileScreen() {
       setHub({
         wishlistCount: wishlistIds?.length ?? 0,
       });
+      setOrderCount(orderStats.count);
     });
     return () => {
       alive = false;
@@ -525,39 +527,58 @@ export default function ProfileScreen() {
             </>
           )}
 
-          {/* 2) WALLET + INSTALLMENTS */}
+          {/* 2) QUICK CARDS — favorites / reorder / installments. Finances
+              deliberately live in the wallet tab, not here */}
           <View style={styles.row}>
-            <View style={[card, styles.walletCard, { width: cardW }]}>
-              <Pressable
-                style={styles.walletTop}
-                onPress={() => router.push("/(tabs)/wallet")}
-              >
+            <Pressable
+              style={[card, styles.miniCard, { width: cardW }]}
+              onPress={() => router.push("/(tabs)/favorites" as never)}
+            >
+              <View style={styles.walletTop}>
                 {loading ? (
-                  <SkeletonBox style={{ width: 90, height: 18 }} />
+                  <SkeletonBox style={{ width: 40, height: 18 }} />
                 ) : (
-                  <Text style={styles.balance}>
-                    {formatXaf(wallet?.balance)}
+                  <Text style={styles.balance} numberOfLines={1}>
+                    {hub.wishlistCount}
                   </Text>
                 )}
                 <Chevron />
-              </Pressable>
-              <Text style={styles.walletLabel}>Hybreed Wallet</Text>
-              <Pressable
-                style={styles.topUpBtn}
-                onPress={() => setTopUpOpen(true)}
-              >
-                <Text style={styles.topUpText}>Top up</Text>
-              </Pressable>
-            </View>
+              </View>
+              <Text style={styles.walletLabel} numberOfLines={1}>
+                Favorites
+              </Text>
+            </Pressable>
+            <Pressable
+              style={[card, styles.miniCard, { width: cardW }]}
+              onPress={() => router.push("/history" as never)}
+            >
+              <View style={styles.walletTop}>
+                {loading ? (
+                  <SkeletonBox style={{ width: 40, height: 18 }} />
+                ) : (
+                  <Text style={styles.balance} numberOfLines={1}>
+                    {orderCount}
+                  </Text>
+                )}
+                <Chevron />
+              </View>
+              <Text style={styles.walletLabel} numberOfLines={1}>
+                Order again
+              </Text>
+            </Pressable>
             <Pressable
               style={[card, styles.pssCard, { width: cardW }]}
               onPress={() => router.push("/installments")}
             >
               <View style={styles.walletTop}>
-                <Text style={styles.balance}>Pay Small Small</Text>
+                <Text style={styles.pssTitle} numberOfLines={2}>
+                  Pay Small Small
+                </Text>
                 <Chevron />
               </View>
-              <Text style={styles.walletLabel}>Wallet installments</Text>
+              <Text style={styles.walletLabel} numberOfLines={1}>
+                Installments
+              </Text>
               <Image
                 source={require("../../../assets/img/profile/pay-small-small.png")}
                 style={styles.pssImg}
@@ -962,15 +983,7 @@ export default function ProfileScreen() {
       </Modal>
 
       {menuOpen && <MenuSheet onClose={() => setMenuOpen(false)} />}
-      <TopUpSheet
-        visible={topUpOpen}
-        onClose={() => setTopUpOpen(false)}
-        onSubmitted={() =>
-          getWalletStatement().then(w => {
-            if (w) setWallet(w);
-          })
-        }
-      />
+
     </SafeAreaView>
   );
 }
@@ -1473,14 +1486,15 @@ const styles = StyleSheet.create({
   bellWrap: { marginLeft: "auto" },
   sections: { marginTop: 4, gap: 8 },
   row: { flexDirection: "row", gap: 8 },
-  walletCard: {
-    height: 130,
-    padding: 16,
+  miniCard: {
+    height: 108,
+    padding: 12,
     flexDirection: "column",
   },
+  pssTitle: { fontSize: 15, fontWeight: "600", color: "#1F1F23", flex: 1 },
   pssCard: {
-    height: 130,
-    padding: 16,
+    height: 108,
+    padding: 12,
     overflow: "hidden",
   },
   walletTop: {
@@ -1499,21 +1513,12 @@ const styles = StyleSheet.create({
     color: "#8A8A96",
     marginTop: -2,
   },
-  topUpBtn: {
-    marginTop: "auto",
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: "#2563EB",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  topUpText: { color: "#fff", fontSize: 20, fontWeight: "400" },
   pssImg: {
     position: "absolute",
-    bottom: 8,
-    right: 8,
-    width: 48,
-    height: 48,
+    bottom: 6,
+    right: 6,
+    width: 34,
+    height: 34,
     resizeMode: "contain",
   },
   cashbackCard: {
