@@ -32,6 +32,7 @@ import {
   type ActiveItem,
 } from "../../components/ActiveOrdersRow";
 import { openPickupDrawer } from "../../components/PickupDrawer";
+import { WhatsAppGate } from "../../components/WhatsAppGate";
 import { API_URL, setAuthToken } from "../../lib/api";
 import {
   formatXafCompact,
@@ -255,6 +256,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signinGateOpen, setSigninGateOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
   const logout = async () => {
@@ -330,7 +332,11 @@ export default function ProfileScreen() {
             </Pressable>
           ) : (
             <>
-              <Pressable style={styles.nameWrap} onPress={() => router.push("/account" as never)}>
+              <Pressable style={styles.nameWrap} onPress={() =>
+                customer
+                  ? router.push("/account" as never)
+                  : setSigninGateOpen(true)
+              }>
                 <Text style={styles.name} numberOfLines={1}>
                   {name}
                 </Text>
@@ -978,6 +984,18 @@ export default function ProfileScreen() {
       </Modal>
 
       {menuOpen && <MenuSheet onClose={() => setMenuOpen(false)} />}
+      {signinGateOpen && (
+        <WhatsAppGate
+          visible
+          reason="Your account, orders and settings all live on your WhatsApp number."
+          onClose={() => setSigninGateOpen(false)}
+          onDone={c => {
+            setSigninGateOpen(false);
+            setCustomer(c);
+            router.push("/account" as never);
+          }}
+        />
+      )}
 
     </SafeAreaView>
   );

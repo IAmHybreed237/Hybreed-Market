@@ -16,6 +16,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Circle, Path, Polyline, Rect } from "react-native-svg";
 import { ICONS as TAB_ICONS } from "../../components/WebTabBar";
 import { SkeletonBox } from "../../components/Skeleton";
+import { WhatsAppGate } from "../../components/WhatsAppGate";
 import { useCart } from "../../lib/cart";
 import {
   getCustomer,
@@ -181,6 +182,7 @@ export default function AccountScreen() {
   const { width } = useWindowDimensions();
   const { itemCount } = useCart();
   const [customer, setCustomer] = useState<Customer | null>(null);
+  const [gateOpen, setGateOpen] = useState(false);
   const [items, setItems] = useState<ReviewSlide[]>([]);
   const [loading, setLoading] = useState(true);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -214,6 +216,7 @@ export default function AccountScreen() {
       setCustomer(c);
       setItems(q);
       setLoading(false);
+      if (!c) setGateOpen(true);
     });
     return () => {
       alive = false;
@@ -607,6 +610,20 @@ export default function AccountScreen() {
           <Text style={sheetStyles.toastText}>{toast}</Text>
         </View>
       )}
+
+      <WhatsAppGate
+        visible={gateOpen}
+        reason="Your account details and settings live on your WhatsApp number."
+        onClose={() => {
+          setGateOpen(false);
+          if (router.canGoBack()) router.back();
+          else router.replace("/(tabs)/profile" as never);
+        }}
+        onDone={c => {
+          setGateOpen(false);
+          setCustomer(c);
+        }}
+      />
     </SafeAreaView>
   );
 }
