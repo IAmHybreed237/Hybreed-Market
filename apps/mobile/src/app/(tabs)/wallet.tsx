@@ -880,7 +880,7 @@ const styles = StyleSheet.create({
   },
   discountLink: {
     marginTop: "auto",
-    height: 40,
+    height: 30,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
