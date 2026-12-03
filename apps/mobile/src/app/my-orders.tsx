@@ -14,6 +14,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, Polyline } from "react-native-svg";
 import { SkeletonBox } from "../components/Skeleton";
+import { StackTabBar } from "../components/WebTabBar";
 import BuyerOrders from "../components/BuyerOrders";
 import {
   formatXaf,
@@ -390,6 +391,8 @@ export default function MyOrders() {
           </View>
         )}
       </Modal>
+
+      <StackTabBar />
     </SafeAreaView>
   );
 }
@@ -417,7 +420,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   countPillText: { fontSize: 12, fontWeight: "700", color: C.amber },
-  list: { padding: 12, gap: 8 },
+  list: { padding: 12, gap: 8, paddingBottom: 110 },
   sectionHead: {
     flexDirection: "row",
     alignItems: "center",
