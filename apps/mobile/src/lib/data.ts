@@ -1278,6 +1278,7 @@ export type WalletStatement = {
   points: number;
   funding_sources: FundingSource[];
   entries: WalletEntry[];
+  first_topup_bonus_claimed: boolean;
 };
 
 const walletNum = (v: unknown): number => {
@@ -1294,12 +1295,18 @@ export const getWalletStatement = async (): Promise<WalletStatement | null> => {
       balance?: unknown;
       points?: unknown;
       entries?: (Omit<WalletEntry, "amount"> & { amount?: unknown })[];
-      account?: { metadata?: { funding_sources?: FundingSource[] } };
+      account?: {
+        metadata?: {
+          funding_sources?: FundingSource[];
+          first_topup_bonus_awarded?: boolean;
+        };
+      };
     }>("/store/wallet", { auth: true });
     const sources = s?.account?.metadata?.funding_sources;
     return {
       balance: walletNum(s?.balance),
       points: walletNum(s?.points),
+      first_topup_bonus_claimed: !!s?.account?.metadata?.first_topup_bonus_awarded,
       funding_sources: Array.isArray(sources) ? sources : [],
       entries: (s?.entries ?? []).map(e => ({
         ...e,
@@ -3075,5 +3082,38 @@ export const cancelSellerApplication = async (): Promise<boolean> => {
     return true;
   } catch {
     return false;
+  }
+};
+
+export const redeemPoints = async (input?: {
+  points?: number;
+}): Promise<{
+  ok: boolean;
+  redeemed?: number;
+  balance?: number;
+  points?: number;
+  message?: string;
+}> => {
+  try {
+    const res = await apiFetch<{
+      redeemed?: number;
+      balance?: number;
+      points?: number;
+    }>("/store/wallet/redeem-points", {
+      method: "POST",
+      auth: true,
+      body: input?.points ? { points: input.points } : {},
+    });
+    return {
+      ok: true,
+      redeemed: res?.redeemed,
+      balance: res?.balance,
+      points: res?.points,
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      message: (e as { message?: string })?.message ?? "Redemption failed",
+    };
   }
 };

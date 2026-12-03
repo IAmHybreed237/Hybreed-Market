@@ -162,6 +162,57 @@ class WalletModuleService extends MedusaService({
     })
   }
 
+  /**
+   * Converts HB points into spendable wallet balance at 1 pt = 1 XAF.
+   * Minimum redemption: 100 pts. The ledger entry carries the positive XAF
+   * amount (it is a balance credit) with the burned points in metadata, so
+   * the statement reads "+500 XAF - points redeemed".
+   */
+  async redeemPoints(input: { customerId: string; points: number }) {
+    const points = Math.floor(input.points)
+    if (!Number.isFinite(points) || points < 100) {
+      const err = new Error("Minimum redemption is 100 points") as Error & { status?: number }
+      err.status = 400
+      throw err
+    }
+
+    const account = await this.getOrCreateAccount(input.customerId)
+    const currentPoints = toNum(account.points)
+    if (points > currentPoints) {
+      const err = new Error("Not enough points") as Error & { status?: number }
+      err.status = 402
+      throw err
+    }
+
+    const xaf = points // 1 pt = 1 XAF
+    const balance = toNum(account.balance)
+
+    const entry = first(
+      await this.createWalletEntries({
+        account_id: account.id,
+        amount: bn(xaf),
+        currency_code: account.currency_code ?? "xaf",
+        type: "points_redeem",
+        status: "completed",
+        reference: `redeem_${account.id}_${Date.now()}`,
+        description: "HB points converted to wallet balance",
+        metadata: { points },
+      })
+    )
+
+    await this.updateWalletAccounts({
+      id: account.id,
+      balance: bn(balance + xaf),
+      points: bn(currentPoints - points),
+    })
+
+    return {
+      entry,
+      balance: balance + xaf,
+      points: currentPoints - points,
+    }
+  }
+
   async createTopupRequest(input: {
     customerId: string
     amount: number
@@ -248,7 +299,50 @@ class WalletModuleService extends MedusaService({
       })
     )
     await this.recordFundingSource(account, topup.sender_phone)
+    await this.awardFirstTopupBonus(account)
     return updated
+  }
+
+  /**
+   * One-time activation bonus: the first approved top-up awards +1,000 HB
+   * points. Guarded by an account metadata flag and an idempotent reference
+   * so it can never pay out twice, even under retries or concurrent approvals.
+   */
+  async awardFirstTopupBonus(account: { id: string; customer_id?: string; metadata?: Record<string, unknown> | null }) {
+    if (account.metadata?.first_topup_bonus_awarded) return
+
+    const reference = `first_topup_bonus_${account.id}`
+    const [existing] = await this.listWalletEntries({ reference })
+    if (existing) {
+      await this.updateWalletAccounts({
+        id: account.id,
+        metadata: { ...(account.metadata ?? {}), first_topup_bonus_awarded: true },
+      })
+      return
+    }
+
+    const fresh = await this.retrieveWalletAccount(account.id)
+    const points = toNum(fresh.points)
+
+    await this.createWalletEntries({
+      account_id: account.id,
+      amount: bn(0),
+      currency_code: (fresh as { currency_code?: string }).currency_code ?? "xaf",
+      type: "points_earn",
+      status: "completed",
+      reference,
+      description: "First top-up bonus",
+      metadata: { points: 1000, reason: "first_topup" },
+    })
+
+    await this.updateWalletAccounts({
+      id: account.id,
+      points: bn(points + 1000),
+      metadata: {
+        ...((fresh.metadata as Record<string, unknown> | null) ?? {}),
+        first_topup_bonus_awarded: true,
+      },
+    })
   }
 
   /**

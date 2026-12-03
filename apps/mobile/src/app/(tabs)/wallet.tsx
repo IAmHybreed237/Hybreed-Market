@@ -30,6 +30,7 @@ import Svg, {
 import { CssGradient } from "../../components/CssGradient";
 import { SkeletonBox } from "../../components/Skeleton";
 import { TopUpSheet } from "../../components/TopUpSheet";
+import { RedeemSheet } from "../../components/RedeemSheet";
 import { WhatsAppGate } from "../../components/WhatsAppGate";
 import {
   formatXaf,
@@ -174,9 +175,9 @@ const GiftBag = ({ w = 70, h = 50 }: { w?: number; h?: number }) => (
 );
 
 const DISCOUNT_MESSAGES = [
-  { l1: "Increase", l2: "up to", pill: "7%" },
-  { l1: "Earn", l2: "HB", pill: "points" },
-  { l1: "Boost", l2: "your", pill: "perks" },
+  { l1: "Pay with wallet", l2: "earn", pill: "2× pts" },
+  { l1: "100 points", l2: "=", pill: "100 XAF" },
+  { l1: "First top-up", l2: "bonus", pill: "+1,000" },
 ];
 
 const AnimatedMsg = createAnimatedComponent(View as any);
@@ -250,6 +251,8 @@ export default function WalletScreen() {
   const [tick, setTick] = useState(0);
   const [topUpOpen, setTopUpOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [redeemOpen, setRedeemOpen] = useState(false);
+  const [bonusClaimed, setBonusClaimed] = useState(false);
   const promoRef = useRef<ScrollViewInstance>(null);
   const promoIdxRef = useRef(0);
   const balRef = useRef<ScrollViewInstance>(null);
@@ -321,6 +324,7 @@ export default function WalletScreen() {
       setBalance(w.balance);
       setPoints(w.points);
       setMonthSpend(monthlySpend(w.entries));
+      setBonusClaimed(w.first_topup_bonus_claimed);
     });
     getEscrow().then(e => {
       if (e) setEscrow(e.total);
@@ -337,6 +341,7 @@ export default function WalletScreen() {
       setBalance(w.balance);
       setPoints(w.points);
       setMonthSpend(monthlySpend(w.entries));
+      setBonusClaimed(w.first_topup_bonus_claimed);
     });
     getEscrow().then(e => {
       if (alive && e) setEscrow(e.total);
@@ -367,8 +372,13 @@ export default function WalletScreen() {
             {/* left column */}
             <View style={styles.col}>
               <View style={[tile, styles.discountCard]}>
-                <Text style={styles.discountLabel}>Your discount: 3%</Text>
-                <View style={styles.discountBox}>
+                <Text style={styles.discountLabel}>
+                  Your cashback: {groupNum(points)} pts
+                </Text>
+                <Pressable
+                  style={styles.discountBox}
+                  onPress={() => setRedeemOpen(true)}
+                >
                   <Image
                     source={require("../../../assets/img/wallet/carbon-texture.png")}
                     style={StyleSheet.absoluteFill}
@@ -390,13 +400,13 @@ export default function WalletScreen() {
                       />
                     </>
                   )}
-                </View>
+                </Pressable>
                 <Pressable
                   style={styles.discountLink}
-                  onPress={() => router.push("/(tabs)/profile")}
+                  onPress={() => router.push("/my-hybreed")}
                 >
                   <Text style={styles.discountLinkText} numberOfLines={1}>
-                    How to increase discount
+                    How to earn more
                   </Text>
                   <Svg
                     width={16}
@@ -409,10 +419,22 @@ export default function WalletScreen() {
                   </Svg>
                 </Pressable>
               </View>
-              <View style={[tile, styles.getPill]}>
-                <Text style={styles.getPillText}>Get 1,000</Text>
+              <Pressable
+                style={[tile, styles.getPill]}
+                onPress={async () => {
+                  if (!(await getAuthToken())) {
+                    setGateOpen(true);
+                    return;
+                  }
+                  if (bonusClaimed) setRedeemOpen(true);
+                  else setTopUpOpen(true);
+                }}
+              >
+                <Text style={styles.getPillText}>
+                  {bonusClaimed ? "Redeem pts" : "Get 1,000"}
+                </Text>
                 <BrandMark h={18} />
-              </View>
+              </Pressable>
             </View>
 
             {/* right column */}
@@ -772,6 +794,12 @@ export default function WalletScreen() {
         visible={topUpOpen}
         onClose={() => setTopUpOpen(false)}
         onSubmitted={refreshWallet}
+      />
+      <RedeemSheet
+        visible={redeemOpen}
+        points={points}
+        onClose={() => setRedeemOpen(false)}
+        onRedeemed={refreshWallet}
       />
       <WhatsAppGate
         visible={gateOpen}

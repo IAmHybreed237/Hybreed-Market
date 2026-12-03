@@ -780,6 +780,7 @@ export type Routes = {
         trending: typeof import("../src/api/store/trending/route");
         wallet: typeof import("../src/api/store/wallet/route") & {
             lookup: typeof import("../src/api/store/wallet/lookup/route");
+            redeemPoints: typeof import("../src/api/store/wallet/redeem-points/route");
             topups: typeof import("../src/api/store/wallet/topups/route") & {
                 receipt: typeof import("../src/api/store/wallet/topups/receipt/route");
             };
