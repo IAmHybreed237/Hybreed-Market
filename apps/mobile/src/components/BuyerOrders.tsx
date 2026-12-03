@@ -148,7 +148,7 @@ export default function BuyerOrders() {
     </View>
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}
+      contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 110 }]}
       showsVerticalScrollIndicator={false}
     >
       {/* 1) history */}

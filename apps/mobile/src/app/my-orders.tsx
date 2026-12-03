@@ -188,6 +188,7 @@ export default function MyOrders() {
     return (
       <SafeAreaView style={styles.safe} edges={[]}>
         <BuyerOrders />
+        <StackTabBar />
       </SafeAreaView>
     );
   }
