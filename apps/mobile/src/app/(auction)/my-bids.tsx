@@ -24,6 +24,7 @@ import {
   type MyBid,
   type MyBidState,
 } from "../../lib/data";
+import { StackTabBar } from "../../components/WebTabBar";
 import { theme } from "../../theme";
 
 const STATE_META: Record<
@@ -292,7 +293,8 @@ export default function MyBidsScreen() {
           listMyBids().then(apply);
         }}
       />
-    </View>
+      <StackTabBar />
+        </View>
   );
 }
 
@@ -334,7 +336,7 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: theme.colors.text, borderColor: theme.colors.text },
   chipText: { fontSize: 13, fontWeight: "600", color: theme.colors.textSecondary },
   chipTextOn: { color: "#fff" },
-  list: { padding: 16, gap: 10 },
+  list: { padding: 16, gap: 10, paddingBottom: 110 },
   card: {
     flexDirection: "row",
     gap: 12,

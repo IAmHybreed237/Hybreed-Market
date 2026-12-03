@@ -28,6 +28,7 @@ import {
   saveFavoriteListItems,
   saveFavoriteLists,
 } from "../lib/favorite-lists";
+import { StackTabBar } from "../components/WebTabBar";
 
 const SheetPanel = createAnimatedComponent(View as any);
 
@@ -405,7 +406,8 @@ export default function ListsScreen() {
           </SlideUpPanel>
         </KeyboardAvoidingView>
       </Modal>
-    </View>
+      <StackTabBar />
+        </View>
   );
 }
 
@@ -435,7 +437,7 @@ const styles = StyleSheet.create({
   headerSpacer: { width: 40 },
   title: { fontSize: 20, fontWeight: "500", color: "#1F1F23" },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 12, paddingTop: 12 },
+  content: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 110 },
   center: {
     flex: 1,
     alignItems: "center",

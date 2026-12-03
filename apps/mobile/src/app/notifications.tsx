@@ -14,6 +14,7 @@ import {
   markNotificationsRead,
   type AppNotification,
 } from "../lib/data";
+import { StackTabBar } from "../components/WebTabBar";
 
 const BLUE = "#2563EB";
 const TEXT = "#1F1F23";
@@ -255,7 +256,8 @@ export default function NotificationsScreen() {
           ))
         )}
       </ScrollView>
-    </View>
+      <StackTabBar />
+        </View>
   );
 }
 
@@ -284,7 +286,7 @@ const styles = StyleSheet.create({
   headerCount: { color: MUTED, fontWeight: "500" },
   markAll: { fontSize: 14, fontWeight: "600", color: BLUE },
   scroll: { flex: 1 },
-  scrollContent: { padding: 16, paddingTop: 12, gap: 8 },
+  scrollContent: { padding: 16, paddingTop: 12, gap: 8, paddingBottom: 110 },
   card: {
     backgroundColor: "#fff",
     borderRadius: 20,

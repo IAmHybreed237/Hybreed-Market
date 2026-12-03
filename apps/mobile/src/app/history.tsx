@@ -24,6 +24,7 @@ import {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SkeletonBox } from "../components/Skeleton";
+import { StackTabBar } from "../components/WebTabBar";
 import {
   formatPrice,
   listHistoryItems,
@@ -551,7 +552,7 @@ export default function HistoryScreen() {
           contentContainerStyle={{
             gap: 5,
             paddingTop: FILTER_ROW_H + 8,
-            paddingBottom: 32,
+            paddingBottom: 110,
           }}
           showsVerticalScrollIndicator={false}
           onScroll={onScroll}
@@ -689,7 +690,8 @@ export default function HistoryScreen() {
           </Pressable>
         </AnimatedView>
       </Modal>
-    </View>
+      <StackTabBar />
+        </View>
   );
 }
 
