@@ -886,7 +886,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   discountLinkText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: "500",
     color: "#1F1F23",
     flexShrink: 1,
