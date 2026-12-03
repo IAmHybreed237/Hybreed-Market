@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Line, Path } from "react-native-svg";
-import { CssGradient } from "../../../components/CssGradient";
 import { startImageSearch } from "../../../lib/imageSearch";
 import HeroFinds from "../../../../assets/img/catalog/hero-finds.svg";
 import MascotGift from "../../../../assets/img/catalog/mascot-gift.svg";
@@ -338,18 +337,6 @@ export default function CatalogScreen() {
             <ArrowDownIcon />
           </Pressable>
           <View style={styles.topRight}>
-            <View style={styles.plusPill}>
-              <Text style={styles.plusText}>Hybreed+</Text>
-              <View style={styles.plusGlow}>
-                <CssGradient
-                  angle={90}
-                  stops={[
-                    { offset: 0, color: "#60A5FA" },
-                    { offset: 1, color: "#2563EB" },
-                  ]}
-                />
-              </View>
-            </View>
             <Pressable
               style={styles.bellBtn}
               onPress={() => router.push("/notifications")}
@@ -517,26 +504,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-  },
-  plusPill: {
-    height: 25,
-    minWidth: 56,
-    paddingHorizontal: 10,
-    borderRadius: 13,
-    backgroundColor: "#0F172A",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  plusText: { color: "#fff", fontSize: 13, fontWeight: "700" },
-  plusGlow: {
-    position: "absolute",
-    bottom: -4,
-    left: 8,
-    right: 8,
-    height: 6,
-    borderRadius: 3,
-    overflow: "hidden",
-    opacity: 0.8,
   },
   bellBtn: {
     width: 44,

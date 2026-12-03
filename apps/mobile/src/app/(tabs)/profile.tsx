@@ -207,12 +207,6 @@ const SHOP_TOOLS: {
   },
 ];
 
-const Badge = ({ top, right }: { top: number; right: number }) => (
-  <View style={[styles.badge, { top, right }]}>
-    <Text style={styles.badgeText}>1</Text>
-  </View>
-);
-
 const card = {
   backgroundColor: "#fff",
   borderRadius: 24,
@@ -342,10 +336,6 @@ export default function ProfileScreen() {
                 </Text>
                 <Chevron />
               </Pressable>
-              <View style={styles.plusBadge}>
-                <Text style={styles.plusText}>Hybreed+</Text>
-                <Badge top={-6} right={-6} />
-              </View>
             </>
           )}
           <Pressable
@@ -1480,25 +1470,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     maxWidth: 110,
   },
-  plusBadge: {
-    backgroundColor: "#2563EB",
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  plusText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   bellWrap: { marginLeft: "auto" },
-  badge: {
-    position: "absolute",
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: "#EF4444",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 2,
-  },
-  badgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
   sections: { marginTop: 4, gap: 8 },
   row: { flexDirection: "row", gap: 8 },
   walletCard: {
