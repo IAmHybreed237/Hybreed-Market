@@ -1230,7 +1230,12 @@ export default function ProductScreen() {
 
           <Pressable
             style={styles.sellerCard}
-            onPress={() => seller?.id && router.push(`/seller/${seller.id}`)}
+            onPress={() =>
+              seller?.id &&
+              router.push(
+                `/seller/${seller.id}?from=${product?.id ?? ""}`,
+              )
+            }
           >
             {seller?.logo ? (
               <Image

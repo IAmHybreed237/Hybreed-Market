@@ -36,6 +36,7 @@ import {
   type SellerStats,
 } from "../../../../lib/data";
 import { trackSellerFollow } from "../../../../lib/analytics";
+import { getCategoryAffinity } from "../../../../lib/behavior";
 import VerifiedBadge from "../../../../components/VerifiedBadge";
 import { SellerProductCard } from "../../../../components/SellerProductCard";
 import { SkeletonBox } from "../../../../components/Skeleton";
@@ -252,8 +253,50 @@ type SellerProduct = {
   discounted: boolean;
 };
 
+/**
+ * Default shop ordering - relevance to this buyer, not insertion order:
+ * 1. the product they tapped through from is pinned first
+ * 2. items sharing that entry product's categories rank next
+ * 3. items matching their long-term browsing affinities (local profile)
+ * 4. discounted items boosted - price sensitivity is high in this market
+ * 5. out-of-stock sinks regardless of relevance (dead click otherwise)
+ * 6. newest first as the tiebreaker - a freshly stocked shop looks alive
+ * Filtering (search/pills) never reorders - it only narrows this ranking.
+ */
+const rankSellerProducts = (
+  list: SellerProduct[],
+  entryProductId: string | undefined,
+  affinity: Record<string, number>,
+): SellerProduct[] => {
+  const entry = entryProductId
+    ? list.find((it) => it.offer.product_id === entryProductId)
+    : undefined;
+  const entryCats = new Set((entry?.categories ?? []).map((c) => c.id));
+
+  const score = (it: SellerProduct) => {
+    let s = 0;
+    if (entryProductId && it.offer.product_id === entryProductId) s += 10000;
+    if (it.categories.some((c) => entryCats.has(c.id))) s += 500;
+    let aff = 0;
+    for (const c of it.categories) aff += affinity[c.id] ?? 0;
+    s += Math.min(200, aff * 40);
+    if (it.discounted) s += 150;
+    const stock = it.offer.inventory_quantity;
+    if (stock != null && stock <= 0) s -= 100000;
+    return s;
+  };
+
+  return [...list].sort((a, b) => {
+    const d = score(b) - score(a);
+    if (d !== 0) return d;
+    const ta = a.offer.created_at ? +new Date(a.offer.created_at) : 0;
+    const tb = b.offer.created_at ? +new Date(b.offer.created_at) : 0;
+    return tb - ta;
+  });
+};
+
 export default function SellerScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
@@ -275,27 +318,32 @@ export default function SellerScreen() {
   const load = useCallback(async () => {
     if (!id) return;
     const region = await getRegion();
-    const [p, s, follows, products] = await Promise.all([
+    const [p, s, follows, products, affinity] = await Promise.all([
       getSellerProfile(id),
       getSellerStats(id),
       listFollowedSellerIds(),
       region ? listSellerProducts(id, region.id) : Promise.resolve([]),
+      getCategoryAffinity(),
     ]);
     setSeller(p);
     setStats(s);
     setFollowed(follows.has(id));
     setItems(
-      products.map((offer) => {
-        const price = offer.calculated_price;
-        const discounted =
-          price?.original_amount != null &&
-          price.calculated_amount != null &&
-          price.original_amount > price.calculated_amount;
-        const cats: Category[] = offer.product?.categories ?? [];
-        return { offer, categories: cats, discounted };
-      }),
+      rankSellerProducts(
+        products.map((offer) => {
+          const price = offer.calculated_price;
+          const discounted =
+            price?.original_amount != null &&
+            price.calculated_amount != null &&
+            price.original_amount > price.calculated_amount;
+          const cats: Category[] = offer.product?.categories ?? [];
+          return { offer, categories: cats, discounted };
+        }),
+        from || undefined,
+        affinity,
+      ),
     );
-  }, [id]);
+  }, [id, from]);
 
   useEffect(() => {
     void load();

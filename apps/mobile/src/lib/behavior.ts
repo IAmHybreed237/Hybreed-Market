@@ -66,6 +66,10 @@ export const removeSearch = async (term: string) => {
   await write(b);
 };
 
+/** Category affinity profile: category id -> weighted view count. */
+export const getCategoryAffinity = async (): Promise<Record<string, number>> =>
+  (await read()).cats;
+
 export const getRecentProducts = async (n = 10): Promise<ViewInfo[]> =>
   (await read())
     .views.slice(0, n)
