@@ -36,6 +36,7 @@ import {
   type Product,
 } from "../../lib/data";
 import { shortProductName } from "../../lib/product-name";
+import { useT } from "../../lib/i18n";
 
 const SheetPanel = createAnimatedComponent(View as any);
 
@@ -157,6 +158,7 @@ const TrashIcon = () => (
 );
 
 export default function ListDetailScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { name } = useLocalSearchParams<{ name: string }>();
   const listName = decodeURIComponent(name ?? "");
@@ -249,7 +251,7 @@ export default function ListDetailScreen() {
             </Text>
             {items != null && (
               <Text style={styles.count}>
-                {items.length} item{items.length === 1 ? "" : "s"}
+                {items.length} {items.length === 1 ? t("li.item_one") : t("li.item_many")}
               </Text>
             )}
           </View>
@@ -259,7 +261,7 @@ export default function ListDetailScreen() {
           <SearchGlyph />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search this list"
+            placeholder={t("lid.search")}
             placeholderTextColor="#8A8A96"
             value={query}
             onChangeText={setQuery}
@@ -280,8 +282,8 @@ export default function ListDetailScreen() {
             <Text style={styles.emptyTitle}>Nothing here yet</Text>
             <Text style={styles.emptySub}>
               {query.trim()
-                ? `No items match "${query.trim()}".`
-                : "Add items to this list to make them easier to identify."}
+                ? t("lid.no_match", { query: query.trim() })
+                : t("lid.empty")}
             </Text>
           </View>
           <View style={{ height: insets.bottom + 90 }} />
@@ -370,7 +372,7 @@ export default function ListDetailScreen() {
                 >
                   <TrashIcon />
                   <Text style={[styles.cardSheetRowText, { color: "#EF4444" }]}>
-                    Remove from this list
+                    {t("lid.remove")}
                   </Text>
                 </Pressable>
               </>

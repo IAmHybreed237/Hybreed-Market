@@ -28,6 +28,7 @@ import {
   saveFavoriteListItems,
   saveFavoriteLists,
 } from "../lib/favorite-lists";
+import { useT } from "../lib/i18n";
 import { StackTabBar } from "../components/WebTabBar";
 
 const SheetPanel = createAnimatedComponent(View as any);
@@ -130,6 +131,7 @@ const SlideUpPanel = ({
 };
 
 export default function ListsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [lists, setLists] = useState<string[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -231,7 +233,7 @@ export default function ListsScreen() {
           </Pressable>
           <View style={styles.headerTitleAbs} pointerEvents="none">
             <Text style={styles.title} numberOfLines={1}>
-              Lists
+              {t("li.title")}
             </Text>
           </View>
           <View style={styles.headerSpacer} />
@@ -245,9 +247,9 @@ export default function ListsScreen() {
             style={styles.emptyImg}
             contentFit="contain"
           />
-          <Text style={styles.emptyTitle}>No lists yet</Text>
+          <Text style={styles.emptyTitle}>{t("li.empty_title")}</Text>
           <Text style={styles.emptySub}>
-            Create a list from your favorites to keep them organised.
+            {t("li.empty_sub")}
           </Text>
         </View>
       ) : (
@@ -269,7 +271,7 @@ export default function ListsScreen() {
                   {name}
                 </Text>
                 <Text style={styles.listCount}>
-                  {counts[name] ?? 0} item{(counts[name] ?? 0) === 1 ? "" : "s"}
+                  {counts[name] ?? 0} {(counts[name] ?? 0) === 1 ? t("li.item_one") : t("li.item_many")}
                 </Text>
               </View>
               <Pressable
@@ -316,7 +318,7 @@ export default function ListsScreen() {
                   onPress={() => closeAction(() => openRename(action.name))}
                 >
                   <PencilIcon />
-                  <Text style={styles.sheetRowText}>Rename list</Text>
+                  <Text style={styles.sheetRowText}>{t("li.rename")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.sheetRow}
@@ -326,18 +328,17 @@ export default function ListsScreen() {
                 >
                   <TrashIcon />
                   <Text style={[styles.sheetRowText, { color: "#E5484D" }]}>
-                    Delete list
+                    {t("li.delete")}
                   </Text>
                 </Pressable>
               </>
             ) : (
               <>
                 <Text style={styles.confirmTitle}>
-                  Delete "{action?.name}"?
+                  {t("li.delete_confirm", { name: action?.name ?? "" })}
                 </Text>
                 <Text style={styles.confirmSub}>
-                  The list will be removed. The products stay in your
-                  favorites.
+                  {t("li.delete_sub")}
                 </Text>
                 <Pressable
                   style={styles.deleteBtn}
@@ -348,13 +349,13 @@ export default function ListsScreen() {
                     });
                   }}
                 >
-                  <Text style={styles.deleteBtnText}>Delete</Text>
+                  <Text style={styles.deleteBtnText}>{t("li.delete_btn")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.cancelBtn}
                   onPress={() => closeAction()}
                 >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                  <Text style={styles.cancelBtnText}>{t("shared.cancel")}</Text>
                 </Pressable>
               </>
             )}
@@ -381,10 +382,10 @@ export default function ListsScreen() {
             <View style={styles.sheetHandleWrap}>
               <View style={styles.sheetHandle} />
             </View>
-            <Text style={styles.renameTitle}>Rename list</Text>
+            <Text style={styles.renameTitle}>{t("li.rename")}</Text>
             <TextInput
               style={styles.listInput}
-              placeholder="List name"
+              placeholder={t("li.list_name")}
               placeholderTextColor="#8A8A96"
               value={renameText}
               onChangeText={setRenameText}
@@ -401,7 +402,7 @@ export default function ListsScreen() {
               disabled={!renameText.trim()}
               onPress={() => void doRename()}
             >
-              <Text style={styles.saveBtnText}>Save</Text>
+              <Text style={styles.saveBtnText}>{t("shared.save")}</Text>
             </Pressable>
           </SlideUpPanel>
         </KeyboardAvoidingView>

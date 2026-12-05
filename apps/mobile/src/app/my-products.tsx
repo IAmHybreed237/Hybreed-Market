@@ -18,6 +18,7 @@ import {
   mediaAsset,
   type SellerProduct,
 } from "../lib/data";
+import { gt, useT, type TranslationKey } from "../lib/i18n";
 
 const C = {
   bg: "#F5F5F7",
@@ -31,11 +32,11 @@ const C = {
   red: "#DC2626",
 };
 
-const STATUS_META: Record<string, { label: string; color: string }> = {
-  published: { label: "Live", color: C.green },
-  draft: { label: "Draft", color: C.muted },
-  proposed: { label: "Under review", color: C.amber },
-  rejected: { label: "Rejected", color: C.red },
+const STATUS_META: Record<string, { label: TranslationKey; color: string }> = {
+  published: { label: "mp.live", color: C.green },
+  draft: { label: "mp.draft", color: C.muted },
+  proposed: { label: "mp.under_review", color: C.amber },
+  rejected: { label: "mp.rejected", color: C.red },
 };
 
 const BackIcon = () => (
@@ -75,6 +76,7 @@ const BoxIcon = () => (
 );
 
 export default function MyProducts() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [products, setProducts] = useState<SellerProduct[] | null>(null);
   const [query, setQuery] = useState("");
@@ -99,7 +101,7 @@ export default function MyProducts() {
 
   const renderItem = ({ item }: { item: SellerProduct }) => {
     const meta = STATUS_META[item.status] ?? {
-      label: item.status,
+      label: item.status as TranslationKey,
       color: C.muted,
     };
     return (
@@ -123,7 +125,7 @@ export default function MyProducts() {
           </Text>
           <Text style={styles.sub}>
             {item.variants_count}{" "}
-            {item.variants_count === 1 ? "variant" : "variants"}
+            {item.variants_count === 1 ? gt("mp.variant_one") : gt("mp.variant_many")}
           </Text>
           {item.stats && (item.stats.views > 0 || item.stats.purchases > 0) ? (
             <Text style={styles.statsLine}>
@@ -138,7 +140,7 @@ export default function MyProducts() {
         <View style={styles.statusPill}>
           <View style={[styles.statusDot, { backgroundColor: meta.color }]} />
           <Text style={[styles.statusText, { color: meta.color }]}>
-            {meta.label}
+            {t(meta.label)}
           </Text>
         </View>
         <Chevron />
@@ -160,7 +162,7 @@ export default function MyProducts() {
             <BackIcon />
           </Pressable>
           <Text style={styles.headerTitle} numberOfLines={1}>
-            My products
+            {t("mp.title")}
           </Text>
           <View style={styles.backBtn} />
         </View>
@@ -178,7 +180,7 @@ export default function MyProducts() {
               style={styles.searchInput}
               value={query}
               onChangeText={setQuery}
-              placeholder="Search your products"
+              placeholder={t("mp.search")}
               placeholderTextColor={C.muted}
               autoCapitalize="none"
               autoCorrect={false}
@@ -208,9 +210,9 @@ export default function MyProducts() {
       ) : products.length === 0 ? (
         <View style={styles.empty}>
           <BoxIcon />
-          <Text style={styles.emptyTitle}>No products yet</Text>
+          <Text style={styles.emptyTitle}>{t("mp.empty_title")}</Text>
           <Text style={styles.emptySub}>
-            Products you send us on WhatsApp will appear here.
+            {t("mp.empty_sub")}
           </Text>
         </View>
       ) : (
@@ -224,9 +226,9 @@ export default function MyProducts() {
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyTitle}>Nothing found</Text>
+              <Text style={styles.emptyTitle}>{t("mp.no_results")}</Text>
               <Text style={styles.emptySub}>
-                No product matches "{query.trim()}".
+                {t("mp.no_results_sub", { query: query.trim() })}
               </Text>
             </View>
           }

@@ -899,6 +899,36 @@ export const en = {
   "qr.insufficient": " - insufficient",
   "qr.gate_reason": "QR payments move money in and out of your wallet - sign in to use them.",
   "qr.amount_label": "Amount (XAF)",
+  // ── my-products ──
+  "mp.title": "My products",
+  "mp.search": "Search your products",
+  "mp.live": "Live",
+  "mp.draft": "Draft",
+  "mp.under_review": "Under review",
+  "mp.rejected": "Rejected",
+  "mp.variant_one": "variant",
+  "mp.variant_many": "variants",
+  "mp.empty_title": "No products yet",
+  "mp.empty_sub": "Products you send us on WhatsApp will appear here.",
+  "mp.no_results": "Nothing found",
+  "mp.no_results_sub": "No product matches \u201c{{query}}\u201d.",
+  // ── lists ──
+  "li.title": "Lists",
+  "li.empty_title": "No lists yet",
+  "li.empty_sub": "Create a list from your favorites to keep them organised.",
+  "li.item_one": "item",
+  "li.item_many": "items",
+  "li.rename": "Rename list",
+  "li.delete": "Delete list",
+  "li.delete_confirm": "Delete \u201c{{name}}\u201d?",
+  "li.delete_sub": "The list will be removed. The products stay in your favorites.",
+  "li.delete_btn": "Delete",
+  "li.list_name": "List name",
+  // ── list detail ──
+  "lid.search": "Search this list",
+  "lid.no_match": "No items match \u201c{{query}}\u201d.",
+  "lid.empty": "Add items to this list to make them easier to identify.",
+  "lid.remove": "Remove from this list",
 } as const;
 
 export type TranslationKey = keyof typeof en;
