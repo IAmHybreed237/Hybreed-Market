@@ -31,6 +31,7 @@ import {
   wishlistAddLocal,
   wishlistRemoveLocal,
 } from "../../lib/wishlist";
+import { useT } from "../../lib/i18n";
 import { demoMode } from "../../lib/demo";
 import { theme } from "../../theme";
 
@@ -114,6 +115,7 @@ const Checkbox = ({
 };
 
 export default function CartScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { cart, updateQuantity, removeItem, loading } = useCart();
   const items = cart?.items ?? [];
@@ -197,30 +199,30 @@ export default function CartScreen() {
     );
 
   const removeSelected = async () => {
-    if (!selItems.length) return showToast("Select items first");
+    if (!selItems.length) return showToast(t("cart.select_items_first"));
     await Promise.all(selItems.map(i => removeItem(i.id)));
     setDeselected(new Set());
   };
 
   const shareCart = () => {
-    if (!selItems.length) return showToast("Select items first");
+    if (!selItems.length) return showToast(t("cart.select_items_first"));
     const lines = selItems
-      .map(i => `• ${i.product_title || i.title || "Item"} x${i.quantity}`)
+      .map(i => `• ${i.product_title || i.title || t("cart.item_fallback")} x${i.quantity}`)
       .join("\n");
     const total = selItems.reduce(
       (s, i) => s + (i.unit_price ?? 0) * i.quantity,
       0,
     );
     Share.share({
-      message: `My Hybreed cart:\n${lines}\nTotal: ${formatPrice(total, "XAF")}\n${process.env.EXPO_PUBLIC_STOREFRONT_URL ?? ""}`,
+      message: `${t("cart.share_intro")}\n${lines}\n${t("cart.share_total")} ${formatPrice(total, "XAF")}\n${process.env.EXPO_PUBLIC_STOREFRONT_URL ?? ""}`,
     }).catch(() => {});
   };
 
   const toggleWishlist = async () => {
     const pids = selectedProductIds();
-    if (!pids.length) return showToast("Select items first");
+    if (!pids.length) return showToast(t("cart.select_items_first"));
     if (wishAuthed === false)
-      return showToast("Sign in to save favorites");
+      return showToast(t("cart.signin_favorites"));
     try {
       const toAdd = pids.filter(id => !wishIds.has(id));
       const toRemove = pids.filter(id => wishIds.has(id));
@@ -237,17 +239,17 @@ export default function CartScreen() {
       toAdd.forEach(wishlistAddLocal);
       toRemove.forEach(wishlistRemoveLocal);
       showToast(
-        toAdd.length ? "Saved to favorites" : "Removed from favorites",
+        toAdd.length ? t("cart.saved_favorites") : t("cart.removed_favorites"),
       );
     } catch {
-      showToast("Could not update favorites");
+      showToast(t("cart.favorites_error"));
     }
   };
 
   const suggestSection =
     suggestions && suggestions.length > 0 ? (
       <View style={styles.suggestCard}>
-        <Text style={styles.suggestTitle}>You may like these items</Text>
+        <Text style={styles.suggestTitle}>{t("cart.suggest_title")}</Text>
         <View style={styles.suggestGrid}>
           {suggestions.map(prod => (
             <MobileProductCard
@@ -266,7 +268,7 @@ export default function CartScreen() {
       <View style={[styles.headerBlock, { paddingTop: insets.top }]}>
         <Pressable style={styles.addrRow}>
           <Text style={styles.addrText} numberOfLines={1}>
-            Select address
+            {t("cart.select_address")}
           </Text>
           <ChevronDown />
         </Pressable>
@@ -277,9 +279,9 @@ export default function CartScreen() {
                 checked={allSelected}
                 indet={someSelected}
                 onToggle={toggleAll}
-                label="Select all items"
+                label={t("cart.select_all")}
               />
-              <Text style={styles.allText}>All</Text>
+              <Text style={styles.allText}>{t("cart.all")}</Text>
             </View>
             <View style={styles.selectActions}>
               <Pressable style={styles.actionBtn} onPress={toggleWishlist}>
@@ -323,10 +325,8 @@ export default function CartScreen() {
           <View>
             <View style={styles.emptyCard}>
               <View style={styles.emptyCardText}>
-                <Text style={styles.emptyTitle}>Cart is empty</Text>
-                <Text style={styles.emptySub}>
-                  Add items to buy now or keep them here for later
-                </Text>
+                <Text style={styles.emptyTitle}>{t("cart.empty_title")}</Text>
+                <Text style={styles.emptySub}>{t("cart.empty_sub")}</Text>
               </View>
               <Image
                 source={emptyCartArt}
@@ -356,7 +356,7 @@ export default function CartScreen() {
       {!hydrating && !empty &&
         (demoMode ? (
           <Text style={styles.demoNote}>
-            Preview only — sample cart; checkout disabled.
+            {t("cart.demo_note")}
           </Text>
         ) : (
           <Pressable
@@ -364,7 +364,7 @@ export default function CartScreen() {
             onPress={() => router.push("/checkout")}
           >
               <Text style={styles.checkoutBtnText}>
-                To checkout · {selItems.reduce((s, i) => s + i.quantity, 0)}
+                {t("cart.to_checkout", { count: selItems.reduce((s, i) => s + i.quantity, 0) })}
               </Text>
               <View style={styles.checkoutRight}>
                 <Image
@@ -409,7 +409,8 @@ const CartRow = ({
   onUpdate: (lineId: string, qty: number) => Promise<void>;
   onRemove: (lineId: string) => Promise<void>;
 }) => {
-  const title = item.product_title || item.title || "Item";
+  const t = useT();
+  const title = item.product_title || item.title || t("cart.item_fallback");
   const price = item.unit_price ?? 0;
   const compare = item.compare_at_unit_price;
   const discounted = compare != null && compare > 0 && compare > price;
@@ -433,7 +434,7 @@ const CartRow = ({
             checked={selected}
             onToggle={onToggle}
             size={20}
-            label={`Select ${title}`}
+            label={t("cart.select_item", { title })}
           />
         </View>
       </View>
@@ -460,7 +461,7 @@ const CartRow = ({
         {item.variant?.title ? (
           <Text style={styles.variant}>{item.variant.title}</Text>
         ) : null}
-        <Text style={styles.deliveryText}>Delivery: tomorrow</Text>
+        <Text style={styles.deliveryText}>{t("cart.delivery_tomorrow")}</Text>
         <View style={styles.controls}>
           <View style={styles.qtyWrap}>
             <Pressable

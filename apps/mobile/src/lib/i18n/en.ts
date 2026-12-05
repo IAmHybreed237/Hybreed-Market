@@ -27,6 +27,26 @@ export const en = {
   // ---- home ----
   "home.search_placeholder": "Search Hybreed",
 
+  // ---- cart ----
+  "cart.select_items_first": "Select items first",
+  "cart.signin_favorites": "Sign in to save favorites",
+  "cart.saved_favorites": "Saved to favorites",
+  "cart.removed_favorites": "Removed from favorites",
+  "cart.favorites_error": "Could not update favorites",
+  "cart.share_intro": "My Hybreed cart:",
+  "cart.share_total": "Total:",
+  "cart.suggest_title": "You may like these items",
+  "cart.select_address": "Select address",
+  "cart.all": "All",
+  "cart.select_all": "Select all items",
+  "cart.select_item": "Select {{title}}",
+  "cart.item_fallback": "Item",
+  "cart.empty_title": "Cart is empty",
+  "cart.empty_sub": "Add items to buy now or keep them here for later",
+  "cart.demo_note": "Preview only — sample cart; checkout disabled.",
+  "cart.to_checkout": "To checkout · {{count}}",
+  "cart.delivery_tomorrow": "Delivery: tomorrow",
+
   // ---- returns ----
   "returns.title": "Return requests",
   "returns.banner": "Sell your pre-loved items",

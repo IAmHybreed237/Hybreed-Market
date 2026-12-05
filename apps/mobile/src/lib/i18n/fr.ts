@@ -23,6 +23,28 @@ export const fr: Record<TranslationKey, string> = {
   // ---- home ----
   "home.search_placeholder": "Rechercher sur Hybreed",
 
+  // ---- cart ----
+  "cart.select_items_first": "Sélectionnez d'abord des articles",
+  "cart.signin_favorites": "Connectez-vous pour enregistrer des favoris",
+  "cart.saved_favorites": "Ajouté aux favoris",
+  "cart.removed_favorites": "Retiré des favoris",
+  "cart.favorites_error": "Impossible de mettre à jour les favoris",
+  "cart.share_intro": "Mon panier Hybreed :",
+  "cart.share_total": "Total :",
+  "cart.suggest_title": "Ces articles pourraient vous plaire",
+  "cart.select_address": "Choisir une adresse",
+  "cart.all": "Tout",
+  "cart.select_all": "Tout sélectionner",
+  "cart.select_item": "Sélectionner {{title}}",
+  "cart.item_fallback": "Article",
+  "cart.empty_title": "Le panier est vide",
+  "cart.empty_sub":
+    "Ajoutez des articles pour acheter maintenant ou gardez-les ici pour plus tard",
+  "cart.demo_note":
+    "Aperçu uniquement — panier d'exemple ; commande désactivée.",
+  "cart.to_checkout": "Commander · {{count}}",
+  "cart.delivery_tomorrow": "Livraison : demain",
+
   // ---- returns ----
   "returns.title": "Demandes de retour",
   "returns.banner": "Vendez vos articles d'occasion",
