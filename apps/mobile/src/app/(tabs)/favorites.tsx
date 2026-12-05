@@ -983,9 +983,9 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
     height: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: 12,
     backgroundColor: "#F3F3F6",
     alignSelf: "center",
