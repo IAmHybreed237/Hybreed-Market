@@ -24,6 +24,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Line, Path, Polyline } from "react-native-svg";
 import { useCart } from "../lib/cart";
+import { useT } from "../lib/i18n";
 import { trackCartAdd } from "../lib/analytics";
 import { shortProductName } from "../lib/product-name";
 import { invalidateWishlistCache, useWishlist } from "../lib/wishlist";
@@ -149,6 +150,7 @@ export const MobileProductCard = ({
   showWallet?: boolean;
 }) => {
   const { width } = useWindowDimensions();
+  const t = useT();
   // web grid: px-3 section, 2 cols, columnGap 4px
   const cardW = cardWidth ?? (width - 24 - 4) / 2;
   const dest = (href ?? `/product/${p.handle}`) as never;
@@ -213,16 +215,16 @@ export const MobileProductCard = ({
       : null;
   const priceColor = onSale || discounted ? "#E11D48" : "#2563EB";
   const walletColor = priceColor;
-  const seller = p.seller?.name || "Hybreed seller";
+  const seller = p.seller?.name || t("mpc.seller_fallback");
   const rating = p.metadata?.rating ?? null;
   const reviews = p.metadata?.reviews ?? null;
 
   const badges: Badge[] = [];
-  if (onSale) badges.push({ label: "SALE", bg: "#E11D48", fg: "#FFFFFF", leftRadius: 6 });
+  if (onSale) badges.push({ label: t("mpc.sale_badge"), bg: "#E11D48", fg: "#FFFFFF", leftRadius: 6 });
   else if (discounted && discountPct)
     badges.push({ label: `-${discountPct}%`, bg: "#EFF6FF", fg: "#2563EB", leftRadius: 6 });
   else if (p.best_price)
-    badges.push({ label: "BEST PRICE", bg: "#ECFDF5", fg: "#059669", leftRadius: 6 });
+    badges.push({ label: t("mpc.best_price_badge"), bg: "#ECFDF5", fg: "#059669", leftRadius: 6 });
   if (
     p.metadata?.badge &&
     String(p.metadata.badge).trim().toUpperCase() !== "SALE"
@@ -330,7 +332,7 @@ export const MobileProductCard = ({
     if (values.length) return values.join(" / ");
     return v.options?.length
       ? v.options.map(o => o.value).filter(Boolean).join(" / ")
-      : v.title || "Default";
+      : v.title || t("mpc.default_variant");
   };
 
   // "Choose a size" / "choose a color" — named after the groups that differ
@@ -340,10 +342,10 @@ export const MobileProductCard = ({
       const title = o.option?.title;
       if (title && differingKeys.has(optionKey(o, i))) titles.push(title);
     });
-    if (!titles.length) return "Choose an option";
-    const joined = titles.map(t => t.toLowerCase()).join(" & ");
-    return `Choose a${/^[aeiou]/i.test(titles[0]) ? "n" : ""} ${joined}`;
-  }, [differingKeys, p.variants]);
+    if (!titles.length) return t("mpc.choose_option");
+    const joined = titles.map(x => x.toLowerCase()).join(" & ");
+    return t("mpc.choose_axes", { axes: joined });
+  }, [differingKeys, p.variants, t]);
 
   const variantPrice = (v: ProductVariant) => {
     const offer = sheetOffers?.find(o => o.variant_id === v.id);
@@ -423,7 +425,7 @@ export const MobileProductCard = ({
                 style={[styles.noImage, { width: cardW, height: imageH }]}
                 onPress={() => router.push(dest)}
               >
-                <Text style={styles.noImageText}>No image</Text>
+                <Text style={styles.noImageText}>{t("mpc.no_image")}</Text>
               </Pressable>
             )}
           </ScrollView>
@@ -598,22 +600,22 @@ export const MobileProductCard = ({
                 size={30}
                 color="#fff"
               />
-              <Text style={styles.hideTitle}>Item hidden</Text>
+              <Text style={styles.hideTitle}>{t("mpc.hide_done_title")}</Text>
               <Text style={styles.hideSub}>
                 {hideReason === "Bad Content"
-                  ? "Thanks — our team will review it"
-                  : "We'll show you less like this"}
+                  ? t("mpc.hide_review")
+                  : t("mpc.hide_less")}
               </Text>
               <Pressable style={styles.hideUndoBtn} onPress={undoHide}>
-                <Text style={styles.hideUndoText}>Undo</Text>
+                <Text style={styles.hideUndoText}>{t("mpc.undo")}</Text>
               </Pressable>
             </View>
           ) : (
             <>
               <View style={styles.hideBody}>
-                <Text style={styles.hideTitle}>Hide this item?</Text>
+                <Text style={styles.hideTitle}>{t("mpc.hide_title")}</Text>
                 <Text style={styles.hideSub}>
-                  Share the reason. We&rsquo;ll improve recommendations
+                  {t("mpc.hide_sub")}
                 </Text>
                 <View style={styles.hideReasons}>
                   {["Already purchased", "Not Interested", "Bad Content"].map(
@@ -624,7 +626,7 @@ export const MobileProductCard = ({
                         onPress={() => confirmHide(r)}
                       >
                         <Text style={styles.hideReasonText} numberOfLines={1}>
-                          {r}
+                          {t(r === "Already purchased" ? "mpc.reason_purchased" : r === "Not Interested" ? "mpc.reason_not_interested" : "mpc.reason_bad_content")}
                         </Text>
                       </Pressable>
                     ),
@@ -635,7 +637,7 @@ export const MobileProductCard = ({
                 style={styles.hideCancel}
                 onPress={() => setHidden(false)}
               >
-                <Text style={styles.hideCancelText}>Cancel</Text>
+                <Text style={styles.hideCancelText}>{t("shared.cancel")}</Text>
               </Pressable>
             </>
           )}
@@ -681,7 +683,7 @@ export const MobileProductCard = ({
                     </Text>
                     <Text style={styles.variantPrice}>
                       {price != null ? fmt(price) : "-"}
-                      {soldOut ? "  ·  Sold out" : ""}
+                      {soldOut ? `  ·  ${t("mpc.sold_out")}` : ""}
                     </Text>
                   </Pressable>
                 );
@@ -694,7 +696,7 @@ export const MobileProductCard = ({
       {likeGate && (
         <WhatsAppGate
           visible
-          reason="Sign in to save items to your favorites."
+          reason={t("mpc.gate_reason")}
           onClose={() => setLikeGate(false)}
           onDone={() => {
             setLikeGate(false);

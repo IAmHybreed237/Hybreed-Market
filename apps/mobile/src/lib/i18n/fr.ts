@@ -21,7 +21,82 @@ export const fr: Record<TranslationKey, string> = {
   "language.pidgin": "Pidgin",
 
   // ---- home ----
-  "home.search_placeholder": "Rechercher sur Hybreed",
+  "home.search_placeholder": "Rechercher",
+  "home.trending": "Tendances",
+  "home.more_to_love": "À découvrir aussi",
+  "home.error_title": "Impossible de charger les articles",
+  "home.error_sub": "Vérifiez votre connexion et tirez vers le bas pour réessayer",
+  "home.promo_deals_title": "Bonnes affaires d'occasion",
+  "home.promo_items_each": "{{count}} articles · ~{{price}} pièce",
+  "home.promo_items_waiting": "{{count}} articles en attente",
+  "home.promo_browse": "Parcourir",
+  "home.promo_sell_title": "Transformez le désordre en cash",
+  "home.promo_sell_sub": "Vendez ce que vous n'utilisez pas — c'est gratuit",
+
+  // ---- home header ----
+  "header.choose_location": "Choisir le lieu",
+  "header.country": "Cameroun",
+  "header.see_offers": "Voir les offres",
+  "header.your_location": "Votre position",
+  "header.detect_location": "Détecter ma position",
+  "header.location_denied": "Localisation refusée — choisissez manuellement",
+
+  // ---- hero carousel ----
+  "hero.sale": "Grosse promo — jusqu'à -50 %",
+  "hero.protected": "Votre argent reste protégé",
+  "hero.sell_where": "Vendez là où vous vendez déjà",
+  "hero.pay_small_small": "Pay small small",
+  "hero.auctions": "Les enchères arrivent bientôt",
+  "hero.ad": "Pub",
+
+  // ---- category tiles ----
+  "cat.secondhand": "Second Hand",
+  "cat.auctions": "Enchères",
+  "cat.sneakers": "Baskets",
+  "cat.sportswear": "Sportswear",
+  "cat.accessories": "Accessoires",
+  "cat.fashion": "Mode",
+  "cat.hair_beauty": "Cheveux & beauté",
+  "cat.sandals": "Sandales",
+  "cat.phones": "Téléphones",
+  "cat.electronics": "Électronique",
+  "cat.home_living": "Maison & vie",
+
+  // ---- sell promo card ----
+  "promo.sell_cta": "Vendre",
+
+  // ---- home banner ----
+  "banner.chip": "#COLLECTION",
+  "banner.heading": "ANKARA VIBES : LES IMPRIMÉS AFRICAINS AU QUOTIDIEN",
+  "banner.sub": "Découvrez des tissus authentiques, des imprimés audacieux et la mode locale de vendeurs camerounais.",
+  "banner.explore": "EXPLORER",
+
+  // ---- active orders row ----
+  "orders.ready": "Prêt à collecter",
+  "orders.preparing": "En préparation",
+  "orders.pickup_fallback": "Point de retrait Hybreed",
+  "orders.deadline": "Avant le {{day}} {{month}}, {{weekday}} · incl.",
+
+  // ---- product card ----
+  "mpc.choose_option": "Choisissez une option",
+  "mpc.choose_axes": "Choisissez {{axes}}",
+  "mpc.default_variant": "Défaut",
+  "mpc.no_image": "Pas d'image",
+  "mpc.sold_out": "Épuisé",
+  "mpc.hide_done_title": "Article masqué",
+  "mpc.hide_review": "Merci — notre équipe va l'examiner",
+  "mpc.hide_less": "Nous vous montrerons moins d'articles comme celui-ci",
+  "mpc.undo": "Annuler",
+  "mpc.hide_title": "Masquer cet article ?",
+  "mpc.hide_sub": "Dites la raison. Nous améliorerons les recommandations",
+  "mpc.reason_purchased": "Déjà acheté",
+  "mpc.reason_not_interested": "Pas intéressé",
+  "mpc.reason_bad_content": "Contenu inapproprié",
+  "mpc.gate_reason": "Connectez-vous pour enregistrer vos favoris.",
+  "mpc.seller_fallback": "Vendeur Hybreed",
+  "mpc.sale_badge": "PROMO",
+  "mpc.best_price_badge": "MEILLEUR PRIX",
+  "mpc.tomorrow": "Demain",
 
   // ---- cart ----
   "cart.select_items_first": "Sélectionnez d'abord des articles",

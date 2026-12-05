@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
+import { gt, useT, languageTag } from "../lib/i18n";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Pressable,
@@ -89,12 +90,19 @@ const MONTHS = [
 ];
 
 // pickup window = order date + 7 days, shown "Before 20 Dec., Saturday · incl."
+// names come from Intl in the active Hybreed language, falling back to the
+// English arrays if the runtime lacks Intl data
 const deadlineOf = (iso?: string | null) => {
   const d = new Date(iso ?? Date.now());
   d.setDate(d.getDate() + 7);
-  return `Before ${d.getDate()} ${MONTHS[d.getMonth()]}., ${
-    WEEKDAYS[d.getDay()]
-  } · incl.`;
+  let month = MONTHS[d.getMonth()];
+  let weekday = WEEKDAYS[d.getDay()];
+  try {
+    const tag = languageTag();
+    month = new Intl.DateTimeFormat(tag, { month: "short" }).format(d).replace(/\.$/, "");
+    weekday = new Intl.DateTimeFormat(tag, { weekday: "long" }).format(d);
+  } catch {}
+  return gt("orders.deadline", { day: d.getDate(), month, weekday });
 };
 
 const placeOf = (o: any) => {
@@ -102,7 +110,7 @@ const placeOf = (o: any) => {
   const bits = [a.city, a.address_1 ?? a.province]
     .map((s: any) => String(s ?? "").trim())
     .filter(Boolean);
-  return bits.length ? bits.join(" · ") : "Hybreed pickup point";
+  return bits.length ? bits.join(" · ") : gt("orders.pickup_fallback");
 };
 
 export const activeItems = (orders: any[]): ActiveItem[] =>
@@ -153,6 +161,7 @@ const QrGlyph = () => (
 );
 
 export const ActiveOrdersRow = () => {
+  const t = useT();
   const [items, setItems] = useState<ActiveItem[]>([]);
   const [scrollEnabled, setScrollEnabled] = useState(true);
   const { width: screenW } = useWindowDimensions();
@@ -284,7 +293,7 @@ export const ActiveOrdersRow = () => {
                 ]}
                 numberOfLines={1}
               >
-                {it.status === "ready" ? "Ready For Pickup" : "Getting ready"}
+                {it.status === "ready" ? t("orders.ready") : t("orders.preparing")}
               </Text>
               <Text style={styles.place} numberOfLines={1}>
                 {it.place}

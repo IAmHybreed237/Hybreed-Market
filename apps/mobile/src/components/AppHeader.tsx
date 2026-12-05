@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { CssGradient } from "./CssGradient";
 import { LanguageMenu } from "./LanguageMenu";
+import { useT } from "../lib/i18n";
 import {
   getNotifications,
   getSiteFlags,
@@ -104,6 +105,7 @@ export const AppHeader = ({
   onExpandedHeight?: (height: number) => void;
 }) => {
   const insets = useSafeAreaInsets();
+  const t = useT();
   // live city: re-renders when GPS/manual selection resolves
   const [, setLocTick] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -186,7 +188,7 @@ export const AppHeader = ({
               >
                 <MapPinIcon />
                 <Text style={styles.locationText}>
-                  {loc.city ? `${loc.city}, Cameroon` : "Choose location"}
+                  {loc.city ? `${loc.city}, ${t("header.country")}` : t("header.choose_location")}
                 </Text>
                 <ArrowDownIcon />
               </Pressable>
@@ -220,7 +222,7 @@ export const AppHeader = ({
               <View style={styles.searchIconWrap} pointerEvents="none">
                 <SearchIcon />
               </View>
-              <Text style={styles.searchPlaceholder}>Search</Text>
+              <Text style={styles.searchPlaceholder}>{t("home.search_placeholder")}</Text>
               <Pressable
                 style={styles.cameraBtn}
                 onPress={startImageSearch}
@@ -257,7 +259,7 @@ export const AppHeader = ({
                 style={styles.offersPill}
                 onPress={() => router.push("/black-friday")}
               >
-                <Text style={styles.offersText}>See offers</Text>
+                <Text style={styles.offersText}>{t("header.see_offers")}</Text>
               </Pressable>
             </View>
           </AnimatedView>
@@ -274,7 +276,7 @@ export const AppHeader = ({
         <Pressable style={styles.pickerScrim} onPress={() => setPickerOpen(false)} />
         <View style={styles.pickerSheet}>
           <View style={styles.pickerHandle} />
-          <Text style={styles.pickerTitle}>Your location</Text>
+          <Text style={styles.pickerTitle}>{t("header.your_location")}</Text>
           <Pressable
             style={styles.pickerGps}
             onPress={async () => {
@@ -285,8 +287,8 @@ export const AppHeader = ({
             <MapPinIcon size={18} />
             <Text style={styles.pickerGpsText}>
               {loc.permissionDenied
-                ? "Location permission denied — pick manually"
-                : "Detect my location"}
+                ? t("header.location_denied")
+                : t("header.detect_location")}
             </Text>
           </Pressable>
           <ScrollView style={styles.pickerList} bounces={false}>

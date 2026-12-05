@@ -3,23 +3,25 @@ import { router } from "expo-router";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mediaAsset } from "../lib/data";
+import { useT } from "../lib/i18n";
 import { theme } from "../theme";
 
-export const HomeBanner = () => (
+export const HomeBanner = () => {
+  const t = useT();
+  return (
   <View style={styles.card}>
     <View style={styles.textCol}>
       <View style={styles.chip}>
-        <Text style={styles.chipText}>#COLLECTION</Text>
+        <Text style={styles.chipText}>{t("banner.chip")}</Text>
       </View>
       <Text style={styles.heading}>
-        ANKARA VIBES: AFRICAN PRINTS, EVERYDAY STYLE
+        {t("banner.heading")}
       </Text>
       <Text style={styles.sub}>
-        Discover authentic fabrics, bold prints and local fashion made by
-        Cameroonian sellers.
+        {t("banner.sub")}
       </Text>
       <Pressable style={styles.btn} onPress={() => router.push("/(tabs)/catalog")}>
-        <Text style={styles.btnText}>EXPLORE</Text>
+        <Text style={styles.btnText}>{t("banner.explore")}</Text>
       </Pressable>
     </View>
     <Image
@@ -29,7 +31,8 @@ export const HomeBanner = () => (
       transition={200}
     />
   </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   card: {

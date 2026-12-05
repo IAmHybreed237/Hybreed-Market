@@ -10,18 +10,20 @@ import {
   View,
 } from "react-native";
 import { CssGradient } from "./CssGradient";
+import { useT } from "../lib/i18n";
+import type { TranslationKey } from "../lib/i18n/en";
 
 const bannerMobile = require("../../assets/img/hero/banner-mobile.png");
 
 const SLIDES = [
   {
     kind: "image" as const,
-    heading: "Big sale - up to 50% off",
+    heading: "hero.sale" as TranslationKey,
     href: "/categories",
   },
   {
     kind: "gradient" as const,
-    heading: "Your money stays protected",
+    heading: "hero.protected" as TranslationKey,
     bg: {
       angle: 120,
       stops: [
@@ -34,7 +36,7 @@ const SLIDES = [
   },
   {
     kind: "gradient" as const,
-    heading: "Sell where you already sell",
+    heading: "hero.sell_where" as TranslationKey,
     bg: {
       angle: 120,
       stops: [
@@ -47,7 +49,7 @@ const SLIDES = [
   },
   {
     kind: "gradient" as const,
-    heading: "Pay small small",
+    heading: "hero.pay_small_small" as TranslationKey,
     bg: {
       angle: 120,
       stops: [
@@ -60,7 +62,7 @@ const SLIDES = [
   },
   {
     kind: "gradient" as const,
-    heading: "Timed auctions are coming",
+    heading: "hero.auctions" as TranslationKey,
     bg: {
       angle: 120,
       stops: [
@@ -86,12 +88,13 @@ const goTo = (href: string) => {
 };
 
 const SlideContent = ({ slide }: { slide: (typeof LOOPED)[number] }) => {
+  const t = useT();
   if (slide.kind === "image") {
     return (
       <Pressable
         style={styles.slideInner}
         onPress={() => goTo(slide.href)}
-        accessibilityLabel={`Advertisement: ${slide.heading}`}
+        accessibilityLabel={`Advertisement: ${t(slide.heading)}`}
       >
         <Image
           source={bannerMobile}
@@ -99,7 +102,7 @@ const SlideContent = ({ slide }: { slide: (typeof LOOPED)[number] }) => {
           contentFit="cover"
         />
         <View style={styles.adBadge} pointerEvents="none">
-          <Text style={styles.adText}>Ad</Text>
+          <Text style={styles.adText}>{t("hero.ad")}</Text>
         </View>
       </Pressable>
     );
@@ -108,11 +111,11 @@ const SlideContent = ({ slide }: { slide: (typeof LOOPED)[number] }) => {
     <Pressable
       style={styles.slideInner}
       onPress={() => goTo(slide.href)}
-      accessibilityLabel={slide.heading}
+      accessibilityLabel={t(slide.heading)}
     >
       <CssGradient angle={slide.bg.angle} stops={slide.bg.stops} />
       <View style={styles.headingWrap} pointerEvents="none">
-        <Text style={styles.heading}>{slide.heading}</Text>
+        <Text style={styles.heading}>{t(slide.heading)}</Text>
       </View>
     </Pressable>
   );

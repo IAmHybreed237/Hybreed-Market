@@ -49,6 +49,39 @@ const detectDeviceLanguage = (): Language => {
   return "en";
 };
 
+// module-level mirror of the active language — lets plain functions outside
+// React (data helpers, formatters) translate without a hook. The provider
+// keeps it in sync; the device guess is the initial value.
+let activeLanguage: Language = detectDeviceLanguage();
+
+const translate = (
+  lang: Language,
+  key: TranslationKey,
+  vars?: Record<string, string | number>,
+): string => {
+  let out = DICTS[lang][key] ?? en[key] ?? key;
+  if (vars) {
+    for (const [name, value] of Object.entries(vars)) {
+      out = out.replaceAll(`{{${name}}}`, String(value));
+    }
+  }
+  return out;
+};
+
+/**
+ * Translate outside React. Use sparingly — strings translated this way are
+ * frozen at call time and don't re-render on language change, so prefer
+ * useT() anywhere a component can carry it.
+ */
+export function gt(key: TranslationKey, vars?: Record<string, string | number>): string {
+  return translate(activeLanguage, key, vars);
+}
+
+/** BCP-47 tag of the active language, for Intl formatters outside React. */
+export function languageTag(): string {
+  return activeLanguage === "pcm" ? "en" : activeLanguage;
+}
+
 type I18nContextValue = {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -65,6 +98,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // until it resolves the device guess is already on screen — no flash of
   // loading UI, worst case the language corrects itself a frame later.
   useEffect(() => {
+    activeLanguage = language;
+  }, [language]);
+
+  useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then(saved => {
         if (saved === "en" || saved === "fr" || saved === "pcm") {
@@ -80,15 +117,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const t = useCallback(
-    (key: TranslationKey, vars?: Record<string, string | number>) => {
-      let out = DICTS[language][key] ?? en[key] ?? key;
-      if (vars) {
-        for (const [name, value] of Object.entries(vars)) {
-          out = out.replaceAll(`{{${name}}}`, String(value));
-        }
-      }
-      return out;
-    },
+    (key: TranslationKey, vars?: Record<string, string | number>) =>
+      translate(language, key, vars),
     [language],
   );
 

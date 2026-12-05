@@ -25,7 +25,82 @@ export const en = {
   "language.pidgin": "Pidgin",
 
   // ---- home ----
-  "home.search_placeholder": "Search Hybreed",
+  "home.search_placeholder": "Search",
+  "home.trending": "Trending",
+  "home.more_to_love": "More to love",
+  "home.error_title": "Couldn't load products",
+  "home.error_sub": "Check your connection and pull down to retry",
+  "home.promo_deals_title": "Secondhand deals",
+  "home.promo_items_each": "{{count}} items · ~{{price}} each",
+  "home.promo_items_waiting": "{{count}} items waiting",
+  "home.promo_browse": "Browse",
+  "home.promo_sell_title": "Turn clutter into cash",
+  "home.promo_sell_sub": "List what you don't use — it's free",
+
+  // ---- home header ----
+  "header.choose_location": "Choose location",
+  "header.country": "Cameroon",
+  "header.see_offers": "See offers",
+  "header.your_location": "Your location",
+  "header.detect_location": "Detect my location",
+  "header.location_denied": "Location permission denied — pick manually",
+
+  // ---- hero carousel ----
+  "hero.sale": "Big sale - up to 50% off",
+  "hero.protected": "Your money stays protected",
+  "hero.sell_where": "Sell where you already sell",
+  "hero.pay_small_small": "Pay small small",
+  "hero.auctions": "Timed auctions are coming",
+  "hero.ad": "Ad",
+
+  // ---- category tiles ----
+  "cat.secondhand": "Second Hand",
+  "cat.auctions": "Auctions",
+  "cat.sneakers": "Sneakers",
+  "cat.sportswear": "Sportswear",
+  "cat.accessories": "Accessories",
+  "cat.fashion": "Fashion",
+  "cat.hair_beauty": "Hair & beauty",
+  "cat.sandals": "Sandals",
+  "cat.phones": "Phones",
+  "cat.electronics": "Electronics",
+  "cat.home_living": "Home & living",
+
+  // ---- sell promo card ----
+  "promo.sell_cta": "Sell",
+
+  // ---- home banner ----
+  "banner.chip": "#COLLECTION",
+  "banner.heading": "ANKARA VIBES: AFRICAN PRINTS, EVERYDAY STYLE",
+  "banner.sub": "Discover authentic fabrics, bold prints and local fashion made by Cameroonian sellers.",
+  "banner.explore": "EXPLORE",
+
+  // ---- active orders row ----
+  "orders.ready": "Ready For Pickup",
+  "orders.preparing": "Getting ready",
+  "orders.pickup_fallback": "Hybreed pickup point",
+  "orders.deadline": "Before {{day}} {{month}}., {{weekday}} · incl.",
+
+  // ---- product card ----
+  "mpc.choose_option": "Choose an option",
+  "mpc.choose_axes": "Choose {{axes}}",
+  "mpc.default_variant": "Default",
+  "mpc.no_image": "No image",
+  "mpc.sold_out": "Sold out",
+  "mpc.hide_done_title": "Item hidden",
+  "mpc.hide_review": "Thanks — our team will review it",
+  "mpc.hide_less": "We'll show you less like this",
+  "mpc.undo": "Undo",
+  "mpc.hide_title": "Hide this item?",
+  "mpc.hide_sub": "Share the reason. We'll improve recommendations",
+  "mpc.reason_purchased": "Already purchased",
+  "mpc.reason_not_interested": "Not Interested",
+  "mpc.reason_bad_content": "Bad Content",
+  "mpc.gate_reason": "Sign in to save items to your favorites.",
+  "mpc.seller_fallback": "Hybreed seller",
+  "mpc.sale_badge": "SALE",
+  "mpc.best_price_badge": "BEST PRICE",
+  "mpc.tomorrow": "Tomorrow",
 
   // ---- cart ----
   "cart.select_items_first": "Select items first",

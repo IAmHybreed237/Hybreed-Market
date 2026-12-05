@@ -48,6 +48,7 @@ import {
   type HomePromo,
 } from "../../../lib/promo";
 import { theme } from "../../../theme";
+import { useT } from "../../../lib/i18n";
 
 const AnimatedScrollView = createAnimatedComponent(
   ScrollView as any
@@ -121,6 +122,7 @@ const ShelfSkeleton = ({ count = 4 }: { count?: number }) => {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const t = useT();
   const { width } = useWindowDimensions();
   const [trending, setTrending] = useState<Product[]>([]);
   const trendingLenRef = useRef(0);
@@ -396,13 +398,13 @@ export default function HomeScreen() {
     homePromo.mode === "buyer" ? (
       <SellPromoCard
         width={(width - 12) / 2}
-        title="Secondhand deals"
+        title={t("home.promo_deals_title")}
         subtitle={
           homePromo.digest.medianPrice != null
-            ? `${homePromo.digest.count} items · ~${formatXaf(homePromo.digest.medianPrice)} each`
-            : `${homePromo.digest.count} items waiting`
+            ? t("home.promo_items_each", { count: homePromo.digest.count, price: formatXaf(homePromo.digest.medianPrice) })
+            : t("home.promo_items_waiting", { count: homePromo.digest.count })
         }
-        cta="Browse"
+        cta={t("home.promo_browse")}
         onPress={() => {
           void markSecondhandTap();
           trackPromo("home", "buyer", "tap");
@@ -412,8 +414,8 @@ export default function HomeScreen() {
     ) : (
       <SellPromoCard
         width={(width - 12) / 2}
-        title="Turn clutter into cash"
-        subtitle="List what you don't use — it's free"
+        title={t("home.promo_sell_title")}
+        subtitle={t("home.promo_sell_sub")}
         onPress={() => {
           void markSecondhandTap();
           trackPromo("home", "seller", "tap");
@@ -459,14 +461,14 @@ export default function HomeScreen() {
           </>
         ) : error ? (
           <View style={styles.errorBox}>
-            <Text style={styles.errorTitle}>Couldn&apos;t load products</Text>
+            <Text style={styles.errorTitle}>{t("home.error_title")}</Text>
             <Text style={styles.errorSub}>
-              Check your connection and pull down to retry
+              {t("home.error_sub")}
             </Text>
           </View>
         ) : (
           <>
-            <ProductShelf heading="Trending" withLocation products={trending} />
+            <ProductShelf heading={t("home.trending")} withLocation products={trending} />
             <ForYouShelf />
             <View style={{ marginTop: 32 }}>
               <HomeBanner />
@@ -476,7 +478,7 @@ export default function HomeScreen() {
                 stops when the feed is exhausted */}
             {(feed.length > 0 || feedLoading) && (
               <View style={[styles.shelf, styles.shelfOverlap]}>
-                <Text style={styles.shelfHeading}>More to love</Text>
+                <Text style={styles.shelfHeading}>{t("home.more_to_love")}</Text>
                 <View style={styles.grid}>
                   {feed.map((p, i) => (
                     <React.Fragment key={p.id}>

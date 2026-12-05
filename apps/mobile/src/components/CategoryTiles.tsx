@@ -1,4 +1,6 @@
 import { router } from "expo-router";
+import { useT } from "../lib/i18n";
+import type { TranslationKey } from "../lib/i18n/en";
 import { Image } from "expo-image";
 import React from "react";
 import {
@@ -21,7 +23,7 @@ const CATEGORY_ROUTE: Record<string, string> = {
 };
 
 const CATEGORIES: {
-  name: string;
+  name: TranslationKey;
   handle: string;
   image: any;
   route?: string;
@@ -29,7 +31,7 @@ const CATEGORIES: {
   bg?: string;
 }[] = [
   {
-    name: "Second Hand",
+    name: "cat.secondhand" as TranslationKey,
     handle: "secondhand",
     image: require("../../assets/img/secondhand/resale-badge.webp"),
     route: "/catalog/secondhand",
@@ -37,25 +39,26 @@ const CATEGORIES: {
     bg: "#57F9D1",
   },
   {
-    name: "Auctions",
+    name: "cat.auctions" as TranslationKey,
     handle: "auctions",
     image: require("../../assets/img/auctions.png"),
     route: "/auctions",
     icon: true,
   },
-  { name: "Sneakers", handle: "sneakers", image: require("../../assets/img/categories/sneakers.png") },
-  { name: "Sportswear", handle: "sport", image: require("../../assets/img/categories/sport.png") },
-  { name: "Accessories", handle: "accessories", image: require("../../assets/img/categories/accessories.png") },
-  { name: "Fashion", handle: "shirt", image: require("../../assets/img/categories/shirt.png") },
-  { name: "Hair & beauty", handle: "beauty", image: require("../../assets/img/categories/hair-beauty.png") },
-  { name: "Sandals", handle: "sandals", image: require("../../assets/img/categories/sandals.png") },
-  { name: "Phones", handle: "phones", image: require("../../assets/img/categories/phones.png") },
-  { name: "Electronics", handle: "electronics", image: require("../../assets/img/categories/electronics.png") },
-  { name: "Home & living", handle: "home", image: require("../../assets/img/categories/home-living.png") },
+  { name: "cat.sneakers" as TranslationKey, handle: "sneakers", image: require("../../assets/img/categories/sneakers.png") },
+  { name: "cat.sportswear" as TranslationKey, handle: "sport", image: require("../../assets/img/categories/sport.png") },
+  { name: "cat.accessories" as TranslationKey, handle: "accessories", image: require("../../assets/img/categories/accessories.png") },
+  { name: "cat.fashion" as TranslationKey, handle: "shirt", image: require("../../assets/img/categories/shirt.png") },
+  { name: "cat.hair_beauty" as TranslationKey, handle: "beauty", image: require("../../assets/img/categories/hair-beauty.png") },
+  { name: "cat.sandals" as TranslationKey, handle: "sandals", image: require("../../assets/img/categories/sandals.png") },
+  { name: "cat.phones" as TranslationKey, handle: "phones", image: require("../../assets/img/categories/phones.png") },
+  { name: "cat.electronics" as TranslationKey, handle: "electronics", image: require("../../assets/img/categories/electronics.png") },
+  { name: "cat.home_living" as TranslationKey, handle: "home", image: require("../../assets/img/categories/home-living.png") },
 ];
 
 export const CategoryTiles = () => {
   const { width } = useWindowDimensions();
+  const t = useT();
   // web: flex 0 0 calc((100vw - 72px) / 5)  (72 = 24 padding + 48 gaps)
   const tile = (width - 72) / 5;
 
@@ -82,7 +85,7 @@ export const CategoryTiles = () => {
               } else {
                 router.push({
                   pathname: "/(tabs)/catalog",
-                  params: { categoryName: c.name },
+                  params: { categoryName: t(c.name) },
                 });
               }
             }}
@@ -103,7 +106,7 @@ export const CategoryTiles = () => {
               />
             </View>
             <Text style={styles.label} numberOfLines={2}>
-              {c.name}
+              {t(c.name)}
             </Text>
           </Pressable>
         ))}

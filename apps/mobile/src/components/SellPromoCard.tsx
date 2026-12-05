@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useT } from "../lib/i18n";
 
 import { CssGradient } from "./CssGradient";
 import {
@@ -51,7 +52,7 @@ export const SellPromoCard = ({
   layout = "grid",
   title,
   subtitle,
-  cta = "Sell",
+  cta,
   onPress,
   altMessage,
 }: {
@@ -66,6 +67,8 @@ export const SellPromoCard = ({
       follows whichever message is visible */
   altMessage?: PromoMessage;
 }) => {
+  const t = useT();
+  const ctaLabel = cta ?? t("promo.sell_cta");
   // advert image cycle: grow up from the background → bounce/retract
   // settle → hold → shrink back down → next image
   const [adIdx, setAdIdx] = useState(0);
@@ -132,8 +135,8 @@ export const SellPromoCard = ({
 
   if (layout === "banner") {
     const msgs: PromoMessage[] = altMessage
-      ? [{ title, subtitle, cta, onPress }, altMessage]
-      : [{ title, subtitle, cta, onPress }];
+      ? [{ title, subtitle, cta: ctaLabel, onPress }, altMessage]
+      : [{ title, subtitle, cta: ctaLabel, onPress }];
     return (
       <Pressable
         style={[styles.bannerCard, { width }]}
@@ -186,7 +189,7 @@ export const SellPromoCard = ({
         </Text>
       ) : null}
       <View style={styles.adBtn}>
-        <Text style={styles.adBtnText}>{cta}</Text>
+        <Text style={styles.adBtnText}>{ctaLabel}</Text>
       </View>
     </Pressable>
   );
@@ -203,6 +206,7 @@ const RotMsg = ({
   msg: PromoMessage;
   mode: "in" | "out" | "none";
 }) => {
+  const t = useT();
   const ty = useSharedValue(mode === "in" ? TEXT_BOX_H : 0);
   const op = useSharedValue(mode === "in" ? 0 : 1);
   useEffect(() => {
@@ -228,7 +232,7 @@ const RotMsg = ({
         </Text>
       ) : null}
       <View style={styles.bannerBtn}>
-        <Text style={styles.bannerBtnText}>{msg.cta ?? "Sell"}</Text>
+        <Text style={styles.bannerBtnText}>{msg.cta ?? t("promo.sell_cta")}</Text>
       </View>
     </AnimatedView>
   );
