@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { apiFetch, setAuthToken, API_URL } from "./api";
+import { languageTag } from "./i18n";
 import { demoCategories, demoMode, demoOffers, demoProducts, demoRegion, demoSecondhand } from "./demo";
 
 // ---- Types (subset of @medusajs/types store shapes) ----
@@ -1097,7 +1098,8 @@ export const getFirstOffer = async ({
 export const formatPrice = (amount?: number | null, currency = "XAF") => {
   if (amount == null) return "—";
   const n = Math.round(amount);
-  const formatted = n.toLocaleString("en-US");
+  // locale-aware grouping: commas for English, spaces for French
+  const formatted = new Intl.NumberFormat(languageTag()).format(n).replace(/[\u202f\u00a0]/g, " ");
   return currency.toUpperCase() === "XAF"
     ? `${formatted} FCFA`
     : `${formatted} ${currency.toUpperCase()}`;
@@ -1869,7 +1871,7 @@ export const listWishlistProducts = async (): Promise<Product[]> => {
 /** Web format: "12 500 XAF" (space-separated thousands). */
 export const formatXaf = (amount?: number | null) => {
   const n = Math.round(amount ?? 0);
-  const grouped = n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const grouped = new Intl.NumberFormat(languageTag()).format(n).replace(/[\u202f\u00a0]/g, " ");
   return `${grouped} XAF`;
 };
 
