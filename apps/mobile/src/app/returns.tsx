@@ -185,7 +185,6 @@ export default function ReturnsScreen() {
           >
             <View style={{ flex: 1 }}>
               <Text style={styles.bannerTitle}>Sell your pre-loved items</Text>
-              <Text style={styles.bannerSub}>with resale</Text>
             </View>
             <Image source={resaleBadge} style={styles.bannerImg} contentFit="contain" />
           </Pressable>
@@ -301,9 +300,9 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 16,
     paddingLeft: 14,
     paddingRight: 6,
-    paddingTop: 26,
-    paddingBottom: 6,
-    minHeight: 64,
+    paddingTop: 24,
+    paddingBottom: 5,
+    minHeight: 62,
   },
   bannerBody: {
     flex: 1,
@@ -313,18 +312,13 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "500",
     color: "#FFFFFF",
   },
-  bannerSub: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "rgba(255,255,255,0.85)",
-  },
-  bannerImg: { width: 36, height: 36 },
+  bannerImg: { width: 34, height: 34 },
   bannerClose: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     alignItems: "center",
     justifyContent: "center",
   },
