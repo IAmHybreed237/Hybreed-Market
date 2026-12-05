@@ -829,7 +829,7 @@ export default function ProfileScreen() {
                       ? `${hub.wishlistCount} saved item${hub.wishlistCount === 1 ? "" : "s"}`
                       : "Save items for later",
                 },
-                { label: "Favorites", sub: "Your liked items" },
+                { label: "Returns", sub: "Track and request returns" },
                 {
                   label: "Reviews & Questions",
                   sub: "Your reviews, questions and seller replies",
@@ -840,7 +840,13 @@ export default function ProfileScreen() {
                 {i > 0 && <View style={styles.hubDivider} />}
                 <Pressable
                   style={styles.hubRow}
-                  onPress={row.label === "History" ? () => router.push("/history") : undefined}
+                  onPress={
+                    row.label === "History"
+                      ? () => router.push("/history")
+                      : row.label === "Returns"
+                        ? () => router.push("/returns")
+                        : undefined
+                  }
                 >
                   <View style={styles.hubRowText}>
                     <Text style={styles.hubRowLabel}>{row.label}</Text>
