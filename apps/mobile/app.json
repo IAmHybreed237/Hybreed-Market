@@ -32,7 +32,8 @@
         {
           "locationWhenInUsePermission": "Hybreed uses your approximate location to show trending products and pickup options in your city."
         }
-      ]
+      ],
+      "expo-localization"
     ]
   }
 }

@@ -5,12 +5,14 @@ import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PickupDrawerHost } from "../components/PickupDrawer";
 import { CartProvider } from "../lib/cart";
+import { LanguageProvider } from "../lib/i18n";
 import { theme } from "../theme";
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
+        <LanguageProvider>
         <CartProvider>
         <StatusBar style="dark" />
         <Stack
@@ -81,6 +83,7 @@ export default function RootLayout() {
         </Stack>
         <PickupDrawerHost />
         </CartProvider>
+        </LanguageProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

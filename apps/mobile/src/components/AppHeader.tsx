@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { CssGradient } from "./CssGradient";
+import { LanguageMenu } from "./LanguageMenu";
 import {
   getNotifications,
   getSiteFlags,
@@ -189,20 +190,23 @@ export const AppHeader = ({
                 </Text>
                 <ArrowDownIcon />
               </Pressable>
-              <Pressable
-                style={styles.bellWrap}
-                onPress={() => router.push("/notifications")}
-                accessibilityLabel="Notifications"
-              >
-                <BellIcon />
-                {unread > 0 && (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>
-                      {unread > 9 ? "9+" : unread}
-                    </Text>
-                  </View>
-                )}
-              </Pressable>
+              <View style={styles.headerActions}>
+                <LanguageMenu />
+                <Pressable
+                  style={styles.bellWrap}
+                  onPress={() => router.push("/notifications")}
+                  accessibilityLabel="Notifications"
+                >
+                  <BellIcon />
+                  {unread > 0 && (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>
+                        {unread > 9 ? "9+" : unread}
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
+              </View>
             </View>
           </AnimatedView>
 
@@ -421,6 +425,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     color: "#FFFFFF",
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   bellWrap: {
     position: "relative",
