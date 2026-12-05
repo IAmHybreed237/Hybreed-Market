@@ -1024,7 +1024,7 @@ const MENU_SECTIONS: {
     label: "",
     items: [
       { label: "Reviews and questions", route: "/my-questions" },
-      { label: "Returns" },
+      { label: "Returns", route: "/returns" },
       { label: "Chats" },
       { label: "About Hybreed" },
     ],

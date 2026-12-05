@@ -73,6 +73,7 @@ export default function RootLayout() {
           />
           <Stack.Screen name="my-product/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="my-questions" options={{ headerShown: false }} />
+          <Stack.Screen name="returns" options={{ headerShown: false }} />
           <Stack.Screen name="account/index" options={{ headerShown: false }} />
           <Stack.Screen name="account/details" options={{ headerShown: false }} />
           <Stack.Screen name="account/settings" options={{ headerShown: false }} />
