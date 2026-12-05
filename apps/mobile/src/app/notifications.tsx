@@ -15,6 +15,7 @@ import {
   type AppNotification,
 } from "../lib/data";
 import { StackTabBar } from "../components/WebTabBar";
+import { gt, useT } from "../lib/i18n";
 
 const BLUE = "#2563EB";
 const TEXT = "#1F1F23";
@@ -136,12 +137,12 @@ const typeIcon = (type: string) => {
 const timeAgo = (iso: string) => {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1) return "Just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return gt("orders.time_just_now");
+  if (m < 60) return gt("orders.time_m", { count: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
+  if (h < 24) return gt("orders.time_h", { count: h });
   const d = Math.floor(h / 24);
-  if (d < 7) return `${d}d ago`;
+  if (d < 7) return gt("orders.time_d", { count: d });
   const dt = new Date(iso);
   return `${dt.getDate()} ${[
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -156,6 +157,7 @@ const openLink = (n: AppNotification) => {
 };
 
 export default function NotificationsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -203,12 +205,12 @@ export default function NotificationsScreen() {
             <BackIcon />
           </Pressable>
           <Text style={styles.headerTitle}>
-            Notifications{" "}
+            {t("notif.title")}{" "}
             {unread > 0 && <Text style={styles.headerCount}>{unread}</Text>}
           </Text>
           {unread > 0 ? (
             <Pressable onPress={markAll} hitSlop={8} style={styles.headerBtn}>
-              <Text style={styles.markAll}>Mark all read</Text>
+              <Text style={styles.markAll}>{t("notif.mark_all")}</Text>
             </Pressable>
           ) : (
             <View style={styles.headerBtn} />
@@ -224,9 +226,9 @@ export default function NotificationsScreen() {
         {items.length === 0 ? (
           <View style={styles.emptyCard}>
             <BellGlyph />
-            <Text style={styles.emptyTitle}>No notifications yet</Text>
+            <Text style={styles.emptyTitle}>{t("notif.empty_title")}</Text>
             <Text style={styles.emptySub}>
-              Order updates, deliveries and account alerts will show up here.
+              {t("notif.empty_sub")}
             </Text>
           </View>
         ) : (

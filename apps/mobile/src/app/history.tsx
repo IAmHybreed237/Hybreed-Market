@@ -33,6 +33,7 @@ import {
   type HistoryStatus,
 } from "../lib/data";
 import { shortProductName } from "../lib/product-name";
+import { gt, languageTag, useLanguage, useT, type TranslationKey } from "../lib/i18n";
 
 const AnimatedView = createAnimatedComponent(View as any);
 const AnimatedFlatList = createAnimatedComponent(FlatList as any);
@@ -61,55 +62,44 @@ const FILTER_OVERLAP = 20;
 
 const STATUS_META: Record<
   HistoryStatus,
-  { label: string; hasDate?: boolean; color: string }
+  { label: TranslationKey; hasDate?: boolean; color: string }
 > = {
-  delivered: { label: "Delivered on", hasDate: true, color: C.green },
-  cancelled: { label: "Cancelled on", hasDate: true, color: C.red },
+  delivered: { label: "hist.st.delivered_on", hasDate: true, color: C.green },
+  cancelled: { label: "hist.st.cancelled_on", hasDate: true, color: C.red },
   cancelled_by_seller: {
-    label: "Cancelled by seller",
+    label: "hist.st.cancelled_by_seller",
     hasDate: true,
     color: C.red,
   },
-  returned: { label: "Returned on", hasDate: true, color: C.muted },
-  processing_return: { label: "Processing return", color: C.amber },
-  under_review: { label: "Under review", color: C.muted },
+  returned: { label: "hist.st.returned_on", hasDate: true, color: C.muted },
+  processing_return: { label: "hist.st.processing_return", color: C.amber },
+  under_review: { label: "hist.st.under_review", color: C.muted },
 };
 
-const STATUS_OPTIONS: { value: HistoryStatus | "all"; label: string }[] = [
-  { value: "all", label: "All statuses" },
-  { value: "delivered", label: "Delivered" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "cancelled_by_seller", label: "Cancelled by seller" },
-  { value: "returned", label: "Returned" },
-  { value: "processing_return", label: "Processing return" },
-  { value: "under_review", label: "Under review" },
+const STATUS_OPTIONS: { value: HistoryStatus | "all"; label: TranslationKey }[] = [
+  { value: "all", label: "hist.opt.all_statuses" },
+  { value: "delivered", label: "hist.opt.delivered" },
+  { value: "cancelled", label: "hist.opt.cancelled" },
+  { value: "cancelled_by_seller", label: "hist.opt.cancelled_by_seller" },
+  { value: "returned", label: "hist.opt.returned" },
+  { value: "processing_return", label: "hist.opt.processing_return" },
+  { value: "under_review", label: "hist.opt.under_review" },
 ];
 
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+const monthName = (d: Date, style: "long" | "short" = "long") =>
+  new Intl.DateTimeFormat(languageTag(), { month: style }).format(d);
 
 type SortBy = "newest" | "oldest" | "price_desc" | "price_asc";
 
-const SORT_OPTIONS: { value: SortBy; label: string }[] = [
-  { value: "newest", label: "Date: Newest First" },
-  { value: "oldest", label: "Date: Oldest First" },
-  { value: "price_desc", label: "Price: High to Low" },
-  { value: "price_asc", label: "Price: Low to High" },
+const SORT_OPTIONS: { value: SortBy; label: TranslationKey }[] = [
+  { value: "newest", label: "hist.sort.newest" },
+  { value: "oldest", label: "hist.sort.oldest" },
+  { value: "price_desc", label: "hist.sort.price_desc" },
+  { value: "price_asc", label: "hist.sort.price_asc" },
 ];
 
 const HistoryCard = ({ item }: { item: HistoryItem }) => {
+  const t = useT();
   const meta = STATUS_META[item.status];
   const currency = (item.currency ?? "xaf").toUpperCase();
   return (
@@ -131,7 +121,7 @@ const HistoryCard = ({ item }: { item: HistoryItem }) => {
           {shortProductName(item.title)}
         </Text>
         <Text style={[styles.status, { color: meta.color }]} numberOfLines={1}>
-          {meta.label}
+          {t(meta.label)}
         </Text>
         {meta.hasDate && item.dateLabel ? (
           <Text style={[styles.statusDate, { color: meta.color }]}>
@@ -158,7 +148,7 @@ const HistoryCard = ({ item }: { item: HistoryItem }) => {
               <Ionicons name="add" size={10} color={C.blue} />
             </View>
           </View>
-          <Text style={styles.similarText}>Similar items</Text>
+          <Text style={styles.similarText}>{t("hist.similar")}</Text>
         </Pressable>
       </View>
     </View>
@@ -176,12 +166,13 @@ const OptionSheet = <T extends string>({
 }: {
   visible: boolean;
   title: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: TranslationKey }[];
   current: T;
   onPick: (v: T) => void;
   onClose: () => void;
   y: SharedValue<number>;
 }) => {
+  const t = useT();
   const insets = useSafeAreaInsets();
   // scrim fades with the sheet's position so both animate together
   const scrimStyle = useAnimatedStyle(() => ({
@@ -221,14 +212,14 @@ const OptionSheet = <T extends string>({
                     o.value === current && styles.sortOptionActive,
                   ]}
                 >
-                  {o.label}
+                  {t(o.label)}
                 </Text>
               </Pressable>
             </View>
           ))}
         </View>
         <Pressable style={styles.sortCancel} onPress={onClose}>
-          <Text style={styles.sortCancelText}>Cancel</Text>
+          <Text style={styles.sortCancelText}>{t("shared.cancel")}</Text>
         </Pressable>
       </AnimatedView>
     </Modal>
@@ -236,6 +227,8 @@ const OptionSheet = <T extends string>({
 };
 
 export default function HistoryScreen() {
+  const t = useT();
+  const { language } = useLanguage();
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState<HistoryItem[] | null>(null);
   const [query, setQuery] = useState("");
@@ -388,8 +381,8 @@ export default function HistoryScreen() {
       const key = `${year}-${String(m.getMonth() + 1).padStart(2, "0")}`;
       const entry = {
         key,
-        name: MONTH_NAMES[m.getMonth()],
-        short: `${MONTH_NAMES[m.getMonth()].slice(0, 3)} ${year}`,
+        name: monthName(m),
+        short: `${monthName(m, "short")} ${year}`,
       };
       monthIndex[key] = entry.short;
       const last = sections[sections.length - 1];
@@ -397,16 +390,17 @@ export default function HistoryScreen() {
       else sections.push({ year, months: [entry] });
     }
     return { sections, monthIndex };
-  }, [now]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, language]);
 
   const statusLabel =
-    STATUS_OPTIONS.find(o => o.value === statusFilter)?.label ?? "Status";
+    t(STATUS_OPTIONS.find(o => o.value === statusFilter)?.label ?? "hist.opt.all_statuses");
   const timeLabel =
     monthFilter.length === 0
-      ? "Time"
+      ? t("hist.time")
       : monthFilter.length === 1
-        ? (monthIndex[monthFilter[0]] ?? "Time")
-        : `${monthFilter.length} months`;
+        ? (monthIndex[monthFilter[0]] ?? t("hist.time"))
+        : t("hist.months_count", { count: monthFilter.length });
 
   return (
     <View style={styles.page}>
@@ -418,13 +412,13 @@ export default function HistoryScreen() {
           <Pressable
             onPress={() => router.back()}
             hitSlop={10}
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
             style={styles.backBtn}
           >
             <Ionicons name="chevron-back" size={26} color={C.blue} />
           </Pressable>
           <View style={{ flex: 1, alignItems: "center" }}>
-            <Text style={styles.headerTitle}>History</Text>
+            <Text style={styles.headerTitle}>{t("hist.title")}</Text>
           </View>
           <View style={{ width: 40 }} />
         </View>
@@ -437,7 +431,7 @@ export default function HistoryScreen() {
               onChangeText={setQuery}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setSearchFocused(false)}
-              placeholder="Search your history"
+              placeholder={t("hist.search_placeholder")}
               returnKeyType="search"
               onSubmitEditing={() => inputRef.current?.blur()}
               placeholderTextColor={C.faint}
@@ -456,7 +450,7 @@ export default function HistoryScreen() {
               style={styles.cancelBtn}
             >
               <Text style={styles.cancelText} numberOfLines={1}>
-                Cancel
+                {t("shared.cancel")}
               </Text>
             </Pressable>
           </AnimatedView>
@@ -495,7 +489,7 @@ export default function HistoryScreen() {
                   expressOnly && styles.expressTextOn,
                 ]}
               >
-                Express
+                {t("hist.express")}
               </Text>
             </Pressable>
 
@@ -511,7 +505,7 @@ export default function HistoryScreen() {
                   ]}
                   numberOfLines={1}
                 >
-                  {statusFilter === "all" ? "Status" : statusLabel}
+                  {statusFilter === "all" ? t("hist.status") : statusLabel}
                 </Text>
                 <Ionicons name="chevron-down" size={14} color={C.muted} />
               </Pressable>
@@ -561,14 +555,14 @@ export default function HistoryScreen() {
             <HistoryCard item={item} />
           )}
           ListEmptyComponent={
-            <Text style={styles.emptyText}>Nothing found</Text>
+            <Text style={styles.emptyText}>{t("hist.nothing_found")}</Text>
           }
         />
       )}
 
       <OptionSheet
         visible={sortOpen}
-        title="Sort by"
+        title={t("hist.sort_by")}
         options={SORT_OPTIONS}
         current={sortBy}
         onPick={v => {
@@ -580,7 +574,7 @@ export default function HistoryScreen() {
       />
       <OptionSheet
         visible={statusOpen}
-        title="Status"
+        title={t("hist.status")}
         options={STATUS_OPTIONS}
         current={statusFilter}
         onPick={v => {
@@ -618,20 +612,20 @@ export default function HistoryScreen() {
               >
                 <Ionicons name="close" size={22} color={C.text} />
               </Pressable>
-              <Text style={styles.periodTitle}>Select period</Text>
+              <Text style={styles.periodTitle}>{t("hist.select_period")}</Text>
               <Pressable
                 onPress={() => setDraftMonths([])}
                 hitSlop={10}
                 style={[styles.periodSide, { alignItems: "flex-end" }]}
               >
-                <Text style={styles.periodReset}>reset</Text>
+                <Text style={styles.periodReset}>{t("hist.reset")}</Text>
               </Pressable>
             </View>
             <View style={styles.sortDivider} />
             <ScrollView style={styles.periodScroll}>
               {sections.map(sec => (
                 <View key={sec.year}>
-                  <Text style={styles.yearText}>Year {sec.year}</Text>
+                  <Text style={styles.yearText}>{t("hist.year", { year: sec.year })}</Text>
                   {sec.months.map((m, i) => {
                     const on = draftMonths.includes(m.key);
                     return (
@@ -686,7 +680,7 @@ export default function HistoryScreen() {
               closeTime();
             }}
           >
-            <Text style={styles.applyText}>Apply</Text>
+            <Text style={styles.applyText}>{t("hist.apply")}</Text>
           </Pressable>
         </AnimatedView>
       </Modal>
