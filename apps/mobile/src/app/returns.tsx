@@ -323,11 +323,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   scroll: { flex: 1 },
-  content: { padding: 12, gap: 12, paddingBottom: 32 },
+  content: { paddingTop: 8, paddingBottom: 32, gap: 12 },
   card: {
     backgroundColor: C.card,
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 0,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
   },
   cardRow: {
     flexDirection: "row",
