@@ -961,4 +961,22 @@ export const fr: Record<TranslationKey, string> = {
   "mq.sending": "Envoi…",
   "mq.send": "Envoyer la réponse",
   "mq.send_fail": "Impossible d'envoyer la réponse",
+  // ── redeem sheet ──
+  "rdm.done_msg": "Ajouté à votre solde.\nDépensez-le sur n'importe quelle commande.",
+  "rdm.rate_msg": "100 points = 100 XAF. Les points deviennent de l'argent utilisable sur toute commande - sans expiration, sans conditions.",
+  "rdm.too_few": "Il faut au moins 100 points pour échanger. Payez avec votre portefeuille pour gagner le double de points à chaque commande.",
+  "rdm.you_get": "Vous recevrez {{amount}} XAF dans votre portefeuille",
+  "rdm.redeem_pts": "Échanger {{pts}} pts",
+  "rdm.redeem_points": "Échanger les points",
+  "rdm.fail": "Échec de l'échange - réessayez",
+  // ── pickup drawer ──
+  "pck.code_note": "Le code est mis à jour chaque jour",
+  "pck.ready": "Au point de retrait Hybreed",
+  "pck.preparing": "En préparation",
+  "pck.ready_sub": "Montrez le code pour récupérer votre colis",
+  "pck.preparing_sub": "Vous serez notifié à son arrivée au point",
+  // ── auction comments ──
+  "auc.post_fail": "Impossible de publier le commentaire",
+  "auc.reply_ph": "Écrire une réponse…",
+  "auc.comment_ph": "Ajouter un commentaire…",
 };

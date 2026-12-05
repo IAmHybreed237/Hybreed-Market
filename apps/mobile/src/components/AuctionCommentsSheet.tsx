@@ -37,6 +37,7 @@ import {
   type AuctionComment,
 } from "../lib/data";
 import { SkeletonBox } from "./Skeleton";
+import { gt, useT } from "../lib/i18n";
 
 const AnimatedView = createAnimatedComponent(View as any);
 
@@ -154,6 +155,7 @@ export default function AuctionCommentsSheet({
   onClose: () => void;
   onCount?: (count: number) => void;
 }) {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [comments, setComments] = useState<AuctionComment[] | null>(null);
@@ -208,7 +210,7 @@ export default function AuctionCommentsSheet({
     const res = await postAuctionComment(auctionId, body, replyTo?.id);
     setSending(false);
     if (!res.ok) {
-      setError(res.message ?? "Could not post comment");
+      setError(res.message ?? gt("auc.post_fail"));
       return;
     }
     setDraft("");
@@ -352,7 +354,7 @@ export default function AuctionCommentsSheet({
                     ref={inputRef}
                     style={styles.input}
                     placeholder={
-                      replyTo ? "Write a reply…" : "Add a comment…"
+                      replyTo ? t("auc.reply_ph") : t("auc.comment_ph")
                     }
                     placeholderTextColor="#8E8E93"
                     value={draft}

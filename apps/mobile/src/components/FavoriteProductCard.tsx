@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import Svg, { Circle, Path, Polyline } from "react-native-svg";
 import VerifiedBadge from "./VerifiedBadge";
+import { gt, useT } from "../lib/i18n";
 import { useCart } from "../lib/cart";
 import {
   getFirstOffer,
@@ -179,6 +180,7 @@ export const FavoriteCard = ({
   onToggleSelect?: () => void;
   onMenuPress?: () => void;
 }) => {
+  const t = useT();
   const { addItem } = useCart();
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -193,7 +195,7 @@ export const FavoriteCard = ({
       ? v.calculated_price.original_amount
       : null;
   const discounted = compare != null;
-  const seller = p.seller?.name || "Hybreed seller";
+  const seller = p.seller?.name || gt("mpc.seller_fallback");
   const rating = p.metadata?.rating ?? null;
   const reviews = p.metadata?.reviews ?? null;
   const variantText =

@@ -963,6 +963,24 @@ export const en = {
   "mq.sending": "Sending…",
   "mq.send": "Send answer",
   "mq.send_fail": "Could not send answer",
+  // ── redeem sheet ──
+  "rdm.done_msg": "Added to your wallet balance.\nSpend it on any order.",
+  "rdm.rate_msg": "100 points = 100 XAF. Points become wallet money you can spend on any order - no expiry, no conditions.",
+  "rdm.too_few": "You need at least 100 points to redeem. Pay with your wallet to earn double points on every order.",
+  "rdm.you_get": "You'll get {{amount}} XAF in your wallet",
+  "rdm.redeem_pts": "Redeem {{pts}} pts",
+  "rdm.redeem_points": "Redeem points",
+  "rdm.fail": "Redemption failed - try again",
+  // ── pickup drawer ──
+  "pck.code_note": "The code is updated daily",
+  "pck.ready": "At Hybreed pickup point",
+  "pck.preparing": "Getting ready",
+  "pck.ready_sub": "Show the code to collect your package",
+  "pck.preparing_sub": "You'll be notified when it reaches the point",
+  // ── auction comments ──
+  "auc.post_fail": "Could not post comment",
+  "auc.reply_ph": "Write a reply…",
+  "auc.comment_ph": "Add a comment…",
 } as const;
 
 export type TranslationKey = keyof typeof en;

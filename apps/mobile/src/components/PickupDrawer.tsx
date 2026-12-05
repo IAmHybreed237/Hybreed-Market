@@ -29,6 +29,7 @@ import { apiFetch } from "../lib/api";
 import { formatXaf, getPickupCode } from "../lib/data";
 import { shortProductName } from "../lib/product-name";
 import { CssGradient } from "./CssGradient";
+import { gt, useT } from "../lib/i18n";
 
 /**
  * Pickup QR drawer — a full-screen panel that lives above the whole app and
@@ -168,6 +169,7 @@ const HERO_GRADIENT = {
 };
 
 export const PickupDrawerHost = () => {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width: W } = useWindowDimensions();
 
@@ -388,18 +390,18 @@ export const PickupDrawerHost = () => {
                   <CloseIcon />
                 </Pressable>
               </View>
-              <Text style={styles.heroNote}>The code is updated daily</Text>
+              <Text style={styles.heroNote}>{t("pck.code_note")}</Text>
             </View>
 
             {/* package status */}
             <View style={styles.card}>
               <Text style={styles.cardHead}>
-                {anyReady ? "At Hybreed pickup point" : "Getting ready"}
+                {anyReady ? t("pck.ready") : t("pck.preparing")}
               </Text>
               <Text style={styles.cardSub}>
                 {anyReady
-                  ? "Show the code to collect your package"
-                  : "You'll be notified when it reaches the point"}
+                  ? t("pck.ready_sub")
+                  : t("pck.preparing_sub")}
               </Text>
             </View>
 

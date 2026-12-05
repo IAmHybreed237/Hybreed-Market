@@ -10,6 +10,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Line } from "react-native-svg";
 import { redeemPoints } from "../lib/data";
+import { gt, useT } from "../lib/i18n";
 
 const XIcon = () => (
   <Svg width={22} height={22} viewBox="0 0 24 24">
@@ -32,6 +33,7 @@ export const RedeemSheet = ({
   onClose: () => void;
   onRedeemed?: () => void;
 }) => {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +60,7 @@ export const RedeemSheet = ({
       setDone(res.redeemed ?? redeemable);
       onRedeemed?.();
     } else {
-      setError(res.message ?? "Redemption failed - try again");
+      setError(res.message ?? gt("rdm.fail"));
     }
   };
 
@@ -77,7 +79,7 @@ export const RedeemSheet = ({
           <View style={styles.center}>
             <Text style={styles.doneAmount}>+{groupNum(done)} XAF</Text>
             <Text style={styles.doneSub}>
-              Added to your wallet balance.{"\n"}Spend it on any order.
+              {t("rdm.done_msg")}
             </Text>
             <Pressable style={styles.primaryBtn} onPress={onClose}>
               <Text style={styles.primaryBtnText}>Done</Text>
@@ -91,18 +93,16 @@ export const RedeemSheet = ({
             </View>
             <View style={styles.rateBox}>
               <Text style={styles.rateText}>
-                100 points = 100 XAF. Points become wallet money you can spend
-                on any order - no expiry, no conditions.
+                {t("rdm.rate_msg")}
               </Text>
             </View>
             {redeemable < 100 ? (
               <Text style={styles.tooFew}>
-                You need at least 100 points to redeem. Pay with your wallet
-                to earn double points on every order.
+                {t("rdm.too_few")}
               </Text>
             ) : (
               <Text style={styles.preview}>
-                You'll get {groupNum(redeemable)} XAF in your wallet
+                {t("rdm.you_get", { amount: groupNum(redeemable) })}
               </Text>
             )}
             {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -115,7 +115,7 @@ export const RedeemSheet = ({
                 <ActivityIndicator color="#fff" />
               ) : (
                 <Text style={styles.primaryBtnText}>
-                  Redeem {redeemable >= 100 ? `${groupNum(redeemable)} pts` : "points"}
+                  {redeemable >= 100 ? t("rdm.redeem_pts", { pts: groupNum(redeemable) }) : t("rdm.redeem_points")}
                 </Text>
               )}
             </Pressable>

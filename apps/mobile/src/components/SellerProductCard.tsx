@@ -8,6 +8,7 @@ import { shortProductName } from "../lib/product-name";
 import { invalidateWishlistCache, useWishlist } from "../lib/wishlist";
 import VerifiedBadge from "./VerifiedBadge";
 import { WhatsAppGate } from "./WhatsAppGate";
+import { gt, useT } from "../lib/i18n";
 import { mediaAsset, type Offer } from "../lib/data";
 
 const walletIcon = require("../../assets/img/wallet-icon.png");
@@ -48,6 +49,7 @@ export const SellerProductCard = ({
   offer: Offer;
   cardW: number;
 }) => {
+  const t = useT();
   const { cart, addItem, updateQuantity, refresh } = useCart();
   const { liked, toggle: toggleLike } = useWishlist(offer.product?.id);
   const [likeGate, setLikeGate] = useState(false);
@@ -62,7 +64,7 @@ export const SellerProductCard = ({
     compare != null && price != null && compare > 0
       ? Math.round((1 - price / compare) * 100)
       : null;
-  const sellerName = offer.seller?.name || "Hybreed seller";
+  const sellerName = offer.seller?.name || gt("mpc.seller_fallback");
   const img = p?.thumbnail ? mediaAsset(p.thumbnail, "card") : undefined;
   const imgH = cardW * (4 / 3);
 
@@ -208,7 +210,7 @@ export const SellerProductCard = ({
       {likeGate && (
         <WhatsAppGate
           visible
-          reason="Sign in to save items to your favorites."
+          reason={gt("mpc.gate_reason")}
           onClose={() => setLikeGate(false)}
           onDone={() => {
             setLikeGate(false);
