@@ -18,6 +18,7 @@ import {
   type Customer,
 } from "../lib/data";
 import { theme } from "../theme";
+import { gt, useT } from "../lib/i18n";
 
 const colors = theme.colors;
 
@@ -44,6 +45,7 @@ export const WhatsAppGate = ({
   onDone: (customer: Customer) => void;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [step, setStep] = useState<Step>("phone");
   const [whatsapp, setWhatsapp] = useState(initialPhone ?? "");
   const [name, setName] = useState(initialName ?? "");
@@ -88,7 +90,7 @@ export const WhatsAppGate = ({
     const res = await requestWhatsAppOtp(whatsapp);
     setBusy(false);
     if (!res.ok || !res.challenge_id) {
-      setError(res.message ?? "Could not send the code");
+      setError(res.message ?? gt("gate.send_fail"));
       return;
     }
     setChallengeId(res.challenge_id);
@@ -115,7 +117,7 @@ export const WhatsAppGate = ({
     } else if (res.ok && res.needs_name) {
       setStep("name");
     } else {
-      setError(res.message ?? "That code is not right — try again");
+      setError(res.message ?? gt("gate.wrong_code"));
       setCode("");
     }
   };
@@ -157,7 +159,7 @@ export const WhatsAppGate = ({
     if (res.ok && res.customer) {
       onDone(res.customer);
     } else {
-      setError(res.message ?? "Could not finish sign-up");
+      setError(res.message ?? gt("gate.finish_fail"));
     }
   };
 
@@ -169,10 +171,10 @@ export const WhatsAppGate = ({
 
   const title =
     step === "phone"
-      ? "Almost there"
+      ? gt("gate.step_phone")
       : step === "code"
-        ? "Enter the code"
-        : "What should we call you?";
+        ? gt("gate.step_code")
+        : gt("gate.step_name");
 
   return (
     <Modal
@@ -198,13 +200,13 @@ export const WhatsAppGate = ({
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.reason}>
             {step === "code"
-              ? `We sent a 6-digit code to +${digits} on WhatsApp.`
+              ? t("gate.sent_code", { digits })
               : reason}
           </Text>
 
           {step === "phone" && (
             <>
-              <Text style={styles.label}>WhatsApp number</Text>
+              <Text style={styles.label}>{t("gate.phone_label")}</Text>
               <View style={styles.phoneRow}>
                 <Text style={styles.prefix}>+237</Text>
                 <TextInput
@@ -219,8 +221,7 @@ export const WhatsAppGate = ({
                 />
               </View>
               <Text style={styles.hint}>
-                Use the number you always use - your orders, wallet and
-                favorites live on it.
+                {t("gate.phone_hint")}
               </Text>
             </>
           )}
@@ -250,7 +251,7 @@ export const WhatsAppGate = ({
                       (resendIn > 0 || busy) && { color: colors.textTertiary },
                     ]}
                   >
-                    {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
+                    {resendIn > 0 ? t("gate.resend_in", { seconds: resendIn }) : t("gate.resend")}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -261,20 +262,18 @@ export const WhatsAppGate = ({
                   }}
                   disabled={busy}
                 >
-                  <Text style={styles.link}>Wrong number?</Text>
+                  <Text style={styles.link}>{t("gate.wrong_number")}</Text>
                 </Pressable>
               </View>
               <Text style={styles.hint}>
-                Tip: tap the copy button on our WhatsApp message, then come
-                back - the code fills itself in. If nothing arrives, check
-                WhatsApp is online and resend.
+                {t("gate.code_hint")}
               </Text>
             </>
           )}
 
           {step === "name" && (
             <>
-              <Text style={styles.label}>Your name</Text>
+              <Text style={styles.label}>{t("gate.name_label")}</Text>
               <TextInput
                 style={styles.input}
                 value={name}
@@ -307,10 +306,10 @@ export const WhatsAppGate = ({
             >
               <Text style={styles.ctaText}>
                 {busy
-                  ? "Please wait…"
+                  ? t("gate.please_wait")
                   : step === "phone"
-                    ? "Send code"
-                    : "Finish"}
+                    ? t("gate.send_code")
+                    : t("gate.finish")}
               </Text>
             </Pressable>
           )}
@@ -322,7 +321,7 @@ export const WhatsAppGate = ({
               color={colors.textTertiary}
             />
             <Text style={styles.note}>
-              No password needed - a code on WhatsApp proves it is you.
+              {t("gate.note")}
             </Text>
           </View>
         </View>

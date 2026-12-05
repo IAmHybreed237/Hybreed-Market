@@ -929,6 +929,25 @@ export const en = {
   "lid.no_match": "No items match \u201c{{query}}\u201d.",
   "lid.empty": "Add items to this list to make them easier to identify.",
   "lid.remove": "Remove from this list",
+  // ── whatsapp gate (auth) ──
+  "gate.send_fail": "Could not send the code",
+  "gate.wrong_code": "That code is not right - try again",
+  "gate.finish_fail": "Could not finish sign-up",
+  "gate.step_phone": "Almost there",
+  "gate.step_code": "Enter the code",
+  "gate.step_name": "What should we call you?",
+  "gate.sent_code": "We sent a 6-digit code to +{{digits}} on WhatsApp.",
+  "gate.phone_label": "WhatsApp number",
+  "gate.phone_hint": "Use the number you always use - your orders, wallet and favorites live on it.",
+  "gate.resend": "Resend code",
+  "gate.resend_in": "Resend in {{seconds}}s",
+  "gate.wrong_number": "Wrong number?",
+  "gate.code_hint": "Tip: tap the copy button on our WhatsApp message, then come back - the code fills itself in. If nothing arrives, check WhatsApp is online and resend.",
+  "gate.name_label": "Your name",
+  "gate.please_wait": "Please wait…",
+  "gate.send_code": "Send code",
+  "gate.finish": "Finish",
+  "gate.note": "No password needed - a code on WhatsApp proves it is you.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
