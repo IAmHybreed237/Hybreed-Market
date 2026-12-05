@@ -179,8 +179,6 @@ export default function ReturnReasonScreen() {
             />
             <Text style={styles.resaleText}>Or sell it now as second hand</Text>
           </Pressable>
-        </View>
-
         <View style={styles.reasonList}>
           {REASONS.map(r => (
             <Pressable
@@ -192,6 +190,7 @@ export default function ReturnReasonScreen() {
               <Text style={styles.reasonLabel}>{r.label}</Text>
             </Pressable>
           ))}
+        </View>
         </View>
       </ScrollView>
 
@@ -237,7 +236,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   scroll: { flex: 1 },
-  content: { paddingTop: 8, gap: 8, paddingBottom: 16 },
+  content: { paddingTop: 2, gap: 8, paddingBottom: 16 },
   card: {
     backgroundColor: C.card,
     borderRadius: 16,
@@ -315,10 +314,10 @@ const styles = StyleSheet.create({
     backgroundColor: C.blueBg,
     borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 12,
+    paddingVertical: 7,
     marginTop: 14,
   },
-  resaleImg: { width: 32, height: 32 },
+  resaleImg: { width: 26, height: 26 },
   resaleText: {
     flex: 1,
     fontSize: 14,
@@ -326,18 +325,13 @@ const styles = StyleSheet.create({
     color: C.blue,
   },
   reasonList: {
-    backgroundColor: C.card,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    marginTop: 14,
   },
   reasonRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: C.border,
+    paddingVertical: 12,
   },
   reasonLabel: {
     fontSize: 15,
