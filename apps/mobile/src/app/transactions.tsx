@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { SkeletonBox } from "../components/Skeleton";
 import { StackTabBar } from "../components/WebTabBar";
+import { gt, useT, type TranslationKey } from "../lib/i18n";
 import {
   formatXaf,
   getWalletStatement,
@@ -24,46 +25,46 @@ const HIDE_AMOUNTS_KEY = "hybreed_hide_amounts";
 
 const TYPE_META: Record<
   WalletEntry["type"],
-  { label: string; icon: string; color: string; bg: string }
+  { label: TranslationKey; icon: string; color: string; bg: string }
 > = {
   topup: {
-    label: "Wallet top-up",
+    label: "txn.topup",
     icon: "plus-circle-outline",
     color: "#059669",
     bg: "#ECFDF5",
   },
   purchase: {
-    label: "Purchase",
+    label: "txn.purchase",
     icon: "shopping-outline",
     color: "#2563EB",
     bg: "#EFF6FF",
   },
   refund: {
-    label: "Refund",
+    label: "txn.refund",
     icon: "undo-variant",
     color: "#059669",
     bg: "#ECFDF5",
   },
   points_earn: {
-    label: "Points earned",
+    label: "txn.points_earn",
     icon: "star-outline",
     color: "#D97706",
     bg: "#FFFBEB",
   },
   points_redeem: {
-    label: "Points redeemed",
+    label: "txn.points_redeem",
     icon: "star-outline",
     color: "#7C3AED",
     bg: "#F3E8FF",
   },
   transfer: {
-    label: "Transfer",
+    label: "txn.transfer",
     icon: "swap-horizontal",
     color: "#2563EB",
     bg: "#EFF6FF",
   },
   adjustment: {
-    label: "Adjustment",
+    label: "txn.adjustment",
     icon: "tune",
     color: "#6B7280",
     bg: "#F3F4F6",
@@ -82,8 +83,8 @@ const dayLabel = (iso: string) => {
   const yesterday = dayKey(
     new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toISOString(),
   );
-  if (dayKey(iso) === today) return "Today";
-  if (dayKey(iso) === yesterday) return "Yesterday";
+  if (dayKey(iso) === today) return gt("txn.today");
+  if (dayKey(iso) === yesterday) return gt("txn.yesterday");
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${String(
     d.getFullYear(),
@@ -97,7 +98,7 @@ const timeLabel = (iso: string) => {
 };
 
 const titleFor = (e: WalletEntry) =>
-  e.description?.trim() || TYPE_META[e.type]?.label || "Transaction";
+  e.description?.trim() || (TYPE_META[e.type] ? gt(TYPE_META[e.type].label) : null) || gt("txn.fallback");
 
 const Row = ({ entry, hidden }: { entry: WalletEntry; hidden: boolean }) => {
   const meta = TYPE_META[entry.type] ?? TYPE_META.adjustment;
@@ -139,6 +140,7 @@ const Row = ({ entry, hidden }: { entry: WalletEntry; hidden: boolean }) => {
 };
 
 export default function TransactionsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [entries, setEntries] = useState<WalletEntry[] | null>(null);
   const [signedOut, setSignedOut] = useState(false);
@@ -212,15 +214,15 @@ export default function TransactionsScreen() {
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/wallet"))}
           style={styles.headerBtn}
-          accessibilityLabel="Back"
+          accessibilityLabel={t("shared.back")}
         >
           <MaterialCommunityIcons name="chevron-left" size={30} color="#111" />
         </Pressable>
-        <Text style={styles.headerTitle}>Transaction history</Text>
+        <Text style={styles.headerTitle}>{t("txn.title")}</Text>
         <Pressable
           onPress={toggleHide}
           style={styles.headerBtn}
-          accessibilityLabel={hideAmounts ? "Show amounts" : "Hide amounts"}
+          accessibilityLabel={hideAmounts ? t("txn.show_amounts") : t("txn.hide_amounts")}
         >
           <MaterialCommunityIcons
             name={hideAmounts ? "eye-off-outline" : "eye-outline"}
@@ -255,15 +257,15 @@ export default function TransactionsScreen() {
             size={44}
             color="#C7C7CC"
           />
-          <Text style={styles.emptyTitle}>Sign in to see your activity</Text>
+          <Text style={styles.emptyTitle}>{t("txn.signin_title")}</Text>
           <Text style={styles.emptySub}>
-            Your wallet transactions will appear here
+            {t("txn.signin_sub")}
           </Text>
           <Pressable
             style={styles.signInBtn}
             onPress={() => router.push("/account" as never)}
           >
-            <Text style={styles.signInBtnText}>Sign in</Text>
+            <Text style={styles.signInBtnText}>{t("fav.signin_cta")}</Text>
           </Pressable>
         </View>
       ) : entries.length === 0 ? (
@@ -273,9 +275,9 @@ export default function TransactionsScreen() {
             size={44}
             color="#C7C7CC"
           />
-          <Text style={styles.emptyTitle}>No transactions yet</Text>
+          <Text style={styles.emptyTitle}>{t("txn.empty_title")}</Text>
           <Text style={styles.emptySub}>
-            Top-ups, purchases and refunds will show up here
+            {t("txn.empty_sub")}
           </Text>
         </View>
       ) : (

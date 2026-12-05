@@ -24,6 +24,7 @@ import { CssGradient } from "../components/CssGradient";
 import { SkeletonBox } from "../components/Skeleton";
 import { ICONS as TAB_ICONS } from "../components/WebTabBar";
 import { useCart } from "../lib/cart";
+import { gt, languageTag, useT, type TranslationKey } from "../lib/i18n";
 import {
   claimDailyXp,
   claimLoyaltyTask,
@@ -35,36 +36,44 @@ import {
 
 const STREAK_DAYS = [5, 8, 10, 15, 20, 25, 50];
 const LEVELS = [
-  { n: 1, name: "New to Hybreed", xp: 300 },
-  { n: 2, name: "Hybreed Regular", xp: 1500 },
-  { n: 3, name: "Hybreed VIP", xp: 5000 },
+  { n: 1, name: "myhb.level1" as TranslationKey, xp: 300 },
+  { n: 2, name: "myhb.level2" as TranslationKey, xp: 1500 },
+  { n: 3, name: "myhb.level3" as TranslationKey, xp: 5000 },
 ];
 const SPEND_MAX = 5000;
 
-const TASK_CATS = ["All", "Earn more", "Discovery", "Partners", "Trust"];
+const TASK_CATS = ["all", "earn", "discovery", "partners", "trust"] as const;
+type TaskCatId = (typeof TASK_CATS)[number];
+const CAT_KEY: Record<TaskCatId, TranslationKey> = {
+  all: "myhb.cat.all",
+  earn: "myhb.cat.earn",
+  discovery: "myhb.cat.discovery",
+  partners: "myhb.cat.partners",
+  trust: "myhb.cat.trust",
+};
 
 type Task = {
   id: number;
-  cat: string;
-  title: string;
-  sub: string;
+  cat: TaskCatId;
+  title: TranslationKey;
+  sub: TranslationKey;
   xp: number;
   href?: string;
   share?: boolean;
 };
 
 const TASKS: Task[] = [
-  { id: 1, cat: "Earn more", title: "Invite a friend to Hybreed", sub: "You both earn when they sign up", xp: 50, share: true },
-  { id: 2, cat: "Earn more", title: "Make your first order", sub: "Any item, protected by escrow", xp: 40, href: "/categories" },
-  { id: 3, cat: "Trust", title: "Leave a photo review", sub: "Help buyers trust what they see", xp: 25, href: "/user/orders" },
-  { id: 4, cat: "Partners", title: "Pre-order from MK's Gifts", sub: "Girlfriend's Day boxes, limited slots", xp: 25, href: "/categories/gifts" },
-  { id: 5, cat: "Discovery", title: "Share a find on WhatsApp", sub: "Send any listing to a friend or group", xp: 15, share: true },
-  { id: 6, cat: "Earn more", title: "Pay with Mobile Money", sub: "Complete an order via MTN or Orange", xp: 15, href: "/user/wallet" },
-  { id: 7, cat: "Discovery", title: "Tour of Hybreed: Fashion", sub: "Browse the category", xp: 10, href: "/categories" },
-  { id: 8, cat: "Earn more", title: "List something to sell", sub: "Your first listing, new or used", xp: 30, href: "/sell" },
-  { id: 9, cat: "Trust", title: "Verify your phone number", sub: "Unlocks buyer protection perks", xp: 20, href: "/user/account" },
-  { id: 10, cat: "Discovery", title: "Save 3 items to favorites", sub: "Build your wishlist", xp: 10, href: "/user/favorites" },
-  { id: 11, cat: "Trust", title: "Complete your profile", sub: "Add a delivery address", xp: 20, href: "/user/account" },
+  { id: 1, cat: "earn", title: "myhb.task1.title", sub: "myhb.task1.sub", xp: 50, share: true },
+  { id: 2, cat: "earn", title: "myhb.task2.title", sub: "myhb.task2.sub", xp: 40, href: "/categories" },
+  { id: 3, cat: "trust", title: "myhb.task3.title", sub: "myhb.task3.sub", xp: 25, href: "/user/orders" },
+  { id: 4, cat: "partners", title: "myhb.task4.title", sub: "myhb.task4.sub", xp: 25, href: "/categories/gifts" },
+  { id: 5, cat: "discovery", title: "myhb.task5.title", sub: "myhb.task5.sub", xp: 15, share: true },
+  { id: 6, cat: "earn", title: "myhb.task6.title", sub: "myhb.task6.sub", xp: 15, href: "/user/wallet" },
+  { id: 7, cat: "discovery", title: "myhb.task7.title", sub: "myhb.task7.sub", xp: 10, href: "/categories" },
+  { id: 8, cat: "earn", title: "myhb.task8.title", sub: "myhb.task8.sub", xp: 30, href: "/sell" },
+  { id: 9, cat: "trust", title: "myhb.task9.title", sub: "myhb.task9.sub", xp: 20, href: "/user/account" },
+  { id: 10, cat: "discovery", title: "myhb.task10.title", sub: "myhb.task10.sub", xp: 10, href: "/user/favorites" },
+  { id: 11, cat: "trust", title: "myhb.task11.title", sub: "myhb.task11.sub", xp: 20, href: "/user/account" },
 ];
 
 const TAB_ITEMS = [
@@ -163,7 +172,7 @@ const DayTile = ({
       today && sheetStyles.dayTileToday,
     ]}
   >
-    <Text style={sheetStyles.dayLabel}>Day {day}</Text>
+    <Text style={sheetStyles.dayLabel}>{gt("myhb.day", { n: String(day) })}</Text>
     <View style={sheetStyles.dayBox}>
       <Text style={sheetStyles.dayXp}>{xp}</Text>
       <View style={sheetStyles.xpBadge}>
@@ -241,14 +250,13 @@ const DailyXpSheet = ({
             </View>
           </View>
           <View style={sheetStyles.copy}>
-            <Text style={sheetStyles.copyTitle}>Free XP every day</Text>
+            <Text style={sheetStyles.copyTitle}>{gt("myhb.daily_title")}</Text>
             <Text style={sheetStyles.copySub}>
-              Just open My Hybreed each day - we add more XP every day. After 7
-              days the streak starts over.
+              {gt("myhb.daily_sub")}
             </Text>
           </View>
           <Pressable style={sheetStyles.cta} onPress={onClose}>
-            <Text style={sheetStyles.ctaText}>Sounds great</Text>
+            <Text style={sheetStyles.ctaText}>{gt("myhb.daily_cta")}</Text>
           </Pressable>
         </SheetPanel>
       </View>
@@ -257,6 +265,7 @@ const DailyXpSheet = ({
 };
 
 export default function MyHybreedScreen() {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
@@ -265,7 +274,7 @@ export default function MyHybreedScreen() {
   const [spend, setSpend] = useState(0);
   const [orderCount, setOrderCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [cat, setCat] = useState("All");
+  const [cat, setCat] = useState<TaskCatId>("all");
   const [dailyOpen, setDailyOpen] = useState(false);
   const { itemCount } = useCart();
 
@@ -321,7 +330,7 @@ export default function MyHybreedScreen() {
       if (state) setLoy(state);
     }
     if (t.share) {
-      Share.share({ message: "Check out Hybreed" }).catch(() => {});
+      Share.share({ message: gt("myhb.share_msg") }).catch(() => {});
       return;
     }
     if (t.href) {
@@ -330,7 +339,7 @@ export default function MyHybreedScreen() {
     }
   };
 
-  const tasks = TASKS.filter((t) => cat === "All" || t.cat === cat);
+  const tasks = TASKS.filter((t) => cat === "all" || t.cat === cat);
 
   return (
     <View style={styles.safe}>
@@ -375,8 +384,7 @@ export default function MyHybreedScreen() {
             ) : (
               <>
                 <Text style={styles.levelSub}>
-                  {"You're at level "}
-                  {level.n}
+                  {t("myhb.level_prefix", { n: String(level.n) })}
                 </Text>
                 <Text
                   style={[
@@ -385,7 +393,7 @@ export default function MyHybreedScreen() {
                   ]}
                   numberOfLines={1}
                 >
-                  {level.name}
+                  {t(level.name)}
                 </Text>
               </>
             )}
@@ -429,7 +437,7 @@ export default function MyHybreedScreen() {
                 onPress={() => router.push("/(tabs)/wallet")}
               >
                 <View style={styles.benefitsTop}>
-                  <Text style={styles.benefitsLabel}>Benefits</Text>
+                  <Text style={styles.benefitsLabel}>{t("myhb.benefits")}</Text>
                   <Chevron />
                 </View>
                 <View style={styles.pointsRow}>
@@ -437,7 +445,7 @@ export default function MyHybreedScreen() {
                     <SkeletonBox style={{ width: 64, height: 24 }} />
                   ) : (
                     <Text style={styles.pointsValue}>
-                      {points.toLocaleString("fr-FR")}
+                      {points.toLocaleString(languageTag())}
                     </Text>
                   )}
                   <View style={styles.pillsRow}>
@@ -465,8 +473,8 @@ export default function MyHybreedScreen() {
                     <>
                       <View style={[styles.spendFill, { width: `${spendPct}%` }]} />
                       <Text style={styles.barLabel}>
-                        {Math.round(spend).toLocaleString("fr-FR")} /{" "}
-                        {SPEND_MAX.toLocaleString("fr-FR")} XAF
+                        {Math.round(spend).toLocaleString(languageTag())} /{" "}
+                        {SPEND_MAX.toLocaleString(languageTag())} XAF
                       </Text>
                     </>
                   )}
@@ -525,7 +533,7 @@ export default function MyHybreedScreen() {
               <View style={styles.xpBadgeOrange}>
                 <Text style={styles.badgeText}>XP</Text>
               </View>
-              <Text style={styles.featTitle}>Daily XP!</Text>
+              <Text style={styles.featTitle}>{t("myhb.daily_xp")}</Text>
               <View style={styles.featSpacer} />
               <Chevron />
             </View>
@@ -558,7 +566,7 @@ export default function MyHybreedScreen() {
 
         {/* tasks */}
         <View style={[styles.tasksCard, { paddingBottom: insets.bottom + 24 }]}>
-          <Text style={styles.tasksTitle}>Tasks</Text>
+          <Text style={styles.tasksTitle}>{t("myhb.tasks")}</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -576,18 +584,18 @@ export default function MyHybreedScreen() {
                 <Text
                   style={[styles.chipText, cat === c && styles.chipTextActive]}
                 >
-                  {c}
+                  {t(CAT_KEY[c])}
                 </Text>
               </Pressable>
             ))}
           </ScrollView>
           <View style={styles.taskList}>
-            {tasks.map((t) => {
-              const done = taskDone(t);
+            {tasks.map((t2) => {
+              const done = taskDone(t2);
               return (
                 <Pressable
-                  key={t.id}
-                  onPress={() => onTask(t)}
+                  key={t2.id}
+                  onPress={() => onTask(t2)}
                   style={[styles.taskCard, done && { opacity: 0.6 }]}
                 >
                   <View style={styles.taskIcon}>
@@ -595,13 +603,13 @@ export default function MyHybreedScreen() {
                   </View>
                   <View style={styles.taskBody}>
                     <Text style={styles.taskTitle} numberOfLines={2}>
-                      {t.title}
+                      {t(t2.title)}
                     </Text>
                     <Text style={styles.taskSub} numberOfLines={1}>
-                      {t.sub}
+                      {t(t2.sub)}
                     </Text>
                     <Text style={styles.taskMeta}>
-                      {done ? "Completed" : t.cat}
+                      {done ? t("myhb.completed") : t(CAT_KEY[t2.cat])}
                     </Text>
                   </View>
                   {done ? (
@@ -610,7 +618,7 @@ export default function MyHybreedScreen() {
                     </View>
                   ) : (
                     <View style={styles.taskXpPill}>
-                      <Text style={styles.taskXpValue}>+{t.xp}</Text>
+                      <Text style={styles.taskXpValue}>+{t2.xp}</Text>
                       <View style={styles.taskXpBadge}>
                         <Text style={styles.taskXpBadgeText}>XP</Text>
                       </View>
