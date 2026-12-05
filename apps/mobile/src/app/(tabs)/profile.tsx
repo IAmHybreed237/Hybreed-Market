@@ -829,7 +829,7 @@ export default function ProfileScreen() {
                       ? `${hub.wishlistCount} saved item${hub.wishlistCount === 1 ? "" : "s"}`
                       : "Save items for later",
                 },
-                { label: "Returns", sub: "Track and request returns" },
+                { label: "Return an item", sub: "Track and request returns" },
                 {
                   label: "Reviews & Questions",
                   sub: "Your reviews, questions and seller replies",
@@ -843,7 +843,7 @@ export default function ProfileScreen() {
                   onPress={
                     row.label === "History"
                       ? () => router.push("/history")
-                      : row.label === "Returns"
+                      : row.label === "Return an item"
                         ? () => router.push("/returns")
                         : undefined
                   }
