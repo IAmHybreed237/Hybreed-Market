@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: "600",
     color: C.text,
     textAlign: "center",
   },
@@ -316,9 +316,9 @@ const styles = StyleSheet.create({
   sectionIcon: { width: 44, height: 44 },
   emptyIcon: { width: 96, height: 96 },
   cardLabel: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: "700",
-    color: C.blue,
+    color: C.text,
     textTransform: "uppercase",
     letterSpacing: 0.6,
   },
