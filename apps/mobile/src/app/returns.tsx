@@ -34,6 +34,7 @@ import {
   type Customer,
   type HistoryItem,
 } from "../lib/data";
+import { setPendingReturnItem } from "../lib/return-nav";
 
 const C = {
   bg: "#F5F5F7",
@@ -451,7 +452,11 @@ export default function ReturnsScreen() {
       <ReturnPickerSheet
         visible={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        onPick={() => setPickerOpen(false)}
+        onPick={item => {
+          setPickerOpen(false);
+          setPendingReturnItem(item);
+          router.push("/return-reason" as never);
+        }}
       />
 
       <WhatsAppGate
@@ -690,17 +695,22 @@ const sheetStyles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     marginTop: 4,
+    alignSelf: "flex-start",
+    backgroundColor: C.tile,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   refText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     color: C.muted,
     letterSpacing: 0.4,
   },
   priceText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: C.text,
+    fontWeight: "600",
+    color: C.muted,
     marginTop: 4,
   },
   emptyWrap: {
