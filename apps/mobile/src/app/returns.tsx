@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Path, Polyline } from "react-native-svg";
+import Svg, { Path, Polyline } from "react-native-svg";
 import { StackTabBar } from "../components/WebTabBar";
 import { WhatsAppGate } from "../components/WhatsAppGate";
 import { getCustomer, type Customer } from "../lib/data";
@@ -30,6 +30,8 @@ const C = {
 const BANNER_KEY = "returns_resale_banner_dismissed";
 
 const resaleBadge = require("../../assets/img/secondhand/resale-badge.webp");
+const faqIcon = require("../../assets/img/icons/returns-faq.webp");
+const requestsIcon = require("../../assets/img/icons/returns-requests.webp");
 
 const BackIcon = () => (
   <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
@@ -61,45 +63,12 @@ const Chevron = ({ open }: { open: boolean }) => (
   </Svg>
 );
 
-const ReturnIcon = ({ size = 40 }: { size?: number }) => (
-  <View style={[styles.iconTile, { width: size, height: size, borderRadius: size * 0.28 }]}>
-    <Svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M9 14L4 9l5-5"
-        stroke={C.blue}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M4 9h10a6 6 0 0 1 0 12h-3"
-        stroke={C.blue}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  </View>
+const ReturnIcon = () => (
+  <Image source={requestsIcon} style={styles.emptyIcon} contentFit="contain" />
 );
 
 const FAQIcon = () => (
-  <View style={[styles.iconTile, { width: 40, height: 40, borderRadius: 11 }]}>
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={12} r={9} stroke={C.blue} strokeWidth={1.8} />
-      <Path
-        d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"
-        stroke={C.blue}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-      />
-      <Path
-        d="M12 17.5h.01"
-        stroke={C.blue}
-        strokeWidth={2.4}
-        strokeLinecap="round"
-      />
-    </Svg>
-  </View>
+  <Image source={faqIcon} style={styles.sectionIcon} contentFit="contain" />
 );
 
 const CloseIcon = () => (
@@ -233,19 +202,16 @@ export default function ReturnsScreen() {
           ) : null}
         </Pressable>
 
-        <View style={styles.card}>
-          <View style={styles.cardRow}>
+        <View style={[styles.card, styles.emptyCard]}>
+          <View style={styles.emptyInner}>
             <ReturnIcon />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>Your requests will appear here</Text>
-              <Text style={styles.cardSub}>Select an item you want to return</Text>
-            </View>
+            <Text style={styles.cardTitle}>Your requests will appear here</Text>
+            <Text style={styles.cardSub}>Select an item you want to return</Text>
+            <Pressable style={styles.cta} onPress={onRequestReturn}>
+              <Text style={styles.ctaText}>Request return</Text>
+            </Pressable>
           </View>
         </View>
-
-        <Pressable style={styles.cta} onPress={onRequestReturn}>
-          <Text style={styles.ctaText}>Request return</Text>
-        </Pressable>
       </ScrollView>
 
       <StackTabBar />
@@ -323,23 +289,32 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   scroll: { flex: 1 },
-  content: { paddingTop: 8, paddingBottom: 32, gap: 12 },
+  content: { paddingTop: 8, paddingBottom: 32, gap: 12, flexGrow: 1 },
   card: {
     backgroundColor: C.card,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
+  emptyCard: {
+    flex: 1,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+  emptyInner: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingBottom: 24,
+  },
   cardRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
-  iconTile: {
-    backgroundColor: "#EFF6FF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  sectionIcon: { width: 44, height: 44 },
+  emptyIcon: { width: 96, height: 96 },
   cardLabel: {
     fontSize: 11,
     fontWeight: "700",
@@ -351,6 +326,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "700",
     color: C.text,
+    textAlign: "center",
   },
   cardSub: {
     fontSize: 13,
@@ -383,11 +359,12 @@ const styles = StyleSheet.create({
   },
   cta: {
     backgroundColor: C.blue,
-    borderRadius: 14,
-    height: 52,
+    borderRadius: 12,
+    height: 48,
+    paddingHorizontal: 32,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 4,
+    marginTop: 12,
   },
   ctaText: {
     fontSize: 16,
