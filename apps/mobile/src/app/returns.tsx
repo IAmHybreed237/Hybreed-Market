@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   sectionIcon: { width: 44, height: 44 },
   emptyIcon: { width: 96, height: 96 },
   cardLabel: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "700",
     color: C.text,
     textTransform: "uppercase",
