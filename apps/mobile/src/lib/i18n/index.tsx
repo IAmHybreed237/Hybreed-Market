@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import { en, type TranslationKey } from "./en";
+export type { TranslationKey } from "./en";
 import { fr } from "./fr";
 
 /**

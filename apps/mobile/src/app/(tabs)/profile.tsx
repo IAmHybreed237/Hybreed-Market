@@ -32,6 +32,7 @@ import {
   type ActiveItem,
 } from "../../components/ActiveOrdersRow";
 import { openPickupDrawer } from "../../components/PickupDrawer";
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { WhatsAppGate } from "../../components/WhatsAppGate";
 import { API_URL, setAuthToken } from "../../lib/api";
 import {
@@ -151,24 +152,26 @@ const SERVICE_PATHS = {
 };
 
 const SERVICES: {
-  label: string;
+  id: string;
+  tk: TranslationKey;
   bg: string;
   icon: keyof typeof SERVICE_PATHS;
   route?: string;
   image?: any;
 }[] = [
-  { label: "Sell on Hybreed", bg: "#1D4ED8", icon: "shop" },
-  { label: "Secondhand", bg: "#57F9D1", icon: "back", route: "/catalog/secondhand?from=profile", image: require("../../../assets/img/secondhand/resale-badge.webp") },
-  { label: "Auctions", bg: "#E8EEF5", icon: "orders", route: "/auctions", image: require("../../../assets/img/auctions.png") },
-  { label: "Wanted", bg: "#2563EB", icon: "star", route: "/(tabs)/catalog" },
-  { label: "Deals", bg: "#EF4444", icon: "cart", route: "/(tabs)/catalog" },
-  { label: "Track order", bg: "#0EA5E9", icon: "home" },
+  { id: "sell", tk: "profile.svc.sell" as TranslationKey, bg: "#1D4ED8", icon: "shop" },
+  { id: "secondhand", tk: "profile.svc.secondhand" as TranslationKey, bg: "#57F9D1", icon: "back", route: "/catalog/secondhand?from=profile", image: require("../../../assets/img/secondhand/resale-badge.webp") },
+  { id: "auctions", tk: "profile.svc.auctions" as TranslationKey, bg: "#E8EEF5", icon: "orders", route: "/auctions", image: require("../../../assets/img/auctions.png") },
+  { id: "wanted", tk: "profile.svc.wanted" as TranslationKey, bg: "#2563EB", icon: "star", route: "/(tabs)/catalog" },
+  { id: "deals", tk: "profile.svc.deals" as TranslationKey, bg: "#EF4444", icon: "cart", route: "/(tabs)/catalog" },
+  { id: "track", tk: "profile.svc.track" as TranslationKey, bg: "#0EA5E9", icon: "home" },
 ];
 
 // shop tools row — in-app routes where native screens exist, vendor
 // portal deep-links for the rest until those screens land
 const SHOP_TOOLS: {
-  label: string;
+  id: string;
+  tk: TranslationKey;
   bg: string;
   d: string;
   path?: string;
@@ -176,32 +179,37 @@ const SHOP_TOOLS: {
   image?: any;
 }[] = [
   {
-    label: "Orders",
+    id: "orders",
+    tk: "profile.tool.orders" as TranslationKey,
     bg: "#1D4ED8",
     route: "/my-orders",
     d: "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.27 6.96L12 12.01l8.73-5.05M12 22.08V12",
     image: require("../../../assets/img/about-orders.png"),
   },
   {
-    label: "Products",
+    id: "products",
+    tk: "profile.tool.products" as TranslationKey,
     bg: "#57F9D1",
     route: "/my-products",
     d: "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01",
   },
   {
-    label: "Questions",
+    id: "questions",
+    tk: "profile.tool.questions" as TranslationKey,
     bg: "#B45309",
     route: "/my-questions",
     d: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z",
   },
   {
-    label: "Money",
+    id: "money",
+    tk: "profile.tool.money" as TranslationKey,
     bg: "#16A34A",
     route: "/seller-money",
     d: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
   },
   {
-    label: "Settings",
+    id: "settings",
+    tk: "profile.tool.settings" as TranslationKey,
     bg: "#6B6B76",
     path: "/seller",
     d: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
@@ -252,6 +260,7 @@ const QrGlyph = () => (
 );
 
 export default function ProfileScreen() {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -406,7 +415,7 @@ export default function ProfileScreen() {
                 </Text>
                 <View style={styles.liveRow}>
                   <LiveDot />
-                  <Text style={styles.liveText}>Your shop is live</Text>
+                  <Text style={styles.liveText}>{t("profile.shop_live")}</Text>
                 </View>
                 <View style={styles.statsRow}>
                   <Pressable
@@ -416,7 +425,7 @@ export default function ProfileScreen() {
                     <Text style={styles.statNum}>
                       {sellerState?.orders_total ?? 0}
                     </Text>
-                    <Text style={styles.statLabel}>orders</Text>
+                    <Text style={styles.statLabel}>{t("profile.stat_orders")}</Text>
                   </Pressable>
                   <Pressable
                     style={styles.statCell}
@@ -425,7 +434,7 @@ export default function ProfileScreen() {
                     <Text style={[styles.statNum, styles.statNumAction]}>
                       {sellerState?.orders_to_ship ?? 0}
                     </Text>
-                    <Text style={styles.statLabel}>to ship</Text>
+                    <Text style={styles.statLabel}>{t("profile.stat_to_ship")}</Text>
                   </Pressable>
                   <Pressable
                     style={styles.statCell}
@@ -434,7 +443,7 @@ export default function ProfileScreen() {
                     <Text style={styles.statNum}>
                       {sellerState?.pending_questions ?? 0}
                     </Text>
-                    <Text style={styles.statLabel}>questions</Text>
+                    <Text style={styles.statLabel}>{t("profile.stat_questions")}</Text>
                   </Pressable>
                   <Pressable
                     style={[styles.statCell, { flex: 1.25 }]}
@@ -447,7 +456,7 @@ export default function ProfileScreen() {
                         ? formatXafCompact(sellerState.earnings_week)
                         : "—"}
                     </Text>
-                    <Text style={styles.statLabel}>this week</Text>
+                    <Text style={styles.statLabel}>{t("profile.stat_this_week")}</Text>
                   </Pressable>
                 </View>
                 <View style={styles.heroBtnRow}>
@@ -461,7 +470,7 @@ export default function ProfileScreen() {
                       )
                     }
                   >
-                    <Text style={styles.listProductText}>+ Add a new product</Text>
+                    <Text style={styles.listProductText}>{t("profile.add_product")}</Text>
                   </Pressable>
                   <Pressable
                     style={styles.settingsBtn}
@@ -493,36 +502,36 @@ export default function ProfileScreen() {
               </View>
 
               <View style={[card, styles.servicesCard]}>
-                <Text style={styles.servicesTitle}>Shop tools</Text>
+                <Text style={styles.servicesTitle}>{t("profile.shop_tools")}</Text>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.servicesRow}
                 >
-                  {SHOP_TOOLS.map(t => (
+                  {SHOP_TOOLS.map(tool => (
                     <Pressable
-                      key={t.label}
+                      key={tool.id}
                       style={styles.serviceItem}
                       onPress={() =>
-                        t.route
-                          ? router.push(t.route as never)
-                          : Linking.openURL(`${API_URL}${t.path}`)
+                        tool.route
+                          ? router.push(tool.route as never)
+                          : Linking.openURL(`${API_URL}${tool.path}`)
                       }
                     >
                       <View
                         style={[
                           styles.serviceIconBox,
-                          { backgroundColor: t.image ? "transparent" : t.bg },
+                          { backgroundColor: tool.image ? "transparent" : tool.bg },
                         ]}
                       >
-                        {t.image ? (
-                          <Image source={t.image} style={styles.serviceIconImage} />
+                        {tool.image ? (
+                          <Image source={tool.image} style={styles.serviceIconImage} />
                         ) : (
-                          <ServiceIcon d={t.d} />
+                          <ServiceIcon d={tool.d} />
                         )}
                       </View>
                       <Text style={styles.serviceLabel} numberOfLines={1}>
-                        {t.label}
+                        {t(tool.tk)}
                       </Text>
                     </Pressable>
                   ))}
@@ -542,13 +551,13 @@ export default function ProfileScreen() {
                 <Path d={SERVICE_PATHS.heart} strokeWidth={1.75} />
               </Svg>
               <Text style={styles.miniTitle} numberOfLines={1}>
-                Favorites
+                {t("profile.mini.favorites")}
               </Text>
               {loading ? (
                 <SkeletonBox style={{ width: 50, height: 12 }} />
               ) : (
                 <Text style={styles.miniSub} numberOfLines={1}>
-                  {hub.wishlistCount} product{hub.wishlistCount === 1 ? "" : "s"}
+                  {t(hub.wishlistCount === 1 ? "profile.mini.products_one" : "profile.mini.products_many", { count: hub.wishlistCount })}
                 </Text>
               )}
             </Pressable>
@@ -560,13 +569,13 @@ export default function ProfileScreen() {
                 <Path d={SERVICE_PATHS.historyBag} strokeWidth={1.75} />
               </Svg>
               <Text style={styles.miniTitle} numberOfLines={1}>
-                History
+                {t("profile.hub.history")}
               </Text>
               {loading ? (
                 <SkeletonBox style={{ width: 50, height: 12 }} />
               ) : (
                 <Text style={styles.miniSub} numberOfLines={1}>
-                  order again
+                  {t("profile.mini.order_again")}
                 </Text>
               )}
             </Pressable>
@@ -582,7 +591,7 @@ export default function ProfileScreen() {
                 Pay Small Small
               </Text>
               <Text style={styles.miniSub} numberOfLines={1}>
-                installments
+                {t("profile.mini.installments")}
               </Text>
             </Pressable>
           </View>
@@ -633,10 +642,10 @@ export default function ProfileScreen() {
                 </View>
               </View>
               <Text style={styles.cashbackSub}>
-                Cashback points and{"\n"}other perks
+                {t("profile.cashback_sub")}
               </Text>
               <View style={styles.cashbackView}>
-                <Text style={styles.cashbackViewText}>View</Text>
+                <Text style={styles.cashbackViewText}>{t("profile.cashback_view")}</Text>
               </View>
             </View>
             <Image
@@ -657,23 +666,22 @@ export default function ProfileScreen() {
                 <Pressable
                   style={styles.ordersTitleBar}
                   onPress={() => router.push("/my-orders" as never)}
-                  accessibilityLabel="My orders"
+                  accessibilityLabel={t("profile.orders")}
                 >
-                  <Text style={styles.ordersTitle}>Orders</Text>
+                  <Text style={styles.ordersTitle}>{t("profile.orders")}</Text>
                   <Chevron size={21} />
                 </Pressable>
                 <View style={styles.ordersEmptyRow}>
                   <View style={styles.ordersLeft}>
-                    <Text style={styles.ordersSub}>Upcoming: No Orders</Text>
+                    <Text style={styles.ordersSub}>{t("profile.orders_empty")}</Text>
                     <Text style={styles.pickupText}>
-                      Pick up your orders using this QR code
-                      {"\n"}or pickup code
+                      {t("profile.pickup_hint")}
                     </Text>
                   </View>
                   <Pressable
                     onPress={openPickupDrawer}
                     hitSlop={8}
-                    accessibilityLabel="Pickup code"
+                    accessibilityLabel={t("profile.pickup_code")}
                   >
                     <Image
                       source={qrGhost}
@@ -688,10 +696,10 @@ export default function ProfileScreen() {
                 <Pressable
                   style={styles.ordersTitleBar}
                   onPress={() => router.push("/my-orders" as never)}
-                  accessibilityLabel="My orders"
+                  accessibilityLabel={t("profile.orders")}
                 >
                   <View style={styles.ordersTitleRow}>
-                    <Text style={styles.ordersTitle}>Orders</Text>
+                    <Text style={styles.ordersTitle}>{t("profile.orders")}</Text>
                     <View style={styles.upcomingBadge}>
                       <Text style={styles.upcomingText}>
                         {activeOrderItems.length}
@@ -708,7 +716,7 @@ export default function ProfileScreen() {
                   <Pressable
                     style={styles.activeQrTile}
                     onPress={openPickupDrawer}
-                    accessibilityLabel="Pickup code"
+                    accessibilityLabel={t("profile.pickup_code")}
                   >
                     <QrGlyph />
                   </Pressable>
@@ -742,8 +750,8 @@ export default function ProfileScreen() {
                           numberOfLines={1}
                         >
                           {it.status === "ready"
-                            ? "Ready For Pickup"
-                            : "Getting ready"}
+                            ? t("profile.ready_pickup")
+                            : t("profile.getting_ready")}
                         </Text>
                         <Text style={styles.activePlace} numberOfLines={1}>
                           {it.place}
@@ -761,20 +769,20 @@ export default function ProfileScreen() {
 
           {/* 5) SERVICES */}
           <View style={[card, styles.servicesCard]}>
-            <Text style={styles.servicesTitle}>Services</Text>
+            <Text style={styles.servicesTitle}>{t("profile.services")}</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.servicesRow}
             >
               {SERVICES.filter(
-                s => !(liveSeller && s.label === "Sell on Hybreed"),
+                s => !(liveSeller && s.id === "sell"),
               ).map(s => (
                 <Pressable
-                  key={s.label}
+                  key={s.id}
                   style={styles.serviceItem}
                   onPress={
-                    s.label === "Sell on Hybreed"
+                    s.id === "sell"
                       ? () => router.push(sellRoute as never)
                       : s.route
                         ? () => router.push(s.route as never)
@@ -789,7 +797,7 @@ export default function ProfileScreen() {
                     )}
                   </View>
                   <Text style={styles.serviceLabel} numberOfLines={1}>
-                    {s.label}
+                    {t(s.tk)}
                   </Text>
                 </Pressable>
               ))}
@@ -806,10 +814,10 @@ export default function ProfileScreen() {
               ]}
             />
             <View style={styles.promoTextWrap}>
-              <Text style={styles.promoText}>Fresh deals{"\n"}every day</Text>
+              <Text style={styles.promoText}>{t("profile.promo_deals")}</Text>
             </View>
             <View style={styles.promoAd}>
-              <Text style={styles.promoAdText}>Ad</Text>
+              <Text style={styles.promoAdText}>{t("hero.ad")}</Text>
             </View>
           </View>
 
@@ -818,32 +826,39 @@ export default function ProfileScreen() {
             {(
               [
                 {
-                  label: "History",
-                  sub: "Repeat purchases and view previous orders",
+                  id: "history",
+                  label: t("profile.hub.history"),
+                  sub: t("profile.hub.history_sub"),
                 },
                 {
-                  label: "Wishlist",
+                  id: "wishlist",
+                  label: t("profile.hub.wishlist"),
                   sub: loading
                     ? "…"
                     : hub.wishlistCount > 0
-                      ? `${hub.wishlistCount} saved item${hub.wishlistCount === 1 ? "" : "s"}`
-                      : "Save items for later",
+                      ? t(hub.wishlistCount === 1 ? "profile.saved_one" : "profile.saved_many", { count: hub.wishlistCount })
+                      : t("profile.hub.wishlist_sub"),
                 },
-                { label: "Return an item", sub: "Track and request returns" },
                 {
-                  label: "Reviews & Questions",
-                  sub: "Your reviews, questions and seller replies",
+                  id: "returns",
+                  label: t("profile.hub.returns"),
+                  sub: t("profile.hub.returns_sub"),
+                },
+                {
+                  id: "reviews",
+                  label: t("profile.hub.reviews"),
+                  sub: t("profile.hub.reviews_sub"),
                 },
               ] as const
             ).map((row, i) => (
-              <View key={row.label}>
+              <View key={row.id}>
                 {i > 0 && <View style={styles.hubDivider} />}
                 <Pressable
                   style={styles.hubRow}
                   onPress={
-                    row.label === "History"
+                    row.id === "history"
                       ? () => router.push("/history")
-                      : row.label === "Return an item"
+                      : row.id === "returns"
                         ? () => router.push("/returns")
                         : undefined
                   }
@@ -878,9 +893,9 @@ export default function ProfileScreen() {
                     <Text style={styles.sellerIconText}>+</Text>
                   </View>
                   <View style={styles.hubRowText}>
-                    <Text style={styles.hubRowLabel}>Sell on Hybreed</Text>
+                    <Text style={styles.hubRowLabel}>{t("profile.svc.sell")}</Text>
                     <Text style={styles.hubRowSub} numberOfLines={1}>
-                      We set up your shop with you - visit or call
+                      {t("profile.sell_card_sub")}
                     </Text>
                   </View>
                   <Chevron />
@@ -908,20 +923,20 @@ export default function ProfileScreen() {
                 </View>
                 <View style={styles.hubRowText}>
                   <Text style={styles.hubRowLabel} numberOfLines={1}>
-                    {shop?.name ?? pending?.business_name ?? "My Shop"}
+                    {shop?.name ?? pending?.business_name ?? t("profile.my_shop")}
                   </Text>
                   <Text style={styles.hubRowSub} numberOfLines={1}>
                     {live
                       ? (sellerState?.pending_questions ?? 0) > 0
-                        ? `${sellerState!.pending_questions} question${sellerState!.pending_questions === 1 ? "" : "s"} waiting · Your shop is live`
-                        : "Your shop is live"
+                        ? t(sellerState!.pending_questions === 1 ? "profile.question_waiting" : "profile.questions_waiting", { count: sellerState!.pending_questions }) + t("profile.shop_live")
+                        : t("profile.shop_live")
                       : shop?.status === "suspended"
-                        ? "Shop suspended - contact support"
+                        ? t("profile.shop_suspended")
                         : pending?.status === "confirmed"
                           ? pending.channel === "visit"
-                            ? "Agent visit confirmed"
-                            : "Onboarding call confirmed"
-                          : "Seller application in progress"}
+                            ? t("profile.agent_visit")
+                            : t("profile.onboarding_call")
+                          : t("profile.application_progress")}
                   </Text>
                 </View>
                 {(sellerState?.pending_questions ?? 0) > 0 && live ? (
@@ -943,7 +958,7 @@ export default function ProfileScreen() {
               style={styles.logoutBtn}
               onPress={() => setLogoutOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel="Log out"
+              accessibilityLabel={t("profile.logout")}
             >
               <Svg width={18} height={18} viewBox="0 0 24 24">
                 <Path
@@ -955,7 +970,7 @@ export default function ProfileScreen() {
                   strokeLinejoin="round"
                 />
               </Svg>
-              <Text style={styles.logoutBtnText}>Log out</Text>
+              <Text style={styles.logoutBtnText}>{t("profile.logout")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -972,18 +987,18 @@ export default function ProfileScreen() {
           onPress={() => setLogoutOpen(false)}
         >
           <Pressable style={styles.logoutSheet} onPress={() => {}}>
-            <Text style={styles.logoutTitle}>Log out?</Text>
+            <Text style={styles.logoutTitle}>{t("profile.logout_title")}</Text>
             <Text style={styles.logoutBody}>
               You will need your WhatsApp number to sign back in.
             </Text>
             <Pressable style={styles.logoutConfirm} onPress={logout}>
-              <Text style={styles.logoutConfirmText}>Log out</Text>
+              <Text style={styles.logoutConfirmText}>{t("profile.logout")}</Text>
             </Pressable>
             <Pressable
               style={styles.logoutCancel}
               onPress={() => setLogoutOpen(false)}
             >
-              <Text style={styles.logoutCancelText}>Stay</Text>
+              <Text style={styles.logoutCancelText}>{t("profile.logout_stay")}</Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -993,7 +1008,7 @@ export default function ProfileScreen() {
       {signinGateOpen && (
         <WhatsAppGate
           visible
-          reason="Your account, orders and settings all live on your WhatsApp number."
+          reason={t("profile.gate_reason")}
           onClose={() => setSigninGateOpen(false)}
           onDone={c => {
             setSigninGateOpen(false);
@@ -1008,39 +1023,36 @@ export default function ProfileScreen() {
 }
 
 const MENU_SECTIONS: {
-  label: string;
-  items: { label: string; route?: string }[];
+  items: { id: string; tk: TranslationKey; route?: string }[];
 }[] = [
   {
-    label: "Achievements",
-    items: [{ label: "Achievements", route: "/my-hybreed" }],
-  },
-  {
-    label: "",
     items: [
-      { label: "Orders", route: "/my-orders" },
-      { label: "History", route: "/history" },
-      { label: "Returns", route: "/returns" },
-      { label: "Waitlist", route: "/waitlist" },
-      { label: "Favorite Brands And Sellers" },
-      { label: "Kids Mode", route: "/kids-mode" },
+      { id: "achievements", tk: "profile.menu.achievements", route: "/my-hybreed" },
     ],
   },
   {
-    label: "",
     items: [
-      { label: "Reviews and questions", route: "/my-questions" },
-      { label: "Chats" },
-      { label: "About Hybreed" },
+      { id: "orders", tk: "profile.menu.orders", route: "/my-orders" },
+      { id: "history", tk: "profile.menu.history", route: "/history" },
+      { id: "returns", tk: "profile.menu.returns", route: "/returns" },
+      { id: "waitlist", tk: "profile.menu.waitlist", route: "/waitlist" },
+      { id: "favorite_brands", tk: "profile.menu.favorite_brands" },
+      { id: "kids_mode", tk: "profile.menu.kids_mode", route: "/kids-mode" },
     ],
   },
   {
-    label: "",
     items: [
-      { label: "Shop As A business", route: "/sell" },
-      { label: "Open a pickup point" },
-      { label: "Open Fulfillment center" },
-      { label: "Jobs At hybreed" },
+      { id: "reviews", tk: "profile.menu.reviews", route: "/my-questions" },
+      { id: "chats", tk: "profile.menu.chats" },
+      { id: "about", tk: "profile.menu.about" },
+    ],
+  },
+  {
+    items: [
+      { id: "shop_business", tk: "profile.menu.shop_business", route: "/sell" },
+      { id: "pickup_point", tk: "profile.menu.pickup_point" },
+      { id: "fulfillment", tk: "profile.menu.fulfillment" },
+      { id: "jobs", tk: "profile.menu.jobs" },
     ],
   },
 ];
@@ -1081,7 +1093,7 @@ const MS = {
 };
 
 const MENU_ICONS: Record<string, () => React.ReactElement> = {
-  Achievements: () => (
+  achievements: () => (
     <MI>
       <Path d="M7 4h10v6a5 5 0 0 1-10 0V4z" {...MS} />
       <Path d="M7 5.5H4.5a3 3 0 0 0 3 3.5" {...MS} />
@@ -1091,14 +1103,14 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       <Path d="M9.5 18.5h5" {...MS} />
     </MI>
   ),
-  Orders: () => (
+  orders: () => (
     <MI>
       <Path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" {...MS} />
       <Path d="M4 7.5l8 4.5 8-4.5" {...MS} />
       <Path d="M12 12v9" {...MS} />
     </MI>
   ),
-  History: () => (
+  history: () => (
     <MI>
       <Path
         d="M5.5 8h13l-1.2 12a2 2 0 0 1-2 1.8H8.7a2 2 0 0 1-2-1.8L5.5 8z"
@@ -1107,7 +1119,7 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       <Path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" {...MS} />
     </MI>
   ),
-  Favorites: () => (
+  favorites: () => (
     <MI>
       <Path
         d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
@@ -1115,13 +1127,13 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       />
     </MI>
   ),
-  Waitlist: () => (
+  waitlist: () => (
     <MI>
       <Circle cx={12} cy={12} r={9} {...MS} />
       <Path d="M12 7v5l3.5 2" {...MS} />
     </MI>
   ),
-  "Favorite Brands And Sellers": () => (
+  favorite_brands: () => (
     <MI>
       <Path
         d="M12 2.5l3 6.1 6.7 1-4.85 4.7 1.15 6.7L12 17.9l-6 3.1L7.15 14.3 2.3 9.6l6.7-1 3-6.1z"
@@ -1129,7 +1141,7 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       />
     </MI>
   ),
-  "Kids Mode": () => (
+  kids_mode: () => (
     <MI>
       <Circle cx={6.8} cy={6.2} r={2.6} {...MS} />
       <Circle cx={17.2} cy={6.2} r={2.6} {...MS} />
@@ -1139,7 +1151,7 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       <Path d="M9 15.2a4.2 4.2 0 0 0 6 0" {...MS} />
     </MI>
   ),
-  "Reviews and questions": () => (
+  reviews: () => (
     <MI>
       <Path
         d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
@@ -1147,7 +1159,7 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       />
     </MI>
   ),
-  Returns: () => (
+  returns: () => (
     <MI>
       <Path d="M12 4.5l7.5 4.2v7.8L12 20.7l-7.5-4.2V8.7L12 4.5z" {...MS} />
       <Path d="M4.5 8.7l7.5 4.2 7.5-4.2" {...MS} />
@@ -1155,7 +1167,7 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       <Path d="M9.5 6.2 7.3 4l2.2-2.2" {...MS} />
     </MI>
   ),
-  Chats: () => (
+  chats: () => (
     <MI>
       <Path
         d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"
@@ -1163,14 +1175,14 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       />
     </MI>
   ),
-  "About Hybreed": () => (
+  about: () => (
     <MI>
       <Circle cx={12} cy={12} r={9} {...MS} />
       <Path d="M12 16v-4.5" {...MS} />
       <Path d="M12 8h.01" {...MS} strokeWidth={2.4} />
     </MI>
   ),
-  "Shop As A business": () => (
+  shop_business: () => (
     <MI>
       <Path d="M3.5 9l1.5-5h14l1.5 5" {...MS} />
       <Path
@@ -1181,13 +1193,13 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       <Path d="M10 21v-5h4v5" {...MS} />
     </MI>
   ),
-  "Open a pickup point": () => (
+  pickup_point: () => (
     <MI>
       <Path d="M12 21.5s-7-5.9-7-11a7 7 0 0 1 14 0c0 5.1-7 11-7 11z" {...MS} />
       <Circle cx={12} cy={10.5} r={2.5} {...MS} />
     </MI>
   ),
-  "Open Fulfillment center": () => (
+  fulfillment: () => (
     <MI>
       <Path d="M3 21V9.5L12 4l9 5.5V21" {...MS} />
       <Path d="M3 21h18" {...MS} />
@@ -1195,7 +1207,7 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
       <Path d="M8 17.5h8" {...MS} />
     </MI>
   ),
-  "Jobs At hybreed": () => (
+  jobs: () => (
     <MI>
       <Path
         d="M20 7.5H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2z"
@@ -1209,6 +1221,7 @@ const MENU_ICONS: Record<string, () => React.ReactElement> = {
 const MenuPanel = createAnimatedComponent(View as any);
 
 const MenuSheet = ({ onClose }: { onClose: () => void }) => {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -1294,7 +1307,7 @@ const MenuSheet = ({ onClose }: { onClose: () => void }) => {
                 <View key={gi} style={menuStyles.groupCard}>
                   {gi === 0 && (
                     <View style={menuStyles.cardHead}>
-                      <Text style={menuStyles.title}>Menu</Text>
+                      <Text style={menuStyles.title}>{t("profile.menu.title")}</Text>
                       <Pressable
                         style={menuStyles.closeBtn}
                         onPress={onClose}
@@ -1305,15 +1318,15 @@ const MenuSheet = ({ onClose }: { onClose: () => void }) => {
                   )}
                   {section.items.map(item => (
                     <Pressable
-                      key={item.label}
+                      key={item.id}
                       style={menuStyles.row}
                       onPress={() => {
                         if (item.route) router.push(item.route as never);
                         onClose();
                       }}
                     >
-                      {MENU_ICONS[item.label]?.()}
-                      <Text style={menuStyles.rowLabel}>{item.label}</Text>
+                      {MENU_ICONS[item.id]?.()}
+                      <Text style={menuStyles.rowLabel}>{t(item.tk)}</Text>
                       <MenuChevron />
                     </Pressable>
                   ))}
