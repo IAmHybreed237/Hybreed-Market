@@ -62,6 +62,7 @@ import {
 import { apiFetch } from "../lib/api";
 import { WhatsAppGate } from "../components/WhatsAppGate";
 import { theme } from "../theme";
+import { useT } from "../lib/i18n";
 
 const C = {
   bg: "#F5F5F7",
@@ -150,6 +151,7 @@ const AddressSheet = ({
   onSaved: () => void;
 }) => {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const [mode, setMode] = useState<"list" | "form">("list");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -193,7 +195,7 @@ const AddressSheet = ({
   const save = async () => {
     if (!cart?.id) return;
     if (!form.name.trim() || !form.phone.trim() || !form.address.trim() || !form.city.trim()) {
-      setError("Name, phone, address and city are required");
+      setError(t("checkout.err_required"));
       return;
     }
     const parts = form.name.trim().split(/\s+/);
@@ -213,7 +215,7 @@ const AddressSheet = ({
       onSaved();
       onClose();
     } catch (e: any) {
-      setError(e?.message || "Could not save the address");
+      setError(e?.message || t("checkout.err_save_address"));
     } finally {
       setBusy(false);
     }
@@ -229,7 +231,7 @@ const AddressSheet = ({
         <SheetPanel style={[styles.sheet, { paddingBottom: 16 + insets.bottom }, panelAnim]}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>
-              {mode === "list" ? "Delivery address" : "New address"}
+              {mode === "list" ? t("checkout.delivery_address") : t("checkout.new_address")}
             </Text>
             <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close">
               <Ionicons name="close" size={22} color={C.muted} />
@@ -248,7 +250,7 @@ const AddressSheet = ({
                       <Text style={styles.addrOptionText} numberOfLines={2}>
                         {addrLine(cart.shipping_address)}
                       </Text>
-                      <Text style={styles.addrOptionSub}>Current selection</Text>
+                      <Text style={styles.addrOptionSub}>{t("checkout.current_selection")}</Text>
                     </View>
                   </Pressable>
                 ) : null}
@@ -266,7 +268,7 @@ const AddressSheet = ({
                         onSaved();
                         onClose();
                       } catch (e: any) {
-                        setError(e?.message || "Could not use this address");
+                        setError(e?.message || t("checkout.err_use_address"));
                       } finally {
                         setBusy(false);
                       }
@@ -280,22 +282,22 @@ const AddressSheet = ({
                 ))}
                 <Pressable style={styles.newAddrBtn} onPress={() => setMode("form")}>
                   <Ionicons name="add-circle-outline" size={18} color={C.blue} />
-                  <Text style={styles.newAddrText}>Add a new address</Text>
+                  <Text style={styles.newAddrText}>{t("checkout.add_new_address")}</Text>
                 </Pressable>
                 {addresses.length === 0 && !cart?.shipping_address ? (
                   <Text style={styles.sheetHint}>
-                    No saved addresses — add one to see delivery options.
+                    {t("checkout.no_addresses")}
                   </Text>
                 ) : null}
               </>
             ) : (
               <View style={{ paddingHorizontal: 16 }}>
-                <Field label="Full name" value={form.name} onChange={f("name")} placeholder="e.g. Amina Njoya" required />
-                <Field label="Phone / WhatsApp" value={form.phone} onChange={f("phone")} placeholder="+237 6XX XX XX XX" keyboardType="phone-pad" required />
-                <Field label="Address" value={form.address} onChange={f("address")} placeholder="Street, quarter, landmark" required />
-                <Field label="City" value={form.city} onChange={f("city")} placeholder="e.g. Buea" required />
-                <Field label="Region" value={form.region} onChange={f("region")} placeholder="e.g. South West" />
-                <Field label="Email (optional)" value={form.email} onChange={f("email")} placeholder="you@example.com" keyboardType="email-address" />
+                <Field label={t("checkout.full_name")} value={form.name} onChange={f("name")} placeholder={t("checkout.ph_name")} required />
+                <Field label={t("checkout.phone_whatsapp")} value={form.phone} onChange={f("phone")} placeholder="+237 6XX XX XX XX" keyboardType="phone-pad" required />
+                <Field label={t("checkout.address_label")} value={form.address} onChange={f("address")} placeholder={t("checkout.ph_address")} required />
+                <Field label={t("checkout.city")} value={form.city} onChange={f("city")} placeholder={t("checkout.ph_city")} required />
+                <Field label={t("checkout.region")} value={form.region} onChange={f("region")} placeholder={t("checkout.ph_region")} />
+                <Field label={t("checkout.email_optional")} value={form.email} onChange={f("email")} placeholder="you@example.com" keyboardType="email-address" />
                 {error ? <Text style={styles.errorText}>{error}</Text> : null}
                 <Pressable
                   style={[styles.primaryBtn, busy && { opacity: 0.6 }]}
@@ -305,7 +307,7 @@ const AddressSheet = ({
                   {busy ? (
                     <ActivityIndicator color="#fff" />
                   ) : (
-                    <Text style={styles.primaryBtnText}>Save address</Text>
+                    <Text style={styles.primaryBtnText}>{t("checkout.save_address")}</Text>
                   )}
                 </Pressable>
               </View>
@@ -322,6 +324,7 @@ const AddressSheet = ({
 
 export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const { cart, refresh, loading: cartLoading } = useCart();
 
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -493,7 +496,7 @@ export default function CheckoutScreen() {
       await createPaymentSession(collection, providerId, data);
       await refresh();
     } catch (e: any) {
-      setError(e?.message || "Could not set the payment method");
+      setError(e?.message || t("checkout.err_payment"));
     } finally {
       setPayBusy(null);
     }
@@ -511,7 +514,7 @@ export default function CheckoutScreen() {
       await refresh();
       setPromoOpen(false);
     } catch (e: any) {
-      setPromoError(e?.message || "Invalid code");
+      setPromoError(e?.message || t("checkout.invalid_code"));
     } finally {
       setPromoBusy(false);
     }
@@ -534,7 +537,7 @@ export default function CheckoutScreen() {
         .trim();
       const phone = addr?.phone?.trim() ?? "";
       if (!name || !phone) {
-        setError("Add your name and WhatsApp number in the address section");
+        setError(t("checkout.err_guest_fields"));
         return;
       }
       setGateName(name);
@@ -569,7 +572,7 @@ export default function CheckoutScreen() {
     const isMomo = isNotchPayProvider(session?.provider_id);
     const res = await completeCart(cart);
     if (!res.ok) {
-      setError(res.error || "Could not place the order");
+      setError(res.error || t("checkout.err_order"));
       setBusy(null);
       return;
     }
@@ -639,15 +642,15 @@ export default function CheckoutScreen() {
     key: WALLET_PROVIDER_ID,
     providerId: WALLET_PROVIDER_ID,
     title: "HB Wallet",
-    sub: walletBalance != null ? `${Math.round(walletBalance).toLocaleString()} XAF` : "Top up & pay",
+    sub: walletBalance != null ? `${Math.round(walletBalance).toLocaleString()} XAF` : t("checkout.top_up_pay"),
     icon: "wallet-outline",
     img: require("../../assets/img/wallet/wallet.png"),
   });
   for (const p of providers) {
     if (isNotchPayProvider(p.id)) {
       paymentTiles.push(
-        { key: `${p.id}:cm.mtn`, providerId: p.id, channel: "cm.mtn", title: "MTN MoMo", sub: "Mobile Money", icon: "phone-portrait-outline", img: require("../../assets/img/payments/mtn-momo.png") },
-        { key: `${p.id}:cm.orange`, providerId: p.id, channel: "cm.orange", title: "Orange Money", sub: "Mobile Money", icon: "phone-portrait-outline", img: require("../../assets/img/payments/orange-money.png") },
+        { key: `${p.id}:cm.mtn`, providerId: p.id, channel: "cm.mtn", title: "MTN MoMo", sub: t("checkout.mobile_money"), icon: "phone-portrait-outline", img: require("../../assets/img/payments/mtn-momo.png") },
+        { key: `${p.id}:cm.orange`, providerId: p.id, channel: "cm.orange", title: "Orange Money", sub: t("checkout.mobile_money"), icon: "phone-portrait-outline", img: require("../../assets/img/payments/orange-money.png") },
       );
     }
   }
@@ -666,22 +669,20 @@ export default function CheckoutScreen() {
             />
           </View>
           <Text style={styles.successTitle}>
-            {isPending ? "Complete your payment" : "Order placed"}
+            {isPending ? t("checkout.pending_title") : t("checkout.success_title")}
           </Text>
           <Text style={styles.successSub}>
-            {isPending
-              ? "Your order is reserved. Finish the Mobile Money payment to confirm it."
-              : "Thank you! Your order has been received."}
+            {isPending ? t("checkout.pending_sub") : t("checkout.success_sub")}
           </Text>
           {orderRef ? (
-            <Text style={styles.orderRef}>Order {orderRef}</Text>
+            <Text style={styles.orderRef}>{t("checkout.order_ref", { ref: orderRef })}</Text>
           ) : null}
           {isPending && payUrl ? (
             <Pressable
               style={styles.primaryBtn}
               onPress={() => Linking.openURL(payUrl).catch(() => {})}
             >
-              <Text style={styles.primaryBtnText}>Open payment page</Text>
+              <Text style={styles.primaryBtnText}>{t("checkout.open_payment_page")}</Text>
             </Pressable>
           ) : null}
           <Pressable
@@ -689,7 +690,7 @@ export default function CheckoutScreen() {
             onPress={() => router.replace("/")}
           >
             <Text style={[styles.primaryBtnText, isPending && { color: C.text }]}>
-              {isPending ? "I'll pay later" : "Back to shopping"}
+              {isPending ? t("checkout.pay_later") : t("checkout.back_to_shopping")}
             </Text>
           </Pressable>
         </View>
@@ -705,7 +706,7 @@ export default function CheckoutScreen() {
             <Ionicons name="chevron-back" size={26} color={C.blue} />
           </Pressable>
           <View style={{ flex: 1, alignItems: "center" }}>
-            <Text style={styles.headerTitle}>Checkout</Text>
+            <Text style={styles.headerTitle}>{t("checkout.title")}</Text>
             <SkeletonBox style={{ height: 12, width: 120, marginTop: 4, borderRadius: 6 }} />
           </View>
           <View style={{ width: 40 }} />
@@ -754,9 +755,9 @@ export default function CheckoutScreen() {
       <View style={[styles.page, { paddingTop: insets.top }]}>
         <View style={styles.emptyWrap}>
           <Ionicons name="cart-outline" size={48} color={theme.colors.textTertiary} />
-          <Text style={styles.successTitle}>Your cart is empty</Text>
+          <Text style={styles.successTitle}>{t("checkout.empty_title")}</Text>
           <Pressable style={styles.primaryBtn} onPress={() => router.replace("/")}>
-            <Text style={styles.primaryBtnText}>Continue shopping</Text>
+            <Text style={styles.primaryBtnText}>{t("checkout.continue_shopping")}</Text>
           </Pressable>
         </View>
       </View>
@@ -771,9 +772,9 @@ export default function CheckoutScreen() {
           <Ionicons name="chevron-back" size={26} color={C.blue} />
         </Pressable>
         <View style={{ flex: 1, alignItems: "center" }}>
-          <Text style={styles.headerTitle}>Checkout</Text>
+          <Text style={styles.headerTitle}>{t("checkout.title")}</Text>
           <Text style={styles.headerSub}>
-            {qty} {qty === 1 ? "item" : "items"} · {formatPrice(total, currency)}
+            {qty} {qty === 1 ? t("checkout.item") : t("checkout.items")} · {formatPrice(total, currency)}
           </Text>
         </View>
         <View style={{ width: 40 }} />
@@ -806,7 +807,7 @@ export default function CheckoutScreen() {
                     color={deliveryMode === m ? C.blue : C.muted}
                   />
                   <Text style={[styles.modeText, deliveryMode === m && styles.modeTextOn]}>
-                    {m === "delivery" ? "Home Delivery" : "Pickup Point"}
+                    {m === "delivery" ? t("checkout.home_delivery") : t("checkout.pickup_point")}
                   </Text>
                 </Pressable>
               ))}
@@ -815,7 +816,7 @@ export default function CheckoutScreen() {
               <Pressable style={styles.addrRow} onPress={() => setAddrOpen(true)}>
                 <Ionicons name="business-outline" size={20} color={C.muted} />
                 <Text style={[styles.addrMain, { flex: 1, color: C.amber }]}>
-                  Select a pickup point
+                  {t("checkout.select_pickup")}
                 </Text>
                 <Ionicons name="chevron-forward" size={18} color={C.faint} />
               </Pressable>
@@ -824,11 +825,11 @@ export default function CheckoutScreen() {
                 <SectionTitle
                   right={
                     <Pressable onPress={() => setAddrOpen(true)} hitSlop={8}>
-                      <Text style={styles.linkText}>{cart?.shipping_address ? "Change" : "Add"}</Text>
+                      <Text style={styles.linkText}>{cart?.shipping_address ? t("checkout.change") : t("checkout.add")}</Text>
                     </Pressable>
                   }
                 >
-                  Delivery address
+                  {t("checkout.delivery_address")}
                 </SectionTitle>
                 <Pressable style={styles.addrRow} onPress={() => setAddrOpen(true)}>
                   {cart?.shipping_address ? (
@@ -846,7 +847,7 @@ export default function CheckoutScreen() {
                   ) : (
                     <>
                       <Ionicons name="location-outline" size={20} color={C.amber} />
-                      <Text style={[styles.addrMain, { color: C.amber }]}>Select delivery address</Text>
+                      <Text style={[styles.addrMain, { color: C.amber }]}>{t("checkout.select_address")}</Text>
                     </>
                   )}
                   <Ionicons name="chevron-forward" size={18} color={C.faint} />
@@ -861,8 +862,7 @@ export default function CheckoutScreen() {
                   color={C.muted}
                 />
                 <Text style={styles.guestNoteText}>
-                  Your name + WhatsApp number create your account - we will
-                  text you a code to verify.
+                  {t("checkout.guest_note")}
                 </Text>
               </View>
             ) : null}
@@ -874,11 +874,11 @@ export default function CheckoutScreen() {
               />
               <View style={{ flex: 1 }}>
                 <View style={styles.priorityTitleRow}>
-                  <Text style={styles.priorityTitle}>Priority Order</Text>
+                  <Text style={styles.priorityTitle}>{t("checkout.priority_order")}</Text>
                   <Ionicons name="help-circle-outline" size={16} color={C.muted} />
                 </View>
                 <Text style={styles.prioritySub}>
-                  Special attention to your order for 500frs
+                  {t("checkout.priority_sub")}
                 </Text>
               </View>
               <Switch
@@ -891,8 +891,8 @@ export default function CheckoutScreen() {
             <View style={styles.etaBlock}>
               <Text style={styles.etaTitle}>
                 {deliveryMode === "delivery" && cart?.shipping_address
-                  ? `Expected delivery: ${etaText}`
-                  : "Select an address to see the delivery date"}
+                  ? t("checkout.expected_delivery", { eta: etaText })
+                  : t("checkout.select_addr_eta")}
               </Text>
               {items.length > 0 ? (
                 <View style={styles.etaThumbs}>
@@ -927,8 +927,8 @@ export default function CheckoutScreen() {
                       contentFit="contain"
                     />
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.paySmallTitle}>Pay Small Small</Text>
-                      <Text style={styles.paySmallSub}>Split payment in parts</Text>
+                      <Text style={styles.paySmallTitle}>{t("checkout.pay_small_small")}</Text>
+                      <Text style={styles.paySmallSub}>{t("checkout.pss_sub")}</Text>
                     </View>
                     <Switch
                       value={payInParts}
@@ -949,9 +949,9 @@ export default function CheckoutScreen() {
                     const every =
                       intervalDays % 7 === 0
                         ? intervalDays === 7
-                          ? "Every week"
-                          : `Every ${intervalDays / 7} weeks`
-                        : `Every ${intervalDays} days`;
+                          ? t("checkout.every_week")
+                          : t("checkout.every_weeks", { count: intervalDays / 7 })
+                        : t("checkout.every_days", { count: intervalDays });
                         return (
                           <View key={i.id} style={styles.pipPlan}>
                         <Text style={styles.pipName} numberOfLines={1}>
@@ -968,11 +968,11 @@ export default function CheckoutScreen() {
                           </View>
                           <View style={styles.tlDotIdle} />
                           <Text style={styles.tlFirst}>
-                            First payment: {formatPrice(first, currency)}
+                            {t("checkout.first_payment", { amount: formatPrice(first, currency) })}
                           </Text>
                           <View style={styles.tlRest}>
                             <Text style={styles.tlRestTitle}>
-                              Then {parts - 1} payments {formatPrice(part, currency)} each
+                              {t("checkout.then_payments", { count: parts - 1, amount: formatPrice(part, currency) })}
                             </Text>
                             <Text style={[styles.tlSub, styles.tlSubGap]}>{every}</Text>
                           </View>
@@ -986,7 +986,7 @@ export default function CheckoutScreen() {
               ) : null}
 
               <View style={hasPayInParts ? { marginTop: 16 } : undefined}>
-                <SectionTitle>Payment method</SectionTitle>
+                <SectionTitle>{t("checkout.payment_method")}</SectionTitle>
                 <View style={styles.payGrid}>
                   {paymentTiles.map(t => {
                     const isSel = !!sessionFor(t.providerId, t.channel);
@@ -1024,7 +1024,7 @@ export default function CheckoutScreen() {
                   ) : null}
                 </View>
                 {!hasSession ? (
-                  <Text style={styles.hintText}>Choose how you want to pay.</Text>
+                  <Text style={styles.hintText}>{t("checkout.choose_payment_hint")}</Text>
                 ) : null}
               </View>
             </Card>
@@ -1036,7 +1036,7 @@ export default function CheckoutScreen() {
               <View style={styles.promoApplied}>
                 <Ionicons name="pricetag" size={16} color={C.green} />
                 <Text style={styles.promoAppliedText}>
-                  {appliedPromo.code} · applied
+                  {t("checkout.promo_applied", { code: appliedPromo.code ?? "" })}
                 </Text>
                 <Pressable
                   hitSlop={8}
@@ -1054,7 +1054,7 @@ export default function CheckoutScreen() {
             ) : (
               <Pressable style={styles.promoLinkRow} onPress={() => setPromoOpen(true)}>
                 <Ionicons name="pricetag-outline" size={20} color={C.text} />
-                <Text style={styles.promoLinkText}>Promo code</Text>
+                <Text style={styles.promoLinkText}>{t("checkout.promo_code")}</Text>
                 <Ionicons name="chevron-forward" size={18} color={C.faint} />
               </Pressable>
             )}
@@ -1064,17 +1064,17 @@ export default function CheckoutScreen() {
           <View style={styles.totalsSection}>
             <View style={styles.totals}>
               <View style={styles.totalLine}>
-                <Text style={styles.grandLabel}>Total</Text>
+                <Text style={styles.grandLabel}>{t("checkout.total")}</Text>
                 <Text style={styles.grandValue}>{formatPrice(total, currency)}</Text>
               </View>
               <View style={styles.totalLine}>
-                <Text style={styles.totalLabel}>{qty} {qty === 1 ? "item" : "items"}</Text>
+                <Text style={styles.totalLabel}>{qty} {qty === 1 ? t("checkout.item") : t("checkout.items")}</Text>
                 <Text style={styles.totalValue}>{formatPrice(undiscountedTotal, currency)}</Text>
               </View>
               {totalDiscount > 0 ? (
                 <View>
                   <Pressable style={styles.totalLine} onPress={() => setDiscountOpen(v => !v)}>
-                    <Text style={styles.totalLabel}>Discounts</Text>
+                    <Text style={styles.totalLabel}>{t("checkout.discounts")}</Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                       <Text style={styles.totalValue}>−{formatPrice(totalDiscount, currency)}</Text>
                       <Ionicons
@@ -1087,16 +1087,16 @@ export default function CheckoutScreen() {
                   {discountOpen ? (
                     <View style={{ marginTop: 2, gap: 6 }}>
                       <View style={styles.totalLine}>
-                        <Text style={styles.totalSubLabel}>My Discount</Text>
+                        <Text style={styles.totalSubLabel}>{t("checkout.my_discount")}</Text>
                         <Text style={styles.totalSubValue}>−{formatPrice(productDiscount, currency)}</Text>
                       </View>
                       <View style={styles.totalLine}>
-                        <Text style={styles.totalSubLabel}>HB wallet discount</Text>
+                        <Text style={styles.totalSubLabel}>{t("checkout.wallet_discount")}</Text>
                         <Text style={styles.totalSubValue}>−{formatPrice(walletDiscount, currency)}</Text>
                       </View>
                       {promoDiscount > 0 ? (
                         <View style={styles.totalLine}>
-                          <Text style={styles.totalSubLabel}>Promo code</Text>
+                          <Text style={styles.totalSubLabel}>{t("checkout.promo_code")}</Text>
                           <Text style={styles.totalSubValue}>−{formatPrice(promoDiscount, currency)}</Text>
                         </View>
                       ) : null}
@@ -1105,7 +1105,7 @@ export default function CheckoutScreen() {
                 </View>
               ) : null}
               <View style={styles.totalLine}>
-                <Text style={styles.totalLabel}>Delivery fee</Text>
+                <Text style={styles.totalLabel}>{t("checkout.delivery_fee")}</Text>
                 <Text style={[styles.totalValue, shippingTotal === 0 && { color: C.green }]}>
                   {shippingTotal === 0 ? `0 ${currency}` : formatPrice(shippingTotal, currency)}
                 </Text>
@@ -1119,7 +1119,7 @@ export default function CheckoutScreen() {
               {agreed ? <Ionicons name="checkmark" size={14} color="#fff" /> : null}
             </View>
             <Text style={styles.termsText}>
-              I agree to the Hybreed Terms of Use and the return rules
+              {t("checkout.terms")}
             </Text>
           </Pressable>
         </ScrollView>
@@ -1137,14 +1137,14 @@ export default function CheckoutScreen() {
           ) : (
             <Text style={styles.placeBtnText}>
               {!cart?.shipping_address
-                ? "Select delivery address"
+                ? t("checkout.select_address")
                 : !sellersCovered
-                  ? "Select delivery"
+                  ? t("checkout.select_delivery")
                   : !hasSession
-                    ? "Choose a payment method"
+                    ? t("checkout.choose_payment")
                     : !agreed
-                      ? "Accept the terms"
-                      : `Place Order · ${formatPrice(total, currency)}`}
+                      ? t("checkout.accept_terms")
+                      : t("checkout.place_order", { total: formatPrice(total, currency) })}
             </Text>
           )}
         </Pressable>
@@ -1160,7 +1160,7 @@ export default function CheckoutScreen() {
 
       <WhatsAppGate
         visible={gateOpen}
-        reason="Verify your WhatsApp number to place this order."
+        reason={t("checkout.gate_reason")}
         initialName={gateName}
         initialPhone={gatePhone}
         onDone={onGateDone}
@@ -1176,7 +1176,7 @@ export default function CheckoutScreen() {
           <Pressable style={styles.sheetScrim} onPress={() => setPromoOpen(false)} />
           <SheetPanel style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 8) }, promoPanelAnim]}>
             <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>Enter promo code</Text>
+              <Text style={styles.sheetTitle}>{t("checkout.enter_promo")}</Text>
               <Pressable onPress={() => setPromoOpen(false)} hitSlop={10} accessibilityLabel="Close">
                 <Ionicons name="close" size={22} color={C.muted} />
               </Pressable>
@@ -1186,7 +1186,7 @@ export default function CheckoutScreen() {
                 ref={promoInputRef}
                 value={promoInput}
                 onChangeText={v => setPromoInput(v.toUpperCase())}
-                placeholder="Enter promo code"
+                placeholder={t("checkout.enter_promo")}
                 placeholderTextColor={C.faint}
                 autoCapitalize="characters"
                 style={[styles.input, { height: 54, borderWidth: 1.5, borderColor: C.blue }]}
@@ -1200,7 +1200,7 @@ export default function CheckoutScreen() {
                 {promoBusy ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text style={styles.primaryBtnText}>Redeem</Text>
+                  <Text style={styles.primaryBtnText}>{t("checkout.redeem")}</Text>
                 )}
               </Pressable>
             </View>
