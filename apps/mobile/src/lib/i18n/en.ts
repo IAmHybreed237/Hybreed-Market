@@ -48,6 +48,17 @@ export const en = {
   "returns.reason_defective": "Defective",
   "returns.reason_wrong": "Wrong or incomplete",
   "returns.reason_damaged": "Used or damaged",
+  "returns.gate_reason":
+    "Return requests are tied to your orders, so we need your WhatsApp number first.",
+  "returns.faq_q1": "What can be returned?",
+  "returns.faq_a1":
+    "Items that arrive damaged, defective, or not as described can be returned. Unused items in their original condition may also be eligible within the return window shown on your order.",
+  "returns.faq_q2": "How do I request a return?",
+  "returns.faq_a2":
+    "Open this page, tap “Request return”, pick the order and item, then tell us what went wrong. Our team reviews every request and coordinates pickup with you.",
+  "returns.faq_q3": "When do I get my money back?",
+  "returns.faq_a3":
+    "Once we receive and inspect the item, approved refunds are sent back to your Hybreed wallet or original payment method. Processing times vary by seller and payment route.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

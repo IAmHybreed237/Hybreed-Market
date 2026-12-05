@@ -15,6 +15,7 @@ import {
   mediaAsset,
   type HistoryItem,
 } from "../lib/data";
+import { useT } from "../lib/i18n";
 import { getPendingReturnItem } from "../lib/return-nav";
 
 const C = {
@@ -92,13 +93,14 @@ const stickerRef = (item: HistoryItem) => {
 };
 
 const REASONS = [
-  { id: "defective", label: "Defective" },
-  { id: "wrong_or_incomplete", label: "Wrong or incomplete" },
-  { id: "used_or_damaged", label: "Used or damaged" },
+  { id: "defective", labelKey: "returns.reason_defective" },
+  { id: "wrong_or_incomplete", labelKey: "returns.reason_wrong" },
+  { id: "used_or_damaged", labelKey: "returns.reason_damaged" },
 ] as const;
 
 export default function ReturnReasonScreen() {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const item = getPendingReturnItem();
   const [reason, setReason] = useState<string | null>(null);
 
@@ -117,7 +119,7 @@ export default function ReturnReasonScreen() {
             <BackIcon />
           </Pressable>
           <View style={{ flex: 1, alignItems: "center" }}>
-            <Text style={styles.headerTitle}>Select reason</Text>
+            <Text style={styles.headerTitle}>{t("returns.reason_title")}</Text>
           </View>
           <View style={styles.backBtn} />
         </View>
@@ -156,17 +158,13 @@ export default function ReturnReasonScreen() {
             </View>
           ) : null}
 
-          <Text style={styles.sectionHeading}>Reason for return</Text>
+          <Text style={styles.sectionHeading}>{t("returns.reason_heading")}</Text>
 
           <View style={styles.infoRow}>
             <InfoIcon />
-            <Text style={styles.infoTitle}>Not as expected</Text>
+            <Text style={styles.infoTitle}>{t("returns.not_expected")}</Text>
           </View>
-          <Text style={styles.infoBody}>
-            If the item arrived as described but simply isn't what you hoped
-            for, you can't send it back — but you can list it on resale and
-            earn your money back that way.
-          </Text>
+          <Text style={styles.infoBody}>{t("returns.not_expected_body")}</Text>
 
           <Pressable
             style={styles.resaleCard}
@@ -177,7 +175,7 @@ export default function ReturnReasonScreen() {
               style={styles.resaleImg}
               contentFit="contain"
             />
-            <Text style={styles.resaleText}>Or sell it now as second hand</Text>
+            <Text style={styles.resaleText}>{t("returns.sell_secondhand")}</Text>
           </Pressable>
         <View style={styles.reasonList}>
           {REASONS.map(r => (
@@ -187,7 +185,7 @@ export default function ReturnReasonScreen() {
               onPress={() => setReason(r.id)}
             >
               <Radio on={reason === r.id} />
-              <Text style={styles.reasonLabel}>{r.label}</Text>
+              <Text style={styles.reasonLabel}>{t(r.labelKey)}</Text>
             </Pressable>
           ))}
         </View>
@@ -202,7 +200,7 @@ export default function ReturnReasonScreen() {
             // next step: details + submit
           }}
         >
-          <Text style={styles.ctaText}>Continue</Text>
+          <Text style={styles.ctaText}>{t("shared.continue")}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

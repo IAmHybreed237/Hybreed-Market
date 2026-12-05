@@ -34,6 +34,7 @@ import {
   type Customer,
   type HistoryItem,
 } from "../lib/data";
+import { useT } from "../lib/i18n";
 import { setPendingReturnItem } from "../lib/return-nav";
 
 const C = {
@@ -103,20 +104,11 @@ const CloseIcon = () => (
   </Svg>
 );
 
-const FAQ_BODY = [
-  {
-    q: "What can be returned?",
-    a: "Items that arrive damaged, defective, or not as described can be returned. Unused items in their original condition may also be eligible within the return window shown on your order.",
-  },
-  {
-    q: "How do I request a return?",
-    a: "Open this page, tap “Request return”, pick the order and item, then tell us what went wrong. Our team reviews every request and coordinates pickup with you.",
-  },
-  {
-    q: "When do I get my money back?",
-    a: "Once we receive and inspect the item, approved refunds are sent back to your Hybreed wallet or original payment method. Processing times vary by seller and payment route.",
-  },
-];
+const FAQ_KEYS = [
+  { q: "returns.faq_q1", a: "returns.faq_a1" },
+  { q: "returns.faq_q2", a: "returns.faq_a2" },
+  { q: "returns.faq_q3", a: "returns.faq_a3" },
+] as const;
 
 const { height: SCREEN_H } = Dimensions.get("window");
 const SheetPanel = createAnimatedComponent(View as any);
@@ -199,6 +191,7 @@ const ReturnPickerSheet = ({
   onPick: (item: HistoryItem) => void;
 }) => {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const [items, setItems] = useState<HistoryItem[] | null>(null);
   const [query, setQuery] = useState("");
 
@@ -243,7 +236,7 @@ const ReturnPickerSheet = ({
           >
             <View style={sheetStyles.grabber} />
             <View style={sheetStyles.headerRow}>
-              <Text style={sheetStyles.headerTitle}>Item you want to return</Text>
+              <Text style={sheetStyles.headerTitle}>{t("returns.picker_title")}</Text>
               <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close">
                 <SheetClose />
               </Pressable>
@@ -253,7 +246,7 @@ const ReturnPickerSheet = ({
               <SearchGlyph />
               <TextInput
                 style={sheetStyles.searchInput}
-                placeholder="Type name, item no, or HB sticker,…"
+                placeholder={t("returns.picker_search")}
                 placeholderTextColor={C.muted}
                 value={query}
                 onChangeText={setQuery}
@@ -279,8 +272,8 @@ const ReturnPickerSheet = ({
               <View style={sheetStyles.emptyWrap}>
                 <Text style={sheetStyles.emptyText}>
                   {items.length === 0
-                    ? "No purchased items yet"
-                    : "No items match your search"}
+                    ? t("returns.picker_empty")
+                    : t("returns.picker_no_match")}
                 </Text>
               </View>
             ) : (
@@ -331,6 +324,7 @@ const ReturnPickerSheet = ({
 
 export default function ReturnsScreen() {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const [bannerVisible, setBannerVisible] = useState(true);
   const [faqOpen, setFaqOpen] = useState(false);
   const [faqIdx, setFaqIdx] = useState<number | null>(null);
@@ -373,7 +367,7 @@ export default function ReturnsScreen() {
             <BackIcon />
           </Pressable>
           <View style={{ flex: 1, alignItems: "center" }}>
-            <Text style={styles.headerTitle}>Return requests</Text>
+            <Text style={styles.headerTitle}>{t("returns.title")}</Text>
           </View>
           <View style={styles.backBtn} />
         </View>
@@ -386,7 +380,7 @@ export default function ReturnsScreen() {
             onPress={() => router.push("/(tabs)/catalog/secondhand" as never)}
           >
             <View style={{ flex: 1 }}>
-              <Text style={styles.bannerTitle}>Sell your pre-loved items</Text>
+              <Text style={styles.bannerTitle}>{t("returns.banner")}</Text>
             </View>
             <Image source={resaleBadge} style={styles.bannerImg} contentFit="contain" />
           </Pressable>
@@ -410,24 +404,24 @@ export default function ReturnsScreen() {
           <View style={styles.cardRow}>
             <FAQIcon />
             <View style={{ flex: 1 }}>
-              <Text style={styles.cardLabel}>FAQ</Text>
-              <Text style={styles.cardSub}>What can be returned and how</Text>
+              <Text style={styles.cardLabel}>{t("returns.faq")}</Text>
+              <Text style={styles.cardSub}>{t("returns.faq_sub")}</Text>
             </View>
             <Chevron open={faqOpen} />
           </View>
           {faqOpen ? (
             <View style={styles.faqList}>
-              {FAQ_BODY.map((f, i) => (
+              {FAQ_KEYS.map((f, i) => (
                 <View key={i} style={styles.faqItem}>
                   <Pressable
                     style={styles.faqHead}
                     onPress={() => setFaqIdx(faqIdx === i ? null : i)}
                   >
-                    <Text style={styles.faqQ}>{f.q}</Text>
+                    <Text style={styles.faqQ}>{t(f.q)}</Text>
                     <Chevron open={faqIdx === i} />
                   </Pressable>
                   {faqIdx === i ? (
-                    <Text style={styles.faqA}>{f.a}</Text>
+                    <Text style={styles.faqA}>{t(f.a)}</Text>
                   ) : null}
                 </View>
               ))}
@@ -438,10 +432,10 @@ export default function ReturnsScreen() {
         <View style={[styles.card, styles.emptyCard]}>
           <View style={styles.emptyInner}>
             <ReturnIcon />
-            <Text style={styles.cardTitle}>Your requests will appear here</Text>
-            <Text style={styles.cardSub}>Select an item you want to return</Text>
+            <Text style={styles.cardTitle}>{t("returns.empty_title")}</Text>
+            <Text style={styles.cardSub}>{t("returns.empty_sub")}</Text>
             <Pressable style={styles.cta} onPress={onRequestReturn}>
-              <Text style={styles.ctaText}>Request return</Text>
+              <Text style={styles.ctaText}>{t("returns.cta")}</Text>
             </Pressable>
           </View>
         </View>
@@ -461,7 +455,7 @@ export default function ReturnsScreen() {
 
       <WhatsAppGate
         visible={gateOpen}
-        reason="Return requests are tied to your orders, so we need your WhatsApp number first."
+        reason={t("returns.gate_reason")}
         onClose={() => setGateOpen(false)}
         onDone={c => {
           setGateOpen(false);

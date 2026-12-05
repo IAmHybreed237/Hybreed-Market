@@ -44,4 +44,15 @@ export const fr: Record<TranslationKey, string> = {
   "returns.reason_defective": "Défectueux",
   "returns.reason_wrong": "Erroné ou incomplet",
   "returns.reason_damaged": "Utilisé ou endommagé",
+  "returns.gate_reason":
+    "Les demandes de retour sont liées à vos commandes — nous avons d'abord besoin de votre numéro WhatsApp.",
+  "returns.faq_q1": "Qu'est-ce qui peut être retourné ?",
+  "returns.faq_a1":
+    "Les articles qui arrivent endommagés, défectueux ou non conformes à la description peuvent être retournés. Les articles non utilisés dans leur état d'origine peuvent aussi être éligibles pendant le délai de retour indiqué sur votre commande.",
+  "returns.faq_q2": "Comment demander un retour ?",
+  "returns.faq_a2":
+    "Ouvrez cette page, touchez « Demander un retour », choisissez la commande et l'article, puis dites-nous ce qui n'a pas marché. Notre équipe examine chaque demande et organise la collecte avec vous.",
+  "returns.faq_q3": "Quand est-ce que je récupère mon argent ?",
+  "returns.faq_a3":
+    "Une fois l'article reçu et inspecté, les remboursements approuvés sont renvoyés vers votre portefeuille Hybreed ou votre moyen de paiement initial. Les délais varient selon le vendeur et le mode de paiement.",
 };
