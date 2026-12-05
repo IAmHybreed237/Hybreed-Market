@@ -948,6 +948,21 @@ export const en = {
   "gate.send_code": "Send code",
   "gate.finish": "Finish",
   "gate.note": "No password needed - a code on WhatsApp proves it is you.",
+  // ── my-questions ──
+  "mq.title": "Buyer questions",
+  "mq.needs_reply": "Needs reply ({{count}})",
+  "mq.answered_tab": "Answered ({{count}})",
+  "mq.waiting": "Waiting",
+  "mq.answered": "Answered",
+  "mq.empty_pending": "All caught up",
+  "mq.empty_answered": "No answers yet",
+  "mq.empty_pending_sub": "When buyers ask about your products, their questions land here.",
+  "mq.empty_answered_sub": "Questions you answer will show here with your replies.",
+  "mq.product_fallback": "Product",
+  "mq.answer_ph": "Write your answer for the buyer…",
+  "mq.sending": "Sending…",
+  "mq.send": "Send answer",
+  "mq.send_fail": "Could not send answer",
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -31,6 +31,7 @@ import {
   mediaAsset,
   type SellerQuestion,
 } from "../lib/data";
+import { gt, useT } from "../lib/i18n";
 
 const C = {
   bg: "#F5F5F7",
@@ -131,6 +132,7 @@ const SlideSheet = ({
 };
 
 export default function MyQuestions() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [questions, setQuestions] = useState<SellerQuestion[] | null>(null);
   const [tab, setTab] = useState<"pending" | "answered">("pending");
@@ -182,7 +184,7 @@ export default function MyQuestions() {
       );
       setSelected(null);
     } else {
-      setError(res.message ?? "Could not send answer");
+      setError(res.message ?? gt("mq.send_fail"));
     }
   };
 
@@ -226,7 +228,7 @@ export default function MyQuestions() {
                 { color: q.status === "pending" ? C.amber : C.green },
               ]}
             >
-              {q.status === "pending" ? "Waiting" : "Answered"}
+              {q.status === "pending" ? gt("mq.waiting") : gt("mq.answered")}
             </Text>
           </View>
         </View>
@@ -249,15 +251,15 @@ export default function MyQuestions() {
             <BackIcon />
           </Pressable>
           <Text style={styles.headerTitle} numberOfLines={1}>
-            Buyer questions
+            {t("mq.title")}
           </Text>
           <View style={styles.backBtn} />
         </View>
         <View style={styles.tabs}>
           {(
             [
-              ["pending", `Needs reply (${pending.length})`],
-              ["answered", `Answered (${answered.length})`],
+              ["pending", t("mq.needs_reply", { count: pending.length })],
+              ["answered", t("mq.answered_tab", { count: answered.length })],
             ] as const
           ).map(([key, label]) => (
             <Pressable
@@ -305,12 +307,12 @@ export default function MyQuestions() {
         >
           <QuestionIcon />
           <Text style={styles.emptyTitle}>
-            {tab === "pending" ? "All caught up" : "No answers yet"}
+            {tab === "pending" ? t("mq.empty_pending") : t("mq.empty_answered")}
           </Text>
           <Text style={styles.emptySub}>
             {tab === "pending"
-              ? "When buyers ask about your products, their questions land here."
-              : "Questions you answer will show here with your replies."}
+              ? t("mq.empty_pending_sub")
+              : t("mq.empty_answered_sub")}
           </Text>
         </ScrollView>
       ) : (
@@ -367,7 +369,7 @@ export default function MyQuestions() {
                   )}
                 </View>
                 <Text style={styles.sheetProductTitle} numberOfLines={2}>
-                  {selected.product_title ?? "Product"}
+                  {selected.product_title ?? t("mq.product_fallback")}
                 </Text>
               </View>
 
@@ -389,7 +391,7 @@ export default function MyQuestions() {
                     style={styles.input}
                     value={draft}
                     onChangeText={setDraft}
-                    placeholder="Write your answer for the buyer…"
+                    placeholder={t("mq.answer_ph")}
                     placeholderTextColor={C.muted}
                     multiline
                     maxLength={2000}
@@ -409,7 +411,7 @@ export default function MyQuestions() {
                     disabled={draft.trim().length < 2 || busy}
                   >
                     <Text style={styles.sendBtnText}>
-                      {busy ? "Sending…" : "Send answer"}
+                      {busy ? t("mq.sending") : t("mq.send")}
                     </Text>
                   </Pressable>
                 </>
