@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   content: { paddingTop: 8, paddingBottom: 32, gap: 12 },
   card: {
     backgroundColor: C.card,
-    borderRadius: 0,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
