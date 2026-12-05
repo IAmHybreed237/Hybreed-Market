@@ -25,6 +25,7 @@ import {
   type ReviewQueueItem,
 } from "../lib/data";
 import { shortProductName } from "../lib/product-name";
+import { useT } from "../lib/i18n";
 
 const C = {
   bg: "#F5F5F7",
@@ -66,6 +67,7 @@ const Star = ({ filled, onPress }: { filled: boolean; onPress: () => void }) => 
 
 /** Buyer-facing orders body — delivery status, history, ads, review prompts. */
 export default function BuyerOrders() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
   // same height as the home hero ad banners ((w - 12) * 400 / 750)
@@ -128,7 +130,7 @@ export default function BuyerOrders() {
             router.canGoBack() ? router.back() : router.push("/(tabs)" as never)
           }
           hitSlop={8}
-          accessibilityLabel="Back"
+          accessibilityLabel={t("shared.back")}
         >
           <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
             <Polyline
@@ -141,7 +143,7 @@ export default function BuyerOrders() {
           </Svg>
         </Pressable>
         <View style={styles.headerTitleWrap} pointerEvents="none">
-          <Text style={styles.headerTitle}>Orders</Text>
+          <Text style={styles.headerTitle}>{t("orders.title")}</Text>
         </View>
         <View style={styles.headerSpacer} />
       </View>
@@ -161,7 +163,7 @@ export default function BuyerOrders() {
           style={styles.historyIcon}
           contentFit="contain"
         />
-        <Text style={styles.historyLabel}>History</Text>
+        <Text style={styles.historyLabel}>{t("orders.history")}</Text>
         <Chevron />
       </Pressable>
 
@@ -174,21 +176,21 @@ export default function BuyerOrders() {
           </View>
         ) : active.length === 0 ? (
           <View style={styles.emptyWrap}>
-            <Text style={styles.emptyTitle}>No orders yet</Text>
+            <Text style={styles.emptyTitle}>{t("orders.empty_title")}</Text>
             <Text style={styles.emptySub}>
-              Delivery details will appear here once you place an order
+              {t("orders.empty_buyer_sub")}
             </Text>
             <Pressable
               onPress={() => Linking.openURL(SUPPORT_WA)}
               hitSlop={8}
-              accessibilityLabel="Contact support"
+              accessibilityLabel={t("orders.contact_support")}
             >
-              <Text style={styles.supportText}>Contact Support</Text>
+              <Text style={styles.supportText}>{t("orders.contact_support")}</Text>
             </Pressable>
           </View>
         ) : (
           <>
-            <Text style={styles.cardHead}>Delivery details</Text>
+            <Text style={styles.cardHead}>{t("orders.delivery_details")}</Text>
             {active.map((it, idx) => (
               <Pressable
                 key={it.id}
@@ -215,7 +217,7 @@ export default function BuyerOrders() {
                     ]}
                     numberOfLines={1}
                   >
-                    {it.status === "ready" ? "Ready For Pickup" : "Getting ready"}
+                    {it.status === "ready" ? t("profile.ready_pickup") : t("profile.getting_ready")}
                   </Text>
                   <Text style={styles.activePlace} numberOfLines={1}>
                     {it.place}
@@ -241,17 +243,17 @@ export default function BuyerOrders() {
           ]}
         />
         <View style={styles.promoTextWrap}>
-          <Text style={styles.promoText}>Fresh deals{"\n"}every day</Text>
+          <Text style={styles.promoText}>{t("profile.promo_deals")}</Text>
         </View>
         <View style={styles.promoAd}>
-          <Text style={styles.promoAdText}>Ad</Text>
+          <Text style={styles.promoAdText}>{t("hero.ad")}</Text>
         </View>
       </View>
 
       {/* 4) review queue */}
       {pendingReviews.length > 0 && (
         <View style={styles.card}>
-          <Text style={styles.cardHead}>Waiting for your review</Text>
+          <Text style={styles.cardHead}>{t("orders.waiting_review")}</Text>
           {pendingReviews.map((item, idx) => (
             <Pressable
               key={item.id}
@@ -273,9 +275,9 @@ export default function BuyerOrders() {
                   {shortProductName(item.title)}
                 </Text>
                 <Text style={styles.reviewSeller} numberOfLines={1}>
-                  {item.seller || "Seller"}
+                  {item.seller || t("orders.seller_fallback")}
                 </Text>
-                <Text style={styles.reviewPrompt}>Tap to leave a review</Text>
+                <Text style={styles.reviewPrompt}>{t("orders.tap_to_review")}</Text>
               </View>
               <Chevron />
             </Pressable>
@@ -308,7 +310,7 @@ export default function BuyerOrders() {
                     {shortProductName(reviewing.title)}
                   </Text>
                 </View>
-                <Text style={styles.sheetQuestion}>How was it?</Text>
+                <Text style={styles.sheetQuestion}>{t("orders.how_was_it")}</Text>
                 <View style={styles.starsRow}>
                   {[1, 2, 3, 4, 5].map(n => (
                     <Star
@@ -320,7 +322,7 @@ export default function BuyerOrders() {
                 </View>
                 <TextInput
                   style={styles.noteInput}
-                  placeholder="A few words — optional"
+                  placeholder={t("orders.review_placeholder")}
                   placeholderTextColor={C.muted}
                   value={note}
                   onChangeText={setNote}
@@ -337,7 +339,7 @@ export default function BuyerOrders() {
                   {sending ? (
                     <ActivityIndicator color="#fff" size="small" />
                   ) : (
-                    <Text style={styles.submitText}>Send review</Text>
+                    <Text style={styles.submitText}>{t("orders.send_review")}</Text>
                   )}
                 </Pressable>
               </>

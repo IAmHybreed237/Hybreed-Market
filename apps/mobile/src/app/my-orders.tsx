@@ -14,6 +14,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, Polyline } from "react-native-svg";
 import { SkeletonBox } from "../components/Skeleton";
+import { gt, useT, type TranslationKey } from "../lib/i18n";
 import { StackTabBar } from "../components/WebTabBar";
 import BuyerOrders from "../components/BuyerOrders";
 import {
@@ -88,50 +89,51 @@ const WhatsAppIcon = () => (
 const timeAgo = (iso?: string) => {
   if (!iso) return "";
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return gt("orders.time_just_now");
+  if (mins < 60) return gt("orders.time_m", { count: mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return gt("orders.time_h", { count: hrs });
   const days = Math.floor(hrs / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) return gt("orders.time_d", { count: days });
   const d = new Date(iso);
   return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getFullYear()).slice(-2)}`;
 };
 
 const paymentMeta = (o: SellerOrder): { label: string; color: string } => {
-  if (o.status === "canceled") return { label: "Cancelled", color: C.muted };
+  if (o.status === "canceled") return { label: gt("orders.pay_cancelled"), color: C.muted };
   switch (o.payment_status) {
     case "captured":
-      return { label: "Paid", color: C.green };
+      return { label: gt("orders.pay_paid"), color: C.green };
     case "authorized":
     case "partially_captured":
-      return { label: "Paid", color: C.green };
+      return { label: gt("orders.pay_paid"), color: C.green };
     case "refunded":
     case "partially_refunded":
-      return { label: "Refunded", color: C.muted };
+      return { label: gt("orders.pay_refunded"), color: C.muted };
     default:
-      return { label: "Awaiting payment", color: C.amber };
+      return { label: gt("orders.pay_awaiting"), color: C.amber };
   }
 };
 
-const STATUS_LABEL: Record<string, string> = {
-  not_fulfilled: "To prepare",
-  partially_fulfilled: "To prepare",
-  fulfilled: "Ready to hand off",
-  shipped: "On the way",
-  partially_shipped: "Partly sent",
-  out_for_delivery: "Out for delivery",
-  partially_delivered: "Partly delivered",
-  delivered: "Delivered",
-  canceled: "Cancelled",
-  returned: "Returned",
-  partially_returned: "Returned",
+const STATUS_LABEL: Record<string, TranslationKey> = {
+  not_fulfilled: "orders.st_to_prepare",
+  partially_fulfilled: "orders.st_to_prepare",
+  fulfilled: "orders.st_ready_handoff",
+  shipped: "orders.st_on_the_way",
+  partially_shipped: "orders.st_partly_sent",
+  out_for_delivery: "orders.st_out_for_delivery",
+  partially_delivered: "orders.st_partly_delivered",
+  delivered: "orders.st_delivered",
+  canceled: "orders.st_cancelled",
+  returned: "orders.st_returned",
+  partially_returned: "orders.st_returned",
 };
 
 const statusOf = (o: SellerOrder): { label: string; color: string } => {
-  if (o.status === "canceled") return { label: "Cancelled", color: C.muted };
+  if (o.status === "canceled") return { label: gt("orders.st_cancelled"), color: C.muted };
   const f = o.fulfillment_status ?? "not_fulfilled";
-  const label = STATUS_LABEL[f] ?? "Processing";
+  const key = STATUS_LABEL[f];
+  const label = key ? gt(key) : gt("orders.st_processing");
   if (o.bucket === "action") return { label, color: C.amber };
   if (o.bucket === "progress") return { label, color: C.blue };
   if (f === "delivered") return { label, color: C.green };
@@ -140,11 +142,11 @@ const statusOf = (o: SellerOrder): { label: string; color: string } => {
 
 const SECTION_META: Record<
   SellerOrderBucket,
-  { title: string; accent: string }
+  { title: TranslationKey; accent: string }
 > = {
-  action: { title: "Needs you", accent: C.amber },
-  progress: { title: "On the way", accent: C.blue },
-  done: { title: "Done", accent: C.muted },
+  action: { title: "orders.sec_needs_you" as TranslationKey, accent: C.amber },
+  progress: { title: "orders.sec_on_the_way" as TranslationKey, accent: C.blue },
+  done: { title: "orders.sec_done" as TranslationKey, accent: C.muted },
 };
 
 const buyerWaLink = (o: SellerOrder) => {
@@ -157,6 +159,7 @@ const buyerWaLink = (o: SellerOrder) => {
 };
 
 export default function MyOrders() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [isSeller, setIsSeller] = useState<boolean | null>(null);
   const [data, setData] = useState<{
@@ -196,7 +199,7 @@ export default function MyOrders() {
   const sections = (["action", "progress", "done"] as SellerOrderBucket[])
     .map(b => ({
       bucket: b,
-      title: SECTION_META[b].title,
+      title: t(SECTION_META[b].title),
       accent: SECTION_META[b].accent,
       data: (data?.orders ?? []).filter(o => o.bucket === b),
     }))
@@ -221,7 +224,7 @@ export default function MyOrders() {
         </View>
         <View style={styles.rowText}>
           <Text style={styles.title} numberOfLines={1}>
-            {first?.title ?? "Order"}
+            {first?.title ?? t("orders.order_fallback")}
             {first?.variant ? ` — ${first.variant}` : ""}
             {first ? ` ×${first.quantity}` : ""}
             {extra > 0 ? ` +${extra}` : ""}
@@ -260,11 +263,11 @@ export default function MyOrders() {
           >
             <BackIcon />
           </Pressable>
-          <Text style={styles.headerTitle}>Orders</Text>
+          <Text style={styles.headerTitle}>{t("orders.title")}</Text>
           {(data?.counts.action ?? 0) > 0 && (
             <View style={styles.countPill}>
               <Text style={styles.countPillText}>
-                {data!.counts.action} to handle
+                {t("orders.to_handle", { count: data!.counts.action })}
               </Text>
             </View>
           )}
@@ -287,9 +290,9 @@ export default function MyOrders() {
       ) : sections.length === 0 ? (
         <View style={styles.empty}>
           <BoxIcon />
-          <Text style={styles.emptyTitle}>No orders yet</Text>
+          <Text style={styles.emptyTitle}>{t("orders.empty_title")}</Text>
           <Text style={styles.emptySub}>
-            When buyers order from your shop, they'll appear here.
+            {t("orders.empty_seller_sub")}
           </Text>
         </View>
       ) : (
@@ -327,7 +330,7 @@ export default function MyOrders() {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>
-                Order #{selected.display_id ?? selected.id.slice(-6)}
+                {t("orders.order_no", { ref: selected.display_id ?? selected.id.slice(-6) })}
               </Text>
               <Text style={styles.sheetSub}>
                 {timeAgo(selected.created_at)} ·{" "}
@@ -363,14 +366,14 @@ export default function MyOrders() {
               ))}
             </ScrollView>
             <View style={styles.sheetTotal}>
-              <Text style={styles.sheetTotalLabel}>You earn</Text>
+              <Text style={styles.sheetTotalLabel}>{t("orders.you_earn")}</Text>
               <Text style={styles.sheetTotalValue}>
                 {formatXaf(selected.total)}
               </Text>
             </View>
             <View style={styles.sheetBuyer}>
               <View style={styles.rowText}>
-                <Text style={styles.buyerLabel}>Buyer</Text>
+                <Text style={styles.buyerLabel}>{t("orders.buyer")}</Text>
                 <Text style={styles.buyerName}>{selected.buyer.name}</Text>
               </View>
               {buyerWaLink(selected) && (
@@ -379,7 +382,7 @@ export default function MyOrders() {
                   onPress={() => Linking.openURL(buyerWaLink(selected)!)}
                 >
                   <WhatsAppIcon />
-                  <Text style={styles.waBtnText}>Message</Text>
+                  <Text style={styles.waBtnText}>{t("orders.message")}</Text>
                 </Pressable>
               )}
             </View>
@@ -387,7 +390,7 @@ export default function MyOrders() {
               style={styles.sheetClose}
               onPress={() => setSelected(null)}
             >
-              <Text style={styles.sheetCloseText}>Close</Text>
+              <Text style={styles.sheetCloseText}>{t("orders.close")}</Text>
             </Pressable>
           </View>
         )}

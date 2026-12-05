@@ -22,6 +22,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { openPickupDrawer } from "../../components/PickupDrawer";
+import { gt, languageTag, useT } from "../../lib/i18n";
 import { StackTabBar } from "../../components/WebTabBar";
 import { ApiError, apiFetch } from "../../lib/api";
 import { useCart } from "../../lib/cart";
@@ -58,53 +59,22 @@ const READY = new Set([
   "partially_delivered",
 ]);
 
-const WEEKDAYS = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-const MONTHS_FULL = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
 const orderDateOf = (iso?: string | null) => {
   const d = new Date(iso ?? Date.now());
-  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}`;
+  return new Intl.DateTimeFormat(languageTag(), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(d);
 };
 
 const deadlineOf = (iso?: string | null) => {
   const d = new Date(iso ?? Date.now());
   d.setDate(d.getDate() + 7);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return new Intl.DateTimeFormat(languageTag(), {
+    day: "numeric",
+    month: "short",
+  }).format(d);
 };
 
 const placeOf = (o: any) => {
@@ -112,7 +82,7 @@ const placeOf = (o: any) => {
   const bits = [a.city, a.address_1 ?? a.province]
     .map((s: any) => String(s ?? "").trim())
     .filter(Boolean);
-  return bits.length ? bits.join(" · ") : "Hybreed pickup point";
+  return bits.length ? bits.join(" · ") : gt("order.pickup_point_fallback");
 };
 
 const BackIcon = () => (
@@ -184,6 +154,7 @@ const rankOf = (o: OrderSection) =>
   o.canceled ? 0 : o.ready ? 2 : 1;
 
 export default function OrderHubScreen() {
+  const t = useT();
   const params = useLocalSearchParams();
   const targetOrderId = String(params.id ?? "");
   const insets = useSafeAreaInsets();
@@ -343,8 +314,8 @@ export default function OrderHubScreen() {
       );
     } catch (e) {
       Alert.alert(
-        "Couldn't cancel",
-        e instanceof ApiError ? e.message : "Try again in a moment.",
+        t("order.cancel_error_title"),
+        e instanceof ApiError ? e.message : t("order.try_again"),
       );
     } finally {
       setBusy(null);
@@ -353,12 +324,12 @@ export default function OrderHubScreen() {
 
   const cancel = (order: any) => {
     Alert.alert(
-      "Cancel this order?",
-      "Any amount paid is refunded to your HB Wallet.",
+      t("order.cancel_confirm_title"),
+      t("order.cancel_confirm_body"),
       [
-        { text: "Keep order", style: "cancel" },
+        { text: t("order.keep_order"), style: "cancel" },
         {
-          text: "Cancel order",
+          text: t("order.cancel_order"),
           style: "destructive",
           onPress: () => void doCancel(order),
         },
@@ -367,10 +338,10 @@ export default function OrderHubScreen() {
   };
 
   const questions = (order: any) => {
-    const ref = order?.display_id ? `Order #${order.display_id}` : "my order";
+    const ref = order?.display_id ? t("order.order_hash", { ref: order.display_id }) : t("order.my_order");
     Linking.openURL(
       `${SUPPORT_WA}?text=${encodeURIComponent(
-        `Hi Hybreed, question about ${ref}:`,
+        t("order.wa_question", { ref }),
       )}`,
     );
   };
@@ -379,8 +350,8 @@ export default function OrderHubScreen() {
 
   const single = groups.length === 1 ? groups[0] : null;
   const headerTitle = single
-    ? `Order No #${single.displayId ?? "…"}`
-    : "Your orders";
+    ? t("order.order_no_title", { ref: single.displayId ?? "…" })
+    : t("order.your_orders");
   const activeCount = groups.reduce(
     (s, g) => s + g.orders.filter(o => !o.canceled).length,
     0,
@@ -397,10 +368,10 @@ export default function OrderHubScreen() {
           <Text style={styles.orderNo}>{headerTitle}</Text>
           {single ? (
             <Text style={styles.orderDate}>
-              From {orderDateOf(single.createdAt)}
+              {t("order.from_date", { date: orderDateOf(single.createdAt) })}
             </Text>
           ) : (
-            <Text style={styles.orderDate}>{activeCount} active</Text>
+            <Text style={styles.orderDate}>{t("order.active_count", { count: activeCount })}</Text>
           )}
         </View>
         <View style={styles.backBtn} />
@@ -412,9 +383,9 @@ export default function OrderHubScreen() {
         </View>
       ) : notFound || !groups.length ? (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyTitle}>No active orders</Text>
+          <Text style={styles.emptyTitle}>{t("order.no_active")}</Text>
           <Text style={styles.emptySub}>
-            Orders you place will appear here.
+            {t("order.empty_sub")}
           </Text>
         </View>
       ) : (
@@ -457,15 +428,15 @@ export default function OrderHubScreen() {
               {g.orders.map(({ order, ready, canceled }, idx) => {
                 const fulfillment = order.fulfillment_status ?? "not_fulfilled";
                 const headline = canceled
-                  ? "Order canceled"
+                  ? t("order.hero_canceled")
                   : ready
-                    ? "Ready at Hybreed pickup point"
-                    : "The seller is preparing your order";
+                    ? t("order.hero_ready")
+                    : t("order.hero_preparing");
                 const statusLabel = canceled
-                  ? "Canceled"
+                  ? t("order.chip_canceled")
                   : ready
-                    ? "Ready for pickup"
-                    : "Getting ready";
+                    ? t("order.chip_ready")
+                    : t("order.chip_getting_ready");
                 const statusColor = canceled
                   ? "#DC2626"
                   : ready
@@ -491,16 +462,16 @@ export default function OrderHubScreen() {
                     {idx === 0 && (!single || multi) && (
                       <View style={styles.groupHeader}>
                         <Text style={styles.groupLabel}>
-                          Order #{g.displayId ?? "…"}
+                          {t("order.order_hash", { ref: g.displayId ?? "…" })}
                         </Text>
                         <Text style={styles.groupDate}>
-                          From {orderDateOf(g.createdAt)}
+                          {t("order.from_date", { date: orderDateOf(g.createdAt) })}
                         </Text>
                       </View>
                     )}
                     {multi && (
                       <Text style={styles.shipmentLabel}>
-                        Shipment {idx + 1} of {g.orders.length}
+                        {t("order.shipment_x_of_y", { n: idx + 1, total: g.orders.length })}
                       </Text>
                     )}
 
@@ -513,7 +484,7 @@ export default function OrderHubScreen() {
                       >
                         <RepeatIcon />
                         <Text style={styles.actionText}>
-                          {busy === `repeat:${order.id}` ? "Adding…" : "Repeat"}
+                          {busy === `repeat:${order.id}` ? t("order.adding") : t("order.repeat")}
                         </Text>
                       </Pressable>
                       <Pressable
@@ -521,7 +492,7 @@ export default function OrderHubScreen() {
                         onPress={() => questions(order)}
                       >
                         <QuestionsIcon />
-                        <Text style={styles.actionText}>Questions</Text>
+                        <Text style={styles.actionText}>{t("order.questions")}</Text>
                       </Pressable>
                       {cancellable && (
                         <Pressable
@@ -532,8 +503,8 @@ export default function OrderHubScreen() {
                           <CancelIcon />
                           <Text style={[styles.actionText, styles.cancelText]}>
                             {busy === `cancel:${order.id}`
-                              ? "Cancelling…"
-                              : "Cancel"}
+                              ? t("order.cancelling")
+                              : t("order.cancel")}
                           </Text>
                         </Pressable>
                       )}
@@ -544,11 +515,11 @@ export default function OrderHubScreen() {
                     <Text style={styles.place}>{placeOf(order)}</Text>
                     <View style={styles.hoursRow}>
                       <Text style={styles.hours}>
-                        Today works until 21:00
+                        {t("order.today_until")}
                       </Text>
                       <Pressable onPress={() => setInfoOpen(true)} hitSlop={6}>
                         <Text style={styles.infoLink}>
-                          Pickup point info
+                          {t("order.pickup_info")}
                         </Text>
                       </Pressable>
                     </View>
@@ -560,11 +531,11 @@ export default function OrderHubScreen() {
                         {statusLabel}
                       </Text>
                       <Text style={styles.cardSub}>
-                        From Hybreed pickup point
+                        {t("order.from_pickup_point")}
                       </Text>
                       {!canceled && (
                         <Text style={styles.cardSub}>
-                          Up to and including {deadlineOf(order.created_at)}
+                          {t("order.up_to_including", { date: deadlineOf(order.created_at) })}
                         </Text>
                       )}
                       <View style={styles.thumbs}>
@@ -589,10 +560,10 @@ export default function OrderHubScreen() {
               {g.escrow > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>
-                    {formatXaf(g.escrow)} held in escrow
+                    {t("order.held_escrow", { amount: formatXaf(g.escrow) })}
                   </Text>
                   <Text style={styles.cardSub}>
-                    Released to the seller once you collect your package.
+                    {t("order.escrow_sub")}
                   </Text>
                 </View>
               )}
@@ -604,10 +575,9 @@ export default function OrderHubScreen() {
             style={styles.card}
             onPress={openPickupDrawer}
           >
-            <Text style={styles.cardTitle}>Show pickup code</Text>
+            <Text style={styles.cardTitle}>{t("order.show_pickup_code")}</Text>
             <Text style={styles.cardSub}>
-              One code collects every package waiting for you at the pickup
-              point.
+              {t("order.pickup_code_sub")}
             </Text>
           </Pressable>
         </ScrollView>
@@ -628,11 +598,10 @@ export default function OrderHubScreen() {
           onPress={() => setInfoOpen(false)}
         >
           <Pressable style={styles.infoCard} onPress={() => {}}>
-            <Text style={styles.infoTitle}>Hybreed pickup point</Text>
-            <Text style={styles.infoLine}>Open daily {PICKUP_HOURS}</Text>
+            <Text style={styles.infoTitle}>{t("order.pickup_point_fallback")}</Text>
+            <Text style={styles.infoLine}>{t("order.open_daily", { hours: PICKUP_HOURS })}</Text>
             <Text style={styles.infoSub}>
-              Bring your pickup code or show the QR. A friend can collect for
-              you with the code.
+              {t("order.pickup_info_sub")}
             </Text>
           </Pressable>
         </Pressable>
