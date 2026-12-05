@@ -66,6 +66,8 @@ import { trackProductView, trackSellerFollow } from "../../../../lib/analytics";
 import { shortProductName } from "../../../../lib/product-name";
 import { setTabBarHidden } from "../../../../lib/tab-bar";
 import { colors, theme } from "../../../../theme";
+import { useT } from "../../../../lib/i18n";
+import type { TranslationKey } from "../../../../lib/i18n/en";
 import VerifiedBadge from "../../../../components/VerifiedBadge";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
@@ -155,30 +157,31 @@ const num = (n: number) =>
 // brief name above the price: strips spec tails like "Extrait de Parfum (50ml)"
 const briefProductName = shortProductName;
 
+// labels are i18n keys, translated when the rows are built
 const ABOUT_FIELDS: [string, string][] = [
-  ["color", "Colour"],
-  ["gender", "Gender"],
-  ["product_type", "Category"],
-  ["texture", "Texture"],
-  ["length", "Length"],
-  ["lace_type", "Lace type"],
-  ["cap", "Cap"],
-  ["size", "Size"],
-  ["attachment", "Attachment"],
-  ["brand", "Brand"],
-  ["item_no", "Item No."],
+  ["color", "pdp.attr_colour"],
+  ["gender", "pdp.attr_gender"],
+  ["product_type", "pdp.attr_category"],
+  ["texture", "pdp.attr_texture"],
+  ["length", "pdp.attr_length"],
+  ["lace_type", "pdp.attr_lace_type"],
+  ["cap", "pdp.attr_cap"],
+  ["size", "pdp.attr_size"],
+  ["attachment", "pdp.attr_attachment"],
+  ["brand", "pdp.attr_brand"],
+  ["item_no", "pdp.attr_item_no"],
   ["sku", "SKU"],
-  ["hairline", "Hairline"],
-  ["composition", "Composition"],
-  ["hair_type", "Hair type"],
-  ["material", "Material"],
-  ["style", "Style"],
-  ["density", "Density"],
-  ["fit", "Fit"],
-  ["insulation", "Insulation"],
-  ["season", "Season"],
-  ["condition", "Condition"],
-  ["country_of_origin", "Origin"],
+  ["hairline", "pdp.attr_hairline"],
+  ["composition", "pdp.attr_composition"],
+  ["hair_type", "pdp.attr_hair_type"],
+  ["material", "pdp.attr_material"],
+  ["style", "pdp.attr_style"],
+  ["density", "pdp.attr_density"],
+  ["fit", "pdp.attr_fit"],
+  ["insulation", "pdp.attr_insulation"],
+  ["season", "pdp.attr_season"],
+  ["condition", "pdp.attr_condition"],
+  ["country_of_origin", "pdp.attr_origin"],
 ];
 
 const ABOUT_SKIP = new Set(["color_images", "pay_in_parts", "breadcrumb"]);
@@ -271,6 +274,7 @@ export default function ProductScreen() {
     loading: cartLoading,
   } = useCart();
   const insets = useSafeAreaInsets();
+  const t = useT();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
@@ -491,9 +495,9 @@ export default function ProductScreen() {
   const pipEvery =
     pipIntervalDays % 7 === 0
       ? pipIntervalDays === 7
-        ? "Every week"
-        : `Every ${pipIntervalDays / 7} weeks`
-      : `Every ${pipIntervalDays} days`;
+        ? t("checkout.every_week")
+        : t("checkout.every_weeks", { count: pipIntervalDays / 7 })
+      : t("checkout.every_days", { count: pipIntervalDays });
   const pipWeeks = Math.round(((pipParts - 1) * pipIntervalDays) / 7);
 
   const images = (
@@ -522,7 +526,7 @@ export default function ProductScreen() {
   const typeName =
     (product?.metadata as Record<string, any> | undefined)?.product_type ||
     product?.categories?.[0]?.name ||
-    "Product";
+    t("pdp.product_fallback");
   const onSale =
     md.sale === true || String(md.badge ?? "").trim().toUpperCase() === "SALE";
   const discountPct =
@@ -602,7 +606,7 @@ export default function ProductScreen() {
     "All-season",
     "Made in Italy",
   ].join(" · ");
-  const READMORE_LEN = 2 + "Read more".length; // "… " + label
+  const READMORE_LEN = 2 + t("pdp.read_more").length; // "… " + label
   const combinedLen = specText.length + READMORE_LEN;
   /**
    * descFit sentinel: null = measuring, -2 = platform can't report line
@@ -629,7 +633,7 @@ export default function ProductScreen() {
   const shareProduct = async () => {
     try {
       await Share.share({
-        message: `${product?.title ?? "Product"} - Hybreed`,
+        message: `${product?.title ?? t("pdp.product_fallback")} - Hybreed`,
       });
     } catch {}
   };
@@ -640,12 +644,12 @@ export default function ProductScreen() {
     for (const [key, label] of ABOUT_FIELDS) {
       const v = md[key];
       if (v != null && v !== "") {
-        rows.push([label, String(v)]);
+        rows.push([label === "SKU" ? "SKU" : t(label as TranslationKey), String(v)]);
         seen.add(key);
       }
     }
     if (Array.isArray(md.breadcrumb) && md.breadcrumb.length) {
-      rows.unshift(["Category", (md.breadcrumb as string[]).join(" › ")]);
+      rows.unshift([t("pdp.attr_category"), (md.breadcrumb as string[]).join(" › ")]);
     }
     for (const [key, v] of Object.entries(md)) {
       if (
@@ -662,25 +666,25 @@ export default function ProductScreen() {
       ]);
     }
     return rows;
-  }, [md]);
+  }, [md, t]);
 
-  const showToast = (t: string) => {
-    setToast(t);
+  const showToast = (msg: string) => {
+    setToast(msg);
     setTimeout(() => setToast(null), 2200);
   };
 
   const buy = async (go: boolean) => {
     if (sizes.length && !size) {
-      showToast("Select a size");
+      showToast(t("pdp.select_size"));
       return;
     }
     if (colors.length > 1 && !color) {
-      showToast("Select a color");
+      showToast(t("pdp.select_color"));
       return;
     }
     const missingAxis = extraAxes.find(([key]) => !extraSel[key]);
     if (missingAxis) {
-      showToast(`Select ${missingAxis[0].toLowerCase()}`);
+      showToast(t("pdp.select_axis", { axis: missingAxis[0].toLowerCase() }));
       return;
     }
     if (!offer?.id || outOfStock) return;
@@ -759,9 +763,9 @@ export default function ProductScreen() {
       <View style={styles.safe}>
         <View style={[styles.center, { flex: 1 }]}>
           <Ionicons name="alert-circle-outline" size={48} color={theme.colors.textTertiary} />
-          <Text style={styles.missingTitle}>Product not found</Text>
+          <Text style={styles.missingTitle}>{t("pdp.not_found")}</Text>
           <Text style={styles.missingSubtitle}>
-            It may have been removed or the link is wrong.
+            {t("pdp.not_found_sub")}
           </Text>
         </View>
       </View>
@@ -856,7 +860,7 @@ export default function ProductScreen() {
               })
             }
           >
-            <Text style={styles.similarText}>Similar Items</Text>
+            <Text style={styles.similarText}>{t("pdp.similar_items")}</Text>
           </Pressable>
         </View>
 
@@ -888,14 +892,14 @@ export default function ProductScreen() {
           {isDeal && (
             <View style={styles.dealPill}>
               <Ionicons name="flame" size={14} color="#16A34A" />
-              <Text style={styles.dealText}>Nice deal</Text>
+              <Text style={styles.dealText}>{t("pdp.nice_deal")}</Text>
             </View>
           )}
 
           {bulkTier && (
             <View style={styles.bulkPill}>
               <Text style={styles.bulkText}>
-                {`Buy ${bulkTier.minQuantity}+ · ${num(bulkTier.amount)} XAF each`}
+                {t("pdp.bulk_deal", { qty: bulkTier.minQuantity, price: num(bulkTier.amount) })}
               </Text>
             </View>
           )}
@@ -906,7 +910,7 @@ export default function ProductScreen() {
                 source={require("../../../../../assets/img/profile/pay-small-small.png")}
                 style={styles.pipIcon}
               />
-              <Text style={styles.pipText}>Pay Small Small</Text>
+              <Text style={styles.pipText}>{t("checkout.pay_small_small")}</Text>
             </Pressable>
           )}
 
@@ -922,10 +926,10 @@ export default function ProductScreen() {
               </View>
               <Text style={styles.stockText}>
                 {stock <= 5
-                  ? `Only ${stock} left`
+                  ? t("pdp.only_left", { count: stock })
                   : stock <= 10
-                    ? "Less than 10"
-                    : "Less than 30"}
+                    ? t("pdp.less_than_10")
+                    : t("pdp.less_than_30")}
               </Text>
             </View>
           )}
@@ -974,9 +978,9 @@ export default function ProductScreen() {
               </ScrollView>
               <View style={styles.selMetaRow}>
                 <Text style={styles.selMetaValue}>
-                  {color ?? "Choose a shade"}
+                  {color ?? t("pdp.choose_shade")}
                 </Text>
-                <Text style={styles.selMetaAccent}>All {colors.length}</Text>
+                <Text style={styles.selMetaAccent}>{t("pdp.all_count", { count: colors.length })}</Text>
               </View>
             </View>
           )}
@@ -1001,7 +1005,7 @@ export default function ProductScreen() {
               </ScrollView>
               <View style={styles.selMetaRowEnd}>
                 <Pressable onPress={() => setSheet("sizes")}>
-                  <Text style={styles.selMetaAccent}>Size Chart</Text>
+                  <Text style={styles.selMetaAccent}>{t("pdp.size_chart")}</Text>
                 </Pressable>
               </View>
             </View>
@@ -1073,9 +1077,9 @@ export default function ProductScreen() {
                 {withImgs && (
                   <View style={styles.selMetaRow}>
                     <Text style={styles.selMetaValue}>
-                      {extraSel[key] ?? `Choose a ${key.toLowerCase()}`}
+                      {extraSel[key] ?? t("pdp.choose_axis", { axis: key.toLowerCase() })}
                     </Text>
-                    <Text style={styles.selMetaAccent}>All {vals.length}</Text>
+                    <Text style={styles.selMetaAccent}>{t("pdp.all_count", { count: vals.length })}</Text>
                   </View>
                 )}
               </View>
@@ -1091,11 +1095,11 @@ export default function ProductScreen() {
               style={styles.pipCardIcon}
             />
             <View style={styles.pipCardText}>
-              <Text style={styles.pipCardTitle}>Pay Small Small</Text>
+              <Text style={styles.pipCardTitle}>{t("checkout.pay_small_small")}</Text>
               <Text style={styles.pipCardSub}>
                 {amount != null
-                  ? `~${num(Math.ceil(amount / pipParts))} XAF/week · interest-free`
-                  : "Interest-free weekly payments"}
+                  ? t("pdp.weekly_interest_free", { price: num(Math.ceil(amount / pipParts)) })
+                  : t("pdp.interest_free_weekly")}
               </Text>
             </View>
             <ChevronRight size={20} />
@@ -1109,7 +1113,7 @@ export default function ProductScreen() {
             onPress={() => router.push(`/product/${handle}/reviews`)}
           >
             <View style={styles.reviewTileText}>
-              <Text style={styles.reviewLabel}>Reviews</Text>
+              <Text style={styles.reviewLabel}>{t("pdp.reviews")}</Text>
               <View style={styles.reviewRatingRow}>
                 <StarIcon />
                 <Text style={styles.reviewAvg}>
@@ -1120,8 +1124,8 @@ export default function ProductScreen() {
               </View>
               <Text style={styles.reviewCount}>
                 {reviews?.summary.count
-                  ? `${reviews.summary.count} reviews`
-                  : "No reviews yet"}
+                  ? t("pdp.review_count", { count: reviews.summary.count })
+                  : t("pdp.no_reviews")}
               </Text>
             </View>
             {(() => {
@@ -1159,9 +1163,9 @@ export default function ProductScreen() {
           >
             <View style={styles.askTitleRow}>
               <ChatIcon />
-              <Text style={styles.askTitle}>Ask</Text>
+              <Text style={styles.askTitle}>{t("pdp.ask")}</Text>
             </View>
-            <Text style={styles.askSub}>Send Questions To The Seller</Text>
+            <Text style={styles.askSub}>{t("pdp.ask_sub")}</Text>
           </Pressable>
         </View>
 
@@ -1170,11 +1174,11 @@ export default function ProductScreen() {
           <View style={styles.deliveryTopRow}>
             <Text style={styles.deliveryDays}>2–5 days</Text>
             <View style={styles.deliveryTerms}>
-              <Text style={styles.deliveryTermsText}>Full Terms</Text>
+              <Text style={styles.deliveryTermsText}>{t("pdp.full_terms")}</Text>
               <ChevronRight size={16} />
             </View>
           </View>
-          <Text style={styles.deliverySub}>To pickup point or by courier</Text>
+          <Text style={styles.deliverySub}>{t("pdp.delivery_sub")}</Text>
         </Pressable>
 
         {/* 6. product info card */}
@@ -1197,7 +1201,7 @@ export default function ProductScreen() {
               >
                 {specText}
                 {"… "}
-                <Text style={styles.readMoreText}>Read more</Text>
+                <Text style={styles.readMoreText}>{t("pdp.read_more")}</Text>
               </Text>
             ) : descFit === -2 ? (
               <>
@@ -1215,14 +1219,14 @@ export default function ProductScreen() {
                       ]}
                     />
                   </View>
-                  <Text style={styles.readMoreText}>Read more</Text>
+                  <Text style={styles.readMoreText}>{t("pdp.read_more")}</Text>
                 </View>
               </>
             ) : (
               <Text style={styles.infoDesc} numberOfLines={2}>
                 {specText.slice(0, descFit).trimEnd()}
                 {"… "}
-                <Text style={styles.readMoreText}>Read more</Text>
+                <Text style={styles.readMoreText}>{t("pdp.read_more")}</Text>
               </Text>
             )}
           </View>
@@ -1259,7 +1263,7 @@ export default function ProductScreen() {
                 </Text>
                 {seller?.is_premium ? <VerifiedBadge size={16} /> : null}
               </View>
-              <Text style={styles.sellerSub}>Seller</Text>
+              <Text style={styles.sellerSub}>{t("pdp.seller")}</Text>
             </View>
             <Pressable
               style={styles.followBtn}
@@ -1279,16 +1283,16 @@ export default function ProductScreen() {
               <SellPromoCard
                 layout="banner"
                 width={SCREEN_W - 16}
-                title={`This item used — ${shMatches.length} on Second Hand`}
+                title={t("pdp.used_item_sh", { count: shMatches.length })}
                 subtitle={(() => {
                   const prices = shMatches
                     .map(x => getProductPrice(x)?.amount ?? null)
                     .filter((n): n is number => n != null);
                   return prices.length
-                    ? `from ${num(Math.min(...prices))} XAF`
-                    : "see listings";
+                    ? t("pdp.from_price", { price: num(Math.min(...prices)) })
+                    : t("pdp.see_listings");
                 })()}
-                cta="View"
+                cta={t("pdp.view")}
                 onPress={() => {
                   void markSecondhandTap();
                   trackPromo("pdp", "buyer", "tap");
@@ -1304,9 +1308,9 @@ export default function ProductScreen() {
                   }
                 }}
                 altMessage={{
-                  title: "Live auctions",
-                  subtitle: "Bid on deals before they close",
-                  cta: "Place a bid",
+                  title: t("pdp.live_auctions"),
+                  subtitle: t("pdp.bid_deals"),
+                  cta: t("pdp.place_bid"),
                   onPress: () => router.push("/auctions" as never),
                 }}
               />
@@ -1314,17 +1318,17 @@ export default function ProductScreen() {
               <SellPromoCard
                 layout="banner"
                 width={SCREEN_W - 16}
-                title="Have one of these?"
-                subtitle="List yours on Second Hand — it's free"
+                title={t("pdp.have_one")}
+                subtitle={t("pdp.list_yours_free")}
                 onPress={() => {
                   void markSecondhandTap();
                   trackPromo("pdp", "seller", "tap");
                   router.push("/catalog/secondhand/sell" as never);
                 }}
                 altMessage={{
-                  title: "Live auctions",
-                  subtitle: "Bid on deals before they close",
-                  cta: "Place a bid",
+                  title: t("pdp.live_auctions"),
+                  subtitle: t("pdp.bid_deals"),
+                  cta: t("pdp.place_bid"),
                   onPress: () => router.push("/auctions" as never),
                 }}
               />
@@ -1334,11 +1338,11 @@ export default function ProductScreen() {
 
         {/* 7. others are buying */}
         <View style={styles.recCard}>
-          <Text style={styles.recHeading}>Others are buying</Text>
+          <Text style={styles.recHeading}>{t("pdp.others_buying")}</Text>
           {(() => {
             const list = likeList;
             if (!list.length) {
-              return <Text style={styles.recEmpty}>No similar items yet</Text>;
+              return <Text style={styles.recEmpty}>{t("pdp.no_similar")}</Text>;
             }
             return (
               <View style={styles.recGrid}>
@@ -1413,7 +1417,7 @@ export default function ProductScreen() {
       <View style={[styles.buyBar, { paddingBottom: 10 }]}>
         {outOfStock ? (
           <View style={styles.buyBtnDisabled}>
-            <Text style={styles.buyBtnDisabledText}>Out of stock</Text>
+            <Text style={styles.buyBtnDisabledText}>{t("pdp.out_of_stock")}</Text>
           </View>
         ) : (
           <>
@@ -1422,7 +1426,7 @@ export default function ProductScreen() {
               onPress={() => buy(true)}
               disabled={cartLoading}
             >
-              <Text style={styles.buyNowText}>Buy Now</Text>
+              <Text style={styles.buyNowText}>{t("pdp.buy_now")}</Text>
             </Pressable>
             {cartLine ? (
               <View style={styles.stepperBtn}>
@@ -1448,7 +1452,7 @@ export default function ProductScreen() {
                 onPress={() => buy(false)}
                 disabled={cartLoading}
               >
-                <Text style={styles.addCartText}>Add To Cart</Text>
+                <Text style={styles.addCartText}>{t("pdp.add_to_cart")}</Text>
               </Pressable>
             )}
           </>
@@ -1625,6 +1629,7 @@ const SheetModal = ({
   onCheckoutFromParts: () => void;
 }) => {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const slideY = useSharedValue(SCREEN_H);
   const dragY = useSharedValue(0);
   useEffect(() => {
@@ -1723,7 +1728,7 @@ const SheetModal = ({
             {sheet === "sizes" && (
               <>
                 <Text style={[styles.sheetTitle, { marginBottom: 12 }]}>
-                  Size chart
+                  {t("pdp.size_chart_title")}
                 </Text>
                 {sizes.map(([s], i) => (
                   <View key={s} style={styles.sheetRow}>
@@ -1739,12 +1744,10 @@ const SheetModal = ({
             {sheet === "delivery" && (
               <>
                 <Text style={[styles.sheetTitle, { marginBottom: 12 }]}>
-                  Delivery terms
+                  {t("pdp.delivery_terms")}
                 </Text>
                 <Text style={styles.sheetBody}>
-                  Same-day or next-day delivery in Buea to a Hybreed pickup
-                  point or by courier. Standard delivery: 1 500 XAF. Free
-                  returns within 14 days - try on at pickup before you accept.
+                  {t("pdp.delivery_body")}
                 </Text>
               </>
             )}
@@ -1761,8 +1764,9 @@ const SheetModal = ({
                     />
                   ) : null}
                   <Text style={styles.planTitle}>
-                    Pay Small Small
-                    {pipPart != null ? ` ${num(pipPart)} XAF × ${pipParts}` : ""}
+                    {pipPart != null
+                      ? t("pdp.plan_title_full", { price: num(pipPart), count: pipParts })
+                      : t("checkout.pay_small_small")}
                   </Text>
 
                   <View style={styles.timeline}>
@@ -1773,17 +1777,20 @@ const SheetModal = ({
                     </View>
                     <View style={styles.tlDotIdle} />
                     <Text style={styles.tlFirst}>
-                      First payment:{" "}
-                      {pipFirst != null ? `${num(pipFirst)} XAF` : "-"}
+                      {pipFirst != null
+                        ? t("pdp.first_payment", { amount: `${num(pipFirst)} XAF` })
+                        : "-"}
                     </Text>
                     <View style={styles.tlRest}>
                       <Text style={styles.tlRestTitle}>
-                        Then {pipParts - 1} payments
-                        {pipPart != null ? ` ${num(pipPart)} XAF each` : ""}
+                        {t("pdp.then_payments", {
+                          count: pipParts - 1,
+                          amount: pipPart != null ? ` ${num(pipPart)} XAF each` : "",
+                        })}
                       </Text>
                       <Text style={[styles.tlSub, styles.tlSubGap]}>{pipEvery}</Text>
                       <Text style={styles.tlSub}>
-                        Track your balance anytime in your HB Wallet
+                        {t("pdp.track_balance")}
                       </Text>
                     </View>
                   </View>
@@ -1792,21 +1799,24 @@ const SheetModal = ({
                 {/* explainer card */}
                 <View style={styles.explainerCard}>
                   <Text style={styles.explainerTitle}>
-                    What does it mean to pay small small
+                    {t("pdp.pss_explainer")}
                   </Text>
                   {[
                     {
                       icon: <ExplainerWalletIcon />,
-                      t: "Pay part 1 from your HB Wallet",
-                      s: "Whatever your balance doesn't cover becomes your Pay Small Small balance",
+                      t: t("pdp.pss_step1_title"),
+                      s: t("pdp.pss_step1_sub"),
                     },
                     {
                       icon: <ExplainerCalendarIcon />,
                       t:
                         pipWeeks > 0
-                          ? `Spread over ${pipWeeks} ${pipWeeks === 1 ? "week" : "weeks"}`
-                          : "Flexible plan",
-                      s: "Top up with MoMo or Orange Money at a pace that fits your budget",
+                          ? t("pdp.spread_over", {
+                              count: pipWeeks,
+                              unit: pipWeeks === 1 ? t("pdp.week") : t("pdp.weeks"),
+                            })
+                          : t("pdp.flexible_plan"),
+                      s: t("pdp.pss_step2_sub"),
                     },
                     {
                       icon: (
@@ -1814,8 +1824,8 @@ const SheetModal = ({
                           <Text style={styles.feeBadgeText}>F</Text>
                         </View>
                       ),
-                      t: "No interest, no hidden fees",
-                      s: "You pay exactly the product price - nothing more",
+                      t: t("pdp.pss_step3_title"),
+                      s: t("pdp.pss_step3_sub"),
                     },
                   ].map((r) => (
                     <View key={r.t} style={styles.explainerRow}>
@@ -1833,10 +1843,10 @@ const SheetModal = ({
             {sheet === "price" && (
               <>
                 <Text style={[styles.sheetTitle, { marginBottom: 4 }]}>
-                  Price breakdown
+                  {t("pdp.price_breakdown")}
                 </Text>
                 <Text style={styles.sheetSub}>
-                  Prices are shown including{"\n"}your personal discount
+                  {t("pdp.price_incl_discount")}
                 </Text>
                 <View style={styles.priceGrid}>
                   <View style={styles.priceCardWallet}>
@@ -1844,7 +1854,7 @@ const SheetModal = ({
                       {walletAmount != null ? `${num(walletAmount)} XAF` : "-"}
                     </Text>
                     <Text style={styles.priceCardLabelWallet}>
-                      With HB Wallet
+                      {t("pdp.with_wallet")}
                     </Text>
                   </View>
                   <View style={styles.priceCardPlain}>
@@ -1857,13 +1867,12 @@ const SheetModal = ({
                       </Text>
                     ) : null}
                     <Text style={styles.priceCardLabel}>
-                      Without HB Wallet
+                      {t("pdp.without_wallet")}
                     </Text>
                   </View>
                 </View>
                 <Text style={styles.priceNote}>
-                  Paying with Hybreed Wallet gives you an extra 3% off your
-                  order.
+                  {t("pdp.wallet_note")}
                 </Text>
               </>
             )}
@@ -1876,7 +1885,7 @@ const SheetModal = ({
                 ) : null}
                 {aboutRows.length > 0 && (
                   <>
-                    <Text style={styles.aboutHeading}>Characteristics</Text>
+                    <Text style={styles.aboutHeading}>{t("pdp.characteristics")}</Text>
                     {aboutRows.map(([k, v], i) => (
                       <View
                         key={k}
@@ -1912,7 +1921,7 @@ const SheetModal = ({
                 disabled={outOfStock}
               >
                 <Text style={styles.partsCtaText}>
-                  {outOfStock ? "Out of stock" : "To Checkout"}
+                  {outOfStock ? t("pdp.out_of_stock") : t("pdp.to_checkout")}
                 </Text>
               </Pressable>
             </View>
