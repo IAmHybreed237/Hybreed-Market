@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 import { startImageSearch } from "../../../lib/imageSearch";
+import { useT, type TranslationKey } from "../../../lib/i18n";
 import HeroFinds from "../../../../assets/img/catalog/hero-finds.svg";
 import MascotGift from "../../../../assets/img/catalog/mascot-gift.svg";
 import BottlePouch from "../../../../assets/img/catalog/bottle-pouch.svg";
@@ -64,8 +65,8 @@ const BellGlyph = () => (
 
 type FeatureTile = {
   id: string;
-  label: string;
-  subtitle?: string;
+  label: TranslationKey;
+  subtitle?: TranslationKey;
   img: "second-hand.png" | "mascot-gift" | "deals.png" | "my-hybreed.png";
   art: { width: `${number}%`; right?: `${number}%`; bottom?: `${number}%` };
   aspect: number;
@@ -87,8 +88,8 @@ const FEATURE_IMGS: Record<string, number> = {
 const FEATURES: FeatureTile[] = [
   {
     id: "secondhand",
-    label: "secondhand",
-    subtitle: "A second life for your things",
+    label: "catalog.feat_secondhand",
+    subtitle: "catalog.feat_secondhand_sub",
     img: "second-hand.png",
     art: { width: "65%", right: "-24%", bottom: "-8%" },
     aspect: 1,
@@ -99,23 +100,23 @@ const FEATURES: FeatureTile[] = [
   },
   {
     id: "sell",
-    label: "sell on\nhybreed",
+    label: "catalog.feat_sell",
     img: "mascot-gift",
     art: { width: "66%", right: "-4%", bottom: "-22%" },
     aspect: 1,
   },
   {
     id: "deals",
-    label: "deals",
-    subtitle: "New offers every day",
+    label: "catalog.feat_deals",
+    subtitle: "catalog.feat_deals_sub",
     img: "deals.png",
     art: { width: "52%", right: "0%", bottom: "0%" },
     aspect: 440 / 352,
   },
   {
     id: "myhybreed",
-    label: "my Hybreed",
-    subtitle: "Benefits every day",
+    label: "catalog.feat_myhybreed",
+    subtitle: "catalog.feat_myhybreed_sub",
     img: "my-hybreed.png",
     art: { width: "50%", right: "0%", bottom: "0%" },
     aspect: 1,
@@ -124,8 +125,8 @@ const FEATURES: FeatureTile[] = [
 
 type PartnerTile = {
   id: string;
-  label: string;
-  sub?: string;
+  label: TranslationKey;
+  sub?: TranslationKey;
   img: string;
   art: { width: `${number}%`; right?: `${number}%`; bottom?: `${number}%` };
   aspect: number;
@@ -146,7 +147,7 @@ const PARTNER_IMGS: Record<string, number> = {
 const PARTNERS: PartnerTile[] = [
   {
     id: "beauty",
-    label: "Beauty",
+    label: "catalog.partner_beauty",
     img: "beauty.png",
     art: { width: "46%", right: "0%", bottom: "0%" },
     aspect: 1,
@@ -154,8 +155,8 @@ const PARTNERS: PartnerTile[] = [
   },
   {
     id: "hyve",
-    label: "Hyve",
-    sub: "Coming soon",
+    label: "catalog.partner_hyve",
+    sub: "catalog.coming_soon",
     img: "hyve.webp",
     art: { width: "58%", right: "1%", bottom: "-1%" },
     aspect: 593 / 238,
@@ -193,7 +194,7 @@ const REMAINING_CATEGORIES = 20;
 
 type CatItem = {
   id: string;
-  label: string;
+  label: TranslationKey;
   img?: string;
   aspect?: number;
 };
@@ -216,28 +217,28 @@ const CATEGORY_ROUTE: Record<string, string> = {
 };
 
 const CATEGORIES: CatItem[] = [
-  { id: "catalog", label: "Catalog" },
-  { id: "women", label: "Women", img: "women.png", aspect: 1 },
-  { id: "shoes", label: "Shoes", img: "shoes.png", aspect: 1 },
-  { id: "kids", label: "Kids", img: "kids.png", aspect: 1 },
-  { id: "phones", label: "Phones", img: "phones.png", aspect: 354 / 371 },
-  { id: "electronics", label: "Electronics", img: "electronics.png", aspect: 446 / 358 },
-  { id: "business", label: "For Business", img: "business.png", aspect: 430 / 378 },
-  { id: "express", label: "Brands", img: "bottle-pouch", aspect: 1 },
-  { id: "sneakers", label: "Sneakers", img: "sneakers.png", aspect: 417 / 302 },
-  { id: "track", label: "Track", img: "parcel", aspect: 1 },
-  { id: "men", label: "Men", img: "men.png", aspect: 1 },
-  { id: "sport", label: "Sport", img: "sports.png", aspect: 1 },
-  { id: "brands", label: "Brands", img: "sweater", aspect: 1 },
-  { id: "home", label: "Home & living", img: "home-living.png", aspect: 452 / 378 },
-  { id: "services", label: "Services", img: "services.png", aspect: 1 },
-  { id: "protection", label: "Protection", img: "protection.png", aspect: 1 },
-  { id: "gifts", label: "Gifts", img: "gift.png", aspect: 1 },
-  { id: "hairbeauty", label: "Hair & beauty", img: "hair-beauty.png", aspect: 419 / 369 },
-  { id: "accessories", label: "Accessories", img: "accessories.png", aspect: 452 / 387 },
-  { id: "wishlists", label: "Wishlists", img: "wishlist.png", aspect: 372 / 373 },
-  { id: "fashion", label: "Fashion", img: "coat", aspect: 1 },
-  { id: "jobs", label: "Jobs", img: "job.png", aspect: 1 },
+  { id: "catalog", label: "catalog.c.catalog" },
+  { id: "women", label: "catalog.c.women", img: "women.png", aspect: 1 },
+  { id: "shoes", label: "catalog.c.shoes", img: "shoes.png", aspect: 1 },
+  { id: "kids", label: "catalog.c.kids", img: "kids.png", aspect: 1 },
+  { id: "phones", label: "cat.phones", img: "phones.png", aspect: 354 / 371 },
+  { id: "electronics", label: "cat.electronics", img: "electronics.png", aspect: 446 / 358 },
+  { id: "business", label: "catalog.c.business", img: "business.png", aspect: 430 / 378 },
+  { id: "express", label: "catalog.c.brands", img: "bottle-pouch", aspect: 1 },
+  { id: "sneakers", label: "cat.sneakers", img: "sneakers.png", aspect: 417 / 302 },
+  { id: "track", label: "catalog.c.track", img: "parcel", aspect: 1 },
+  { id: "men", label: "catalog.c.men", img: "men.png", aspect: 1 },
+  { id: "sport", label: "catalog.c.sport", img: "sports.png", aspect: 1 },
+  { id: "brands", label: "catalog.c.brands", img: "sweater", aspect: 1 },
+  { id: "home", label: "cat.home_living", img: "home-living.png", aspect: 452 / 378 },
+  { id: "services", label: "catalog.c.services", img: "services.png", aspect: 1 },
+  { id: "protection", label: "catalog.c.protection", img: "protection.png", aspect: 1 },
+  { id: "gifts", label: "catalog.c.gifts", img: "gift.png", aspect: 1 },
+  { id: "hairbeauty", label: "cat.hair_beauty", img: "hair-beauty.png", aspect: 419 / 369 },
+  { id: "accessories", label: "cat.accessories", img: "accessories.png", aspect: 452 / 387 },
+  { id: "wishlists", label: "catalog.c.wishlists", img: "wishlist.png", aspect: 372 / 373 },
+  { id: "fashion", label: "cat.fashion", img: "coat", aspect: 1 },
+  { id: "jobs", label: "catalog.c.jobs", img: "job.png", aspect: 1 },
 ];
 
 const CatArt = ({ img, size = 59 }: { img: string; size?: number }) => {
@@ -322,6 +323,7 @@ const SearchGlyph = () => (
 );
 
 export default function CatalogScreen() {
+  const tr = useT();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const catItemWidth = (width - 32 - 27) / 4;
@@ -350,11 +352,11 @@ export default function CatalogScreen() {
           onPress={() => router.push("/search-input")}
         >
           <SearchGlyph />
-          <Text style={styles.searchText}>Search</Text>
+          <Text style={styles.searchText}>{tr("catalog.search")}</Text>
           <Pressable
             onPress={startImageSearch}
             hitSlop={8}
-            accessibilityLabel="Search by image"
+            accessibilityLabel={tr("catalog.search_by_image")}
           >
             <Image
               source={require("../../../../assets/img/icons/camera-search.png")}
@@ -372,7 +374,7 @@ export default function CatalogScreen() {
         {/* B. hero banner */}
         <Pressable style={styles.heroBanner}>
           <Text style={styles.heroTitle}>
-            {"Fresh\nfinds"}
+            {tr("catalog.hero_fresh")}
           </Text>
           <View style={styles.heroArt}>
             <HeroFinds width="100%" height="100%" />
@@ -394,10 +396,10 @@ export default function CatalogScreen() {
               }
             >
               <View style={styles.featureLabelWrap}>
-                <Text style={styles.featureLabel}>{t.label}</Text>
+                <Text style={styles.featureLabel}>{tr(t.label)}</Text>
                 {t.subtitle ? (
                   <Text style={styles.featureSubtitle} numberOfLines={2}>
-                    {t.subtitle}
+                    {tr(t.subtitle)}
                   </Text>
                 ) : null}
               </View>
@@ -422,9 +424,9 @@ export default function CatalogScreen() {
           {PARTNERS.map((t) => (
             <Pressable key={t.id} style={styles.partnerTile}>
               <View style={styles.partnerLabelWrap}>
-                <Text style={styles.partnerLabel}>{t.label}</Text>
+                <Text style={styles.partnerLabel}>{tr(t.label)}</Text>
                 {t.sub ? (
-                  <Text style={styles.partnerSub}>{t.sub}</Text>
+                  <Text style={styles.partnerSub}>{tr(t.sub)}</Text>
                 ) : null}
               </View>
               {t.icon ? <TileIcon icon={t.icon} /> : null}
@@ -461,7 +463,7 @@ export default function CatalogScreen() {
                 ) : null}
               </Pressable>
               <Text style={styles.catLabel} numberOfLines={1}>
-                {c.label}
+                {tr(c.label)}
               </Text>
             </View>
           ))}

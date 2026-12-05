@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Polyline } from "react-native-svg";
 import { SkeletonBox } from "../../../../components/Skeleton";
+import { useT } from "../../../../lib/i18n";
 import VerifiedBadge from "../../../../components/VerifiedBadge";
 
 import {
@@ -89,6 +90,7 @@ const StarIcon = ({ size = 14 }: { size?: number }) => (
 
 // compact listing card used for "other listings" and suggestions
 const MiniCard = ({ p, width }: { p: Product; width: number }) => {
+  const t = useT();
   const img = getProductImage(p);
   const price = getProductPrice(p);
   return (
@@ -105,7 +107,7 @@ const MiniCard = ({ p, width }: { p: Product; width: number }) => {
             transition={150}
           />
         ) : (
-          <Text style={styles.miniNoImg}>No image</Text>
+          <Text style={styles.miniNoImg}>{t("shp.no_image")}</Text>
         )}
       </View>
       <Text style={styles.miniTitle} numberOfLines={2}>
@@ -117,6 +119,7 @@ const MiniCard = ({ p, width }: { p: Product; width: number }) => {
 };
 
 export default function SecondhandProductScreen() {
+  const t = useT();
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -172,7 +175,7 @@ export default function SecondhandProductScreen() {
 
   const shareProduct = () =>
     Share.share({
-      message: `${product?.title ?? "Second hand item"} — Hybreed Second Hand`,
+      message: `${product?.title ?? t("shp.fallback_title")} — ${t("shp.share_suffix")}`,
     }).catch(() => {});
 
   const scrollToSeller = () =>
@@ -202,7 +205,7 @@ export default function SecondhandProductScreen() {
             />
           ) : (
             <View style={styles.heroNoImg}>
-              <Text style={styles.miniNoImg}>No image</Text>
+              <Text style={styles.miniNoImg}>{t("shp.no_image")}</Text>
             </View>
           )}
           <Pressable
@@ -226,9 +229,9 @@ export default function SecondhandProductScreen() {
 
         {/* secondhand strip attached to the bottom of the image */}
         <Pressable style={styles.strip} onPress={scrollToSeller}>
-          <Text style={styles.stripBold}>Second hand</Text>
+          <Text style={styles.stripBold}>{t("shp.strip")}</Text>
           <Text style={styles.stripDot}> · </Text>
-          <Text style={styles.stripText}>Items from this individual</Text>
+          <Text style={styles.stripText}>{t("shp.strip_items")}</Text>
           <ChevronRight size={16} />
         </Pressable>
 
@@ -287,7 +290,7 @@ export default function SecondhandProductScreen() {
           </View>
         ) : !product ? (
           <View style={styles.body}>
-            <Text style={styles.notFound}>Listing not found</Text>
+            <Text style={styles.notFound}>{t("shp.not_found")}</Text>
           </View>
         ) : (
           <View style={styles.body}>
@@ -298,12 +301,12 @@ export default function SecondhandProductScreen() {
                 style={styles.offerBtn}
                 onPress={() =>
                   Alert.alert(
-                    "Make offer",
-                    "Sending offers to sellers is coming soon.",
+                    t("shp.make_offer"),
+                    t("shp.offer_soon"),
                   )
                 }
               >
-                <Text style={styles.offerBtnText}>Make offer</Text>
+                <Text style={styles.offerBtnText}>{t("shp.make_offer")}</Text>
               </Pressable>
             </View>
 
@@ -312,29 +315,29 @@ export default function SecondhandProductScreen() {
               style={styles.card}
               onPress={() =>
                 Alert.alert(
-                  "Delivery terms",
-                  "Estimated delivery is 2–5 days to a pickup point or by courier. Final fees are confirmed with the seller before payment.",
+                  t("shp.delivery_terms"),
+                  t("shp.delivery_terms_body"),
                 )
               }
             >
               <View style={styles.deliveryTopRow}>
-                <Text style={styles.deliveryDays}>2–5 days</Text>
+                <Text style={styles.deliveryDays}>{t("shp.delivery_days")}</Text>
                 <View style={styles.deliveryTerms}>
-                  <Text style={styles.deliveryTermsText}>Full Terms</Text>
+                  <Text style={styles.deliveryTermsText}>{t("shp.full_terms")}</Text>
                   <ChevronRight size={16} />
                 </View>
               </View>
               <Text style={styles.deliverySub}>
-                To pickup point or by courier
+                {t("shp.delivery_sub")}
               </Text>
             </Pressable>
 
             {/* description */}
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>Description</Text>
+              <Text style={styles.cardTitle}>{t("shp.description")}</Text>
               <Text style={styles.descText}>
                 {product.description?.trim() ||
-                  "No description provided."}
+                  t("shp.no_description")}
               </Text>
             </View>
 
@@ -360,7 +363,7 @@ export default function SecondhandProductScreen() {
                 <View style={styles.sellerTextCol}>
                   <View style={styles.sellerNameRow}>
                     <Text style={styles.sellerName} numberOfLines={1}>
-                      {seller?.name ?? "Hybreed seller"}
+                      {seller?.name ?? t("shp.seller_fallback")}
                     </Text>
                     {seller?.is_premium ? <VerifiedBadge size={16} /> : null}
                   </View>
@@ -370,12 +373,12 @@ export default function SecondhandProductScreen() {
                       <Text style={styles.ratingText}>{rating}</Text>
                       {reviews != null && (
                         <Text style={styles.reviewsText}>
-                          · {reviews} reviews
+                          · {t("pdp.review_count", { count: reviews })}
                         </Text>
                       )}
                     </View>
                   ) : (
-                    <Text style={styles.sellerSub}>Individual seller</Text>
+                    <Text style={styles.sellerSub}>{t("shp.individual_seller")}</Text>
                   )}
                 </View>
               </View>
@@ -385,7 +388,7 @@ export default function SecondhandProductScreen() {
             {sellerListings.length > 0 && (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>
-                  Other listings from {seller?.name ?? "this seller"}
+                  {t("shp.other_listings", { name: seller?.name ?? t("shp.this_seller") })}
                 </Text>
                 <ScrollView
                   horizontal
@@ -405,9 +408,9 @@ export default function SecondhandProductScreen() {
               onPress={() => router.push("/catalog/secondhand/sell" as never)}
             >
               <View style={styles.promoText}>
-                <Text style={styles.promoTitle}>Sell on Second Hand</Text>
+                <Text style={styles.promoTitle}>{t("shp.sell_promo")}</Text>
                 <Text style={styles.promoSub}>
-                  Give your pre-loved items a second life
+                  {t("sh.sell_ad_sub")}
                 </Text>
               </View>
               <View style={styles.promoImgWrap}>
@@ -422,7 +425,7 @@ export default function SecondhandProductScreen() {
             {/* suggestions */}
             {suggestions.length > 0 && (
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>You might also like</Text>
+                <Text style={styles.cardTitle}>{t("shp.also_like")}</Text>
                 <View style={styles.suggestGrid}>
                   {suggestions.slice(0, 6).map(p => (
                     <MiniCard key={p.id} p={p} width={miniW} />

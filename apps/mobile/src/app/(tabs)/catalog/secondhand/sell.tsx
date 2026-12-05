@@ -21,6 +21,7 @@ import {
 } from "react-native-reanimated";
 import Svg, { Path, Polyline } from "react-native-svg";
 import { CssGradient } from "../../../../components/CssGradient";
+import { useT, type TranslationKey } from "../../../../lib/i18n";
 
 const C = {
   bg: "#F5F5F7",
@@ -97,23 +98,11 @@ const CheckIcon = () => (
   </Svg>
 );
 
-const FAQS = [
-  {
-    q: "Is listing an item free?",
-    a: "Yes — listing a secondhand item is free. If a service fee ever applies, you'll see it clearly before your listing goes live.",
-  },
-  {
-    q: "How do I get paid?",
-    a: "You and the buyer agree on payment — cash on meetup, MTN Mobile Money, or Orange Money.",
-  },
-  {
-    q: "What can I sell?",
-    a: "Most pre-loved items in usable condition — phones, fashion, furniture, appliances and more. Items must be genuinely yours and match your description.",
-  },
-  {
-    q: "How do I sell faster?",
-    a: "Clear photos in good light, an honest condition, and a fair price — well-priced items typically find buyers within days.",
-  },
+const FAQS: { q: TranslationKey; a: TranslationKey }[] = [
+  { q: "sell.faq1_q", a: "sell.faq1_a" },
+  { q: "sell.faq2_q", a: "sell.faq2_a" },
+  { q: "sell.faq3_q", a: "sell.faq3_a" },
+  { q: "sell.faq4_q", a: "sell.faq4_a" },
 ];
 
 const FaqItem = ({ q, a }: { q: string; a: string }) => {
@@ -130,6 +119,7 @@ const FaqItem = ({ q, a }: { q: string; a: string }) => {
 };
 
 export default function SecondhandSell() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const faqY = useRef(0);
@@ -169,7 +159,7 @@ export default function SecondhandSell() {
             stops={BRAND_GRADIENT.stops}
           />
           <Text style={styles.heroSub}>
-            The easiest way to sell the things you no longer need
+            {t("sell.hero_sub")}
           </Text>
 
           {/* hero image sits directly on top of the card inside the gradient;
@@ -188,38 +178,38 @@ export default function SecondhandSell() {
           </View>
           <View style={[styles.card, styles.heroCard]}>
             <Text style={[styles.cardTitle, styles.heroCardText, { fontSize: 20 }]}>
-              Turn unused items into cash
+              {t("sell.hero_title")}
             </Text>
             <Text style={[styles.cardBody, styles.heroCardText]}>
-              Snap photos, set your price, reach buyers across Cameroon.
+              {t("sell.hero_body")}
             </Text>
             <View style={[styles.tickRow, styles.heroTickRow]}>
               <CheckIcon />
               <Text style={[styles.tickText, styles.heroTickText]}>
-                Free to list — you set the terms
+                {t("sell.hero_tick")}
               </Text>
             </View>
           </View>
         </View>
 
         <View style={[styles.card, styles.heroCard, styles.workCard]}>
-          <Text style={styles.cardTitle}>How selling works</Text>
+          <Text style={styles.cardTitle}>{t("sell.how_title")}</Text>
           <View style={styles.stepRow}>
             <StepIcon n={1} />
             <Text style={styles.stepText}>
-              Photograph your item in good light and describe its condition
+              {t("sell.step1")}
             </Text>
           </View>
           <View style={styles.stepRow}>
             <StepIcon n={2} />
             <Text style={styles.stepText}>
-              Set a fair price — buyers can also send you offers
+              {t("sell.step2")}
             </Text>
           </View>
           <View style={styles.stepRow}>
             <StepIcon n={3} />
             <Text style={styles.stepText}>
-              Agree the deal, meet or arrange delivery, get paid
+              {t("sell.step3")}
             </Text>
           </View>
           <Pressable
@@ -228,7 +218,7 @@ export default function SecondhandSell() {
               scrollRef.current?.scrollTo({ y: faqY.current, animated: true })
             }
           >
-            <Text style={styles.learnBtnText}>Learn more</Text>
+            <Text style={styles.learnBtnText}>{t("sell.learn_more")}</Text>
           </Pressable>
         </View>
 
@@ -238,9 +228,9 @@ export default function SecondhandSell() {
             faqY.current = e.nativeEvent.layout.y;
           }}
         >
-          <Text style={styles.cardTitle}>FAQ</Text>
+          <Text style={styles.cardTitle}>{t("sell.faq")}</Text>
           {FAQS.map(f => (
-            <FaqItem key={f.q} q={f.q} a={f.a} />
+            <FaqItem key={f.q} q={t(f.q)} a={t(f.a)} />
           ))}
         </View>
       </AnimatedScroll>
@@ -251,7 +241,7 @@ export default function SecondhandSell() {
           style={styles.listBtn}
           onPress={() => router.push("/become-seller" as never)}
         >
-          <Text style={styles.listBtnText}>List an item</Text>
+          <Text style={styles.listBtnText}>{t("sell.list_item")}</Text>
         </Pressable>
       </View>
 
@@ -278,7 +268,7 @@ export default function SecondhandSell() {
           <BackIcon />
         </Pressable>
         <View style={styles.navCenter} pointerEvents="none">
-          <Text style={styles.navTitle}>Resale</Text>
+          <Text style={styles.navTitle}>{t("sell.nav_title")}</Text>
         </View>
       </View>
     </View>

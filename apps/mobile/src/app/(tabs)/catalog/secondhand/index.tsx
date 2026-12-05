@@ -23,6 +23,7 @@ import {
 } from "react-native-reanimated";
 import Svg, { Polyline } from "react-native-svg";
 import { MobileProductCard } from "../../../../components/MobileProductCard";
+import { useT } from "../../../../lib/i18n";
 import { SellPromoCard } from "../../../../components/SellPromoCard";
 import { SkeletonBox } from "../../../../components/Skeleton";
 
@@ -52,6 +53,7 @@ const BackIcon = () => (
 );
 
 export default function SecondhandScreen() {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -173,8 +175,8 @@ export default function SecondhandScreen() {
     <SellPromoCard
       key="sell-ad"
       width={cardW}
-      title="Sell Second Hand"
-      subtitle="Give your pre-loved items a second life"
+      title={t("sh.sell_ad_title")}
+      subtitle={t("sh.sell_ad_sub")}
       onPress={() => router.push("/catalog/secondhand/sell" as never)}
     />
   );
@@ -194,7 +196,7 @@ export default function SecondhandScreen() {
           style={[styles.titleRow, { top: insets.top + 4 }, titleAnim]}
           pointerEvents="none"
         >
-          <Text style={styles.headerTitle}>Second Hand</Text>
+          <Text style={styles.headerTitle}>{t("sh.header")}</Text>
         </AnimatedView>
 
         <AnimatedView style={[styles.searchPos, searchAnim]}>
@@ -209,7 +211,7 @@ export default function SecondhandScreen() {
               style={styles.searchInput}
               value={query}
               onChangeText={setQuery}
-              placeholder="Search second hand"
+              placeholder={t("sh.search_placeholder")}
               placeholderTextColor={theme.colors.textTertiary}
               autoCapitalize="none"
               returnKeyType="search"
@@ -251,7 +253,7 @@ export default function SecondhandScreen() {
                   catId == null && styles.catPillTextActive,
                 ]}
               >
-                All
+                {t("cart.all")}
               </Text>
             </Pressable>
             {cats.map(c => {
@@ -276,7 +278,7 @@ export default function SecondhandScreen() {
           </ScrollView>
         )}
 
-        <Text style={styles.heading}>Selected For You</Text>
+        <Text style={styles.heading}>{t("sh.selected_for_you")}</Text>
         {loading ? (
           <View style={styles.grid}>
             {[0, 1, 2, 3].map(i => (
@@ -300,13 +302,13 @@ export default function SecondhandScreen() {
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>
               {items.length === 0
-                ? "No second hand items yet"
-                : "Nothing matches your search"}
+                ? t("sh.empty_none")
+                : t("sh.empty_search")}
             </Text>
             <Text style={styles.emptySub}>
               {items.length === 0
-                ? "Used items listed by sellers will appear here."
-                : "Try a different keyword or category."}
+                ? t("sh.empty_none_sub")
+                : t("sh.empty_search_sub")}
             </Text>
           </View>
         ) : (
@@ -336,7 +338,7 @@ export default function SecondhandScreen() {
             style={styles.sellCta}
             onPress={() => router.push("/catalog/secondhand/sell" as never)}
           >
-            <Text style={styles.sellCtaText}>Sell An Item</Text>
+            <Text style={styles.sellCtaText}>{t("sh.sell_cta")}</Text>
           </Pressable>
         </View>
         <Pressable
@@ -345,7 +347,7 @@ export default function SecondhandScreen() {
           onPress={() =>
             Linking.openURL(
               `https://wa.me/237654146237?text=${encodeURIComponent(
-                "Hi! I need help on Hybreed.",
+                t("sh.wa_support"),
               )}`,
             )
           }
