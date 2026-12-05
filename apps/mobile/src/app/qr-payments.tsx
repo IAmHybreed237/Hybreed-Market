@@ -50,6 +50,7 @@ import {
   type Offer,
 } from "../lib/data";
 import { getAuthToken } from "../lib/api";
+import { gt, languageTag, useT, type TranslationKey } from "../lib/i18n";
 import { WhatsAppGate } from "../components/WhatsAppGate";
 
 const BLUE = "#2563EB";
@@ -59,10 +60,10 @@ const PANEL_EXPANDED = 400;
 const ACTION_LINE_H = 26;
 
 const QR_ACTIONS = [
-  { icon: "cart-outline", text: "Pay for items" },
-  { icon: "storefront-outline", text: "Pay a seller" },
-  { icon: "account-multiple-outline", text: "Pay friends" },
-  { icon: "qrcode-scan", text: "Scan any QR" },
+  { icon: "cart-outline", text: "qr.action_items" },
+  { icon: "storefront-outline", text: "qr.action_seller" },
+  { icon: "account-multiple-outline", text: "qr.action_friends" },
+  { icon: "qrcode-scan", text: "qr.action_scan" },
 ] as const;
 
 const ACTION_COUNT = QR_ACTIONS.length;
@@ -132,6 +133,7 @@ const Corner = ({ position }: { position: keyof typeof cornerPos }) => (
 );
 
 export default function QrPaymentsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const PANEL_FULL = winH - insets.top - 134;
@@ -415,7 +417,7 @@ export default function QrPaymentsScreen() {
 
     const parsed = parsePayQr(data);
     if (!parsed) {
-      setToast("Not a Hybreed payment QR");
+      setToast(gt("qr.not_hybreed"));
       return;
     }
     const res = await lookupWalletRecipient(parsed);
@@ -433,7 +435,7 @@ export default function QrPaymentsScreen() {
       setOfferCart({});
       setSellerOffers(null);
     } else {
-      setToast(res ? "Recipient not found" : "Lookup failed - try again");
+      setToast(res ? gt("qr.recipient_not_found") : gt("qr.lookup_failed"));
       setTimeout(() => {
         if (lastScan.current === data) lastScan.current = "";
       }, 2500);
@@ -486,7 +488,7 @@ export default function QrPaymentsScreen() {
     if (sellerOffers != null) return;
     const region = await getRegion();
     if (!region) {
-      setToast("Could not load products");
+      setToast(gt("qr.load_products_fail"));
       setPayMode("choose");
       return;
     }
@@ -513,7 +515,7 @@ export default function QrPaymentsScreen() {
         if (s) setBalance(s.balance);
       });
     } else {
-      setToast(res.error ?? "Purchase failed");
+      setToast(res.error ?? gt("qr.purchase_failed"));
     }
   };
 
@@ -521,7 +523,7 @@ export default function QrPaymentsScreen() {
     if (!payTarget) return;
     const value = Math.floor(Number(amount.replace(/\D/g, "")));
     if (!value || value <= 0) {
-      setToast("Enter a valid amount");
+      setToast(gt("qr.invalid_amount"));
       return;
     }
     setPaying(true);
@@ -538,7 +540,7 @@ export default function QrPaymentsScreen() {
         if (s) setBalance(s.balance);
       });
     } else {
-      setToast(res.message ?? "Transfer failed");
+      setToast(res.message ?? gt("qr.transfer_failed"));
     }
   };
 
@@ -548,11 +550,11 @@ export default function QrPaymentsScreen() {
       quality: 1,
     });
     if (res.canceled || !res.assets?.[0]?.uri) return;
-    setToast("Scanning QR from photos is not supported yet");
+    setToast(gt("qr.gallery_unsupported"));
   };
 
   const payPayload = `hbpay:c:${customer?.id ?? "demo-user"}`;
-  const displayName = customer ? getCustomerName(customer) : "Hybreed user";
+  const displayName = customer ? getCustomerName(customer) : gt("qr.user_fallback");
 
   const amountNum = Math.floor(Number(amount.replace(/\D/g, "")) || 0);
   const insufficient = balance != null && amountNum > balance;
@@ -567,11 +569,11 @@ export default function QrPaymentsScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/wallet"))}
           hitSlop={8}
           style={styles.headerBtn}
-          accessibilityLabel="Back"
+          accessibilityLabel={t("shared.back")}
         >
           <MaterialCommunityIcons name="chevron-left" size={30} color="#fff" />
         </Pressable>
-        <Text style={styles.headerTitle}>QR payments</Text>
+        <Text style={styles.headerTitle}>{t("qr.title")}</Text>
         <View style={styles.headerBtn} />
       </View>
 
@@ -609,10 +611,10 @@ export default function QrPaymentsScreen() {
             <View style={styles.permissionBox}>
               <MaterialCommunityIcons name="camera-off-outline" size={44} color="#8A8A96" />
               <Text style={styles.permissionText}>
-                Camera access is needed to scan payment QR codes
+                {t("qr.camera_needed")}
               </Text>
               <Pressable style={styles.permissionBtn} onPress={requestPermission}>
-                <Text style={styles.permissionBtnText}>Allow camera</Text>
+                <Text style={styles.permissionBtnText}>{t("qr.allow_camera")}</Text>
               </Pressable>
             </View>
           )
@@ -660,13 +662,13 @@ export default function QrPaymentsScreen() {
             );
           })()}
         <View style={styles.scanHint} pointerEvents="none">
-          <Text style={styles.scanHintText}>Point your camera at the QR code</Text>
+          <Text style={styles.scanHintText}>{t("qr.scan_hint")}</Text>
         </View>
       </View>
 
       {/* scan controls */}
       <View style={styles.controls}>
-        <Pressable style={styles.controlBtn} onPress={onPickImage} accessibilityLabel="Choose from gallery">
+        <Pressable style={styles.controlBtn} onPress={onPickImage} accessibilityLabel={t("qr.gallery")}>
           <MaterialCommunityIcons name="image-outline" size={26} color="#fff" />
         </Pressable>
         {(() => {
@@ -675,7 +677,7 @@ export default function QrPaymentsScreen() {
           const line = (a: (typeof QR_ACTIONS)[number]) => (
             <View style={styles.actionLine} key={a.text}>
               <MaterialCommunityIcons name={a.icon} size={18} color={GREEN} />
-              <Text style={styles.actionText}>{a.text}</Text>
+              <Text style={styles.actionText}>{t(a.text)}</Text>
             </View>
           );
           return (
@@ -692,7 +694,7 @@ export default function QrPaymentsScreen() {
         <Pressable
           style={styles.controlBtn}
           onPress={() => setTorch(t => !t)}
-          accessibilityLabel="Flashlight"
+          accessibilityLabel={t("qr.flashlight")}
         >
           <MaterialCommunityIcons
             name={torch ? "flashlight" : "flashlight-off"}
@@ -727,17 +729,16 @@ export default function QrPaymentsScreen() {
       >
         <View style={styles.panelInner} {...panResponder.panHandlers}>
           <View style={styles.handle} />
-          <Text style={styles.panelTitle}>Generate QR code</Text>
+          <Text style={styles.panelTitle}>{t("qr.generate")}</Text>
           <Text style={styles.panelSub}>
-            Share this code to get paid — the amount is charged from the
-            payer’s Hybreed Wallet or linked payment method
+            {t("qr.generate_sub")}
           </Text>
           <View style={styles.qrCard} pointerEvents="none">
             <QRCode value={payPayload} size={180} />
             <Text style={styles.qrName} numberOfLines={1}>
               {displayName}
             </Text>
-            <Text style={styles.qrHint}>Scan to pay me with Hybreed Wallet</Text>
+            <Text style={styles.qrHint}>{t("qr.scan_to_pay")}</Text>
           </View>
         </View>
       </ReanimatedView>
@@ -758,16 +759,14 @@ export default function QrPaymentsScreen() {
                   <MaterialCommunityIcons name="check" size={34} color="#fff" />
                 </View>
                 <Text style={styles.sheetTitle}>
-                  {paid.held ? "Order placed" : "Payment sent"}
+                  {paid.held ? t("qr.order_placed") : t("qr.payment_sent")}
                 </Text>
                 <Text style={styles.sheetSub}>
-                  {paid.amount.toLocaleString("en-US")} XAF to {paid.name}
-                  {paid.held
-                    ? " — held safely until you confirm you received the items"
-                    : ""}
+                  {t("qr.sent_to", { amount: paid.amount.toLocaleString(languageTag()), name: paid.name })}
+                  {paid.held ? t("qr.held_suffix") : ""}
                 </Text>
                 <Pressable style={styles.payBtn} onPress={closePay}>
-                  <Text style={styles.payBtnText}>Done</Text>
+                  <Text style={styles.payBtnText}>{t("shared.done")}</Text>
                 </Pressable>
               </>
             ) : payTarget ? (
@@ -783,16 +782,16 @@ export default function QrPaymentsScreen() {
                       <Text style={styles.payName} numberOfLines={1}>
                         {payTarget.name}
                       </Text>
-                      <Text style={styles.payKind}>Seller</Text>
+                      <Text style={styles.payKind}>{t("qr.seller_label")}</Text>
                     </View>
                   </View>
-                  <Text style={styles.modeTitle}>What are you paying for?</Text>
+                  <Text style={styles.modeTitle}>{t("qr.mode_title")}</Text>
                   <Pressable style={styles.modeCard} onPress={openProductMode}>
                     <MaterialCommunityIcons name="storefront-outline" size={26} color={BLUE} />
                     <View style={{ flex: 1, marginLeft: 12 }}>
-                      <Text style={styles.modeCardTitle}>Pay for a product</Text>
+                      <Text style={styles.modeCardTitle}>{t("qr.mode_product")}</Text>
                       <Text style={styles.modeCardSub}>
-                        Money is held safely until you confirm you got the item
+                        {t("qr.mode_product_sub")}
                       </Text>
                     </View>
                     <MaterialCommunityIcons name="chevron-right" size={22} color="#B4B4BE" />
@@ -803,9 +802,9 @@ export default function QrPaymentsScreen() {
                   >
                     <MaterialCommunityIcons name="cash-fast" size={26} color="#1F1F23" />
                     <View style={{ flex: 1, marginLeft: 12 }}>
-                      <Text style={styles.modeCardTitle}>Send money</Text>
+                      <Text style={styles.modeCardTitle}>{t("qr.mode_send")}</Text>
                       <Text style={styles.modeCardSub}>
-                        Direct transfer — Hybreed can't protect this payment
+                        {t("qr.mode_send_sub")}
                       </Text>
                     </View>
                     <MaterialCommunityIcons name="chevron-right" size={22} color="#B4B4BE" />
@@ -821,7 +820,7 @@ export default function QrPaymentsScreen() {
                       <Text style={styles.payName} numberOfLines={1}>
                         {payTarget.name}
                       </Text>
-                      <Text style={styles.payKind}>Pick items to buy</Text>
+                      <Text style={styles.payKind}>{t("qr.pick_items")}</Text>
                     </View>
                   </View>
                   {sellerOffers == null ? (
@@ -830,7 +829,7 @@ export default function QrPaymentsScreen() {
                     </View>
                   ) : sellerOffers.length === 0 ? (
                     <Text style={styles.modeCardSub}>
-                      This seller has no products to buy right now.
+                      {t("qr.no_products")}
                     </Text>
                   ) : (
                     <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
@@ -852,11 +851,11 @@ export default function QrPaymentsScreen() {
                             />
                             <View style={{ flex: 1, marginLeft: 10 }}>
                               <Text style={styles.offerName} numberOfLines={1}>
-                                {o.product?.title ?? "Item"}
+                                {o.product?.title ?? t("qr.item_fallback")}
                               </Text>
                               <Text style={styles.offerPrice}>
                                 {price != null
-                                  ? `${price.toLocaleString("en-US")} XAF`
+                                  ? `${price.toLocaleString(languageTag())} XAF`
                                   : "—"}
                               </Text>
                             </View>
@@ -891,13 +890,13 @@ export default function QrPaymentsScreen() {
                       <ActivityIndicator color="#fff" />
                     ) : (
                       <Text style={styles.payBtnText}>
-                        Pay {offerCartTotal ? `${offerCartTotal.toLocaleString("en-US")} XAF` : ""}
+                        {t("qr.pay_amount", { amount: offerCartTotal ? `${offerCartTotal.toLocaleString(languageTag())} XAF` : "" })}
                       </Text>
                     )}
                   </Pressable>
                   {offerCartCount > 0 ? (
                     <Text style={styles.balanceText}>
-                      Held safely until you confirm you received the items
+                      {t("qr.held_note")}
                     </Text>
                   ) : null}
                 </>
@@ -919,17 +918,16 @@ export default function QrPaymentsScreen() {
                       {payTarget.name}
                     </Text>
                     <Text style={styles.payKind}>
-                      {payTarget.kind === "seller" ? "Seller" : "Hybreed user"}
+                      {payTarget.kind === "seller" ? t("qr.seller_label") : t("qr.user_fallback")}
                     </Text>
                   </View>
                 </View>
                 {payTarget.kind === "seller" ? (
                   <Text style={styles.warnText}>
-                    Direct payment — Hybreed can't protect this money. The
-                    seller receives it right away.
+                    {t("qr.direct_warning")}
                   </Text>
                 ) : null}
-                <Text style={styles.amountLabel}>Amount (XAF)</Text>
+                <Text style={styles.amountLabel}>{t("qr.amount_label")}</Text>
                 <TextInput
                   style={styles.amountInput}
                   keyboardType="numeric"
@@ -940,8 +938,8 @@ export default function QrPaymentsScreen() {
                 />
                 {balance != null ? (
                   <Text style={styles.balanceText}>
-                    Balance: {balance.toLocaleString("en-US")} XAF
-                    {insufficient ? " - insufficient" : ""}
+                    {t("qr.balance", { amount: balance.toLocaleString(languageTag()) })}
+                    {insufficient ? t("qr.insufficient") : ""}
                   </Text>
                 ) : (
                   <SkeletonBox
@@ -957,7 +955,7 @@ export default function QrPaymentsScreen() {
                     <ActivityIndicator color="#fff" />
                   ) : (
                     <Text style={styles.payBtnText}>
-                      Pay {amountNum ? `${amountNum.toLocaleString("en-US")} XAF` : ""}
+                      {t("qr.pay_amount", { amount: amountNum ? `${amountNum.toLocaleString(languageTag())} XAF` : "" })}
                     </Text>
                   )}
                 </Pressable>
@@ -977,7 +975,7 @@ export default function QrPaymentsScreen() {
       {gateOpen && (
         <WhatsAppGate
           visible
-          reason="QR payments move money in and out of your wallet - sign in to use them."
+          reason={t("qr.gate_reason")}
           onClose={() => {
             setGateOpen(false);
             if (router.canGoBack()) router.back();

@@ -27,6 +27,7 @@ import { CssGradient } from "../components/CssGradient";
 import { SkeletonBox } from "../components/Skeleton";
 import { ICONS as TAB_ICONS } from "../components/WebTabBar";
 import { useCart } from "../lib/cart";
+import { gt, languageTag, useT, type TranslationKey } from "../lib/i18n";
 import { getAuthToken } from "../lib/api";
 import { WhatsAppGate } from "../components/WhatsAppGate";
 import {
@@ -60,17 +61,17 @@ const HERO_TO = "#1D4ED8";
 const MAX_OUTSTANDING_XAF = 150_000;
 
 const thin = (n: number) =>
-  `${Math.round(n).toLocaleString("en-US").replace(/,/g, " ")}`;
+  `${Math.round(n).toLocaleString(languageTag()).replace(/,/g, " ")}`;
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
+  new Date(iso).toLocaleDateString(languageTag(), {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
 
 const fmtShort = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
+  new Date(iso).toLocaleDateString(languageTag(), {
     day: "numeric",
     month: "short",
   });
@@ -353,8 +354,8 @@ const PlanSheet = ({
     setBusy("wallet");
     const res = await payInstallmentWithWallet(plan.id, next.part_number);
     setBusy(null);
-    if (!res.ok) return showToast(res.message || "Wallet payment failed");
-    showToast("Installment paid");
+    if (!res.ok) return showToast(res.message || gt("inst.toast_wallet_fail"));
+    showToast(gt("inst.toast_paid"));
     onChanged();
   };
 
@@ -364,7 +365,7 @@ const PlanSheet = ({
     const res = await createInstallmentMomoCharge(plan.id, next.part_number);
     setBusy(null);
     if (!res.ok || !res.authorization_url) {
-      return showToast(res.message || "Could not start MoMo payment");
+      return showToast(res.message || gt("inst.toast_momo_fail"));
     }
     Linking.openURL(res.authorization_url);
   };
@@ -373,8 +374,8 @@ const PlanSheet = ({
     setBusy("pause");
     const res = await pauseInstallmentPlan(plan.id);
     setBusy(null);
-    if (!res.ok) return showToast(res.message || "Pause failed");
-    showToast("Plan paused for 14 days");
+    if (!res.ok) return showToast(res.message || gt("inst.toast_pause_fail"));
+    showToast(gt("inst.toast_paused"));
     onChanged();
   };
 
@@ -382,18 +383,18 @@ const PlanSheet = ({
     setBusy("cancel");
     const res = await cancelInstallmentPlan(plan.id);
     setBusy(null);
-    if (!res.ok) return showToast(res.message || "Cancel failed");
+    if (!res.ok) return showToast(res.message || gt("inst.toast_cancel_fail"));
     showToast(
       res.refund
-        ? `Cancelled - ${thin(res.refund)} XAF refunded to your wallet`
-        : "Plan cancelled",
+        ? gt("inst.toast_refunded", { amount: thin(res.refund) })
+        : gt("inst.toast_cancelled"),
     );
     onChanged();
     onClose();
   };
 
   return (
-    <Sheet visible onClose={onClose} title="Plan details">
+    <Sheet visible onClose={onClose} title={gt("inst.plan_details")}>
       <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         {toast ? (
           <View style={styles.toastBox}>
@@ -414,12 +415,12 @@ const PlanSheet = ({
           )}
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.planTitle} numberOfLines={1}>
-              {items[0]?.title ?? "Pay Small Small plan"}
-              {items.length > 1 ? ` +${items.length - 1} more` : ""}
+              {items[0]?.title ?? gt("inst.plan_fallback")}
+              {items.length > 1 ? gt("inst.more_suffix", { n: String(items.length - 1) }) : ""}
             </Text>
             <Text style={styles.planSub}>
               {plan.parts_count} parts · every {plan.interval_days} days
-              {paused ? " · paused" : ""}
+              {paused ? gt("inst.paused_suffix") : ""}
             </Text>
           </View>
         </View>
@@ -436,7 +437,7 @@ const PlanSheet = ({
               marginTop: 6,
             }}
           >
-            <Text style={{ fontSize: 13, color: MUTED2 }}>{pct}% paid</Text>
+            <Text style={{ fontSize: 13, color: MUTED2 }}>{gt("inst.pct_paid", { pct: String(pct) })}</Text>
             <Text style={{ fontSize: 13, fontWeight: "500", color: TEXT }}>
               {thin(paid)} / {thin(total)} XAF
             </Text>
@@ -447,11 +448,11 @@ const PlanSheet = ({
         {next ? (
           <View style={[styles.nextBox, { backgroundColor: INSET }]}>
             <Text style={{ fontSize: 15, fontWeight: "500", color: TEXT }}>
-              Part {next.part_number} of {plan.parts_count}
+              {gt("inst.part_of", { n: String(next.part_number), count: String(plan.parts_count) })}
             </Text>
             <Text style={{ fontSize: 13, color: MUTED2, marginTop: 2 }}>
-              {thin(num(next.amount))} XAF · due {fmtShort(next.due_at)}
-              {isOverdue(next) ? " (overdue)" : ""}
+              {thin(num(next.amount))} XAF · {gt("inst.due_on", { date: fmtShort(next.due_at) })}
+              {isOverdue(next) ? gt("inst.overdue_suffix") : ""}
             </Text>
             <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
               <Pressable
@@ -473,7 +474,7 @@ const PlanSheet = ({
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
                   <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }}>
-                    Pay with Wallet
+                    {gt("inst.pay_wallet")}
                   </Text>
                 )}
               </Pressable>
@@ -492,14 +493,14 @@ const PlanSheet = ({
                   <ActivityIndicator color={BRAND} size="small" />
                 ) : (
                   <Text style={{ color: TEXT, fontSize: 14, fontWeight: "600" }}>
-                    Pay with MoMo
+                    {gt("inst.pay_momo")}
                   </Text>
                 )}
               </Pressable>
             </View>
             {walletBalance != null && walletBalance < num(next.amount) ? (
               <Text style={{ fontSize: 12, color: "#B45309", marginTop: 8 }}>
-                Wallet balance too low - top up or pay via MoMo.
+                {gt("inst.wallet_low")}
               </Text>
             ) : null}
           </View>
@@ -508,7 +509,7 @@ const PlanSheet = ({
         {/* schedule */}
         <View style={{ marginTop: 16 }}>
           <Text style={{ fontSize: 14, fontWeight: "600", color: TEXT, marginBottom: 4 }}>
-            Schedule
+            {gt("inst.schedule")}
           </Text>
           {payments.map((p) => (
             <View
@@ -516,7 +517,7 @@ const PlanSheet = ({
               style={[styles.schedRow, { borderBottomColor: LINE }]}
             >
               <Text style={{ fontSize: 14, color: TEXT }}>
-                Part {p.part_number} · {thin(num(p.amount))} XAF
+                {gt("inst.part_line", { n: String(p.part_number) })} · {thin(num(p.amount))} XAF
               </Text>
               <Text
                 style={{
@@ -530,14 +531,14 @@ const PlanSheet = ({
                 }}
               >
                 {p.status === "paid"
-                  ? "Paid"
+                  ? gt("inst.paid")
                   : p.status === "void"
-                    ? "Cancelled"
+                    ? gt("inst.cancelled")
                     : p.status === "failed"
-                      ? "Failed"
+                      ? gt("inst.failed")
                       : isOverdue(p)
-                        ? "Overdue"
-                        : "Pending"}
+                        ? gt("inst.overdue")
+                        : gt("inst.pending")}
                 {p.method === "notchpay"
                   ? " · MoMo"
                   : p.method
@@ -560,7 +561,7 @@ const PlanSheet = ({
               ]}
             >
               <Text style={{ fontSize: 13, fontWeight: "600", color: TEXT }}>
-                Pause 14 days
+                {gt("inst.pause_btn")}
               </Text>
             </Pressable>
           ) : null}
@@ -578,7 +579,7 @@ const PlanSheet = ({
               ]}
             >
               <Text style={{ fontSize: 13, fontWeight: "600", color: "#B91C1C" }}>
-                Cancel plan
+                {gt("inst.cancel_btn")}
               </Text>
             </Pressable>
           ) : null}
@@ -635,11 +636,11 @@ const PlanListSheet = ({
               )}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.listTitle} numberOfLines={1}>
-                  {items[0]?.title ?? "Plan"}
+                  {items[0]?.title ?? gt("inst.plan_short")}
                   {items.length > 1 ? ` +${items.length - 1}` : ""}
                 </Text>
                 <Text style={{ fontSize: 13, color: MUTED2 }}>
-                  {thin(total)} XAF · {p.parts_count} parts
+                  {thin(total)} XAF · {gt("inst.parts_count", { count: String(p.parts_count) })}
                 </Text>
               </View>
               <Text
@@ -657,10 +658,10 @@ const PlanListSheet = ({
                 {p.status === "active"
                   ? `${Math.round((paid / (total || 1)) * 100)}%`
                   : p.status === "completed"
-                    ? "Done"
+                    ? gt("inst.done")
                     : p.status === "cancelled"
-                      ? "Cancelled"
-                      : "Expired"}
+                      ? gt("inst.cancelled")
+                      : gt("inst.expired")}
               </Text>
               <Chevron size={18} />
             </Pressable>
@@ -672,26 +673,26 @@ const PlanListSheet = ({
 );
 
 /* ---------- FAQ / docs ---------- */
-const FAQS: { q: string; a: string }[] = [
+const FAQS: { q: TranslationKey; a: TranslationKey }[] = [
   {
-    q: "How does Pay Small Small work?",
-    a: "At checkout, choose Pay Small Small on an eligible item and pick how many parts to split it into. You pay the first part right away and the item is reserved for you. It ships once every part is paid.",
+    q: "inst.faq1_q",
+    a: "inst.faq1_a",
   },
   {
-    q: "How do I pay each part?",
-    a: "Each installment can be paid with your Hybreed Wallet or Mobile Money (MoMo) - you choose each time. We remind you before every due date.",
+    q: "inst.faq2_q",
+    a: "inst.faq2_a",
   },
   {
-    q: "What are the limits?",
-    a: `You can have up to 3 active plans and ${thin(MAX_OUTSTANDING_XAF)} XAF total outstanding at a time.`,
+    q: "inst.faq3_q",
+    a: "inst.faq3_a",
   },
   {
-    q: "What happens if I cancel?",
-    a: "You get back everything you paid minus a cancellation fee that covers the seller's costs and platform processing. The fee grows slightly the more parts you have already paid, and you have a 3-day grace period on overdue payments before a plan can expire.",
+    q: "inst.faq4_q",
+    a: "inst.faq4_a",
   },
   {
-    q: "Can I pause a plan?",
-    a: "Yes - you can pause an active plan for 14 days from its detail sheet. Payments resume after the pause.",
+    q: "inst.faq5_q",
+    a: "inst.faq5_a",
   },
 ];
 
@@ -712,18 +713,18 @@ const TextSheet = ({
 );
 
 /* ---------- FAQ sheet ---------- */
-const FAQ_POINTS: { icon: "split" | "pay" | "ship"; text: string }[] = [
+const FAQ_POINTS: { icon: "split" | "pay" | "ship"; text: TranslationKey }[] = [
   {
     icon: "split",
-    text: "Split the price of eligible items into small parts instead of paying everything at once.",
+    text: "inst.point_split",
   },
   {
     icon: "pay",
-    text: "Pay each part with your Hybreed Wallet or Mobile Money - you choose every time.",
+    text: "inst.point_pay",
   },
   {
     icon: "ship",
-    text: "Your item stays reserved for you and ships once the final part is paid.",
+    text: "inst.point_ship",
   },
 ];
 
@@ -767,7 +768,7 @@ const FaqSheet = ({
             { opacity: pressed ? 0.85 : 1 },
           ]}
         >
-          <Text style={faq.gotItText}>Got It</Text>
+          <Text style={faq.gotItText}>{gt("inst.got_it")}</Text>
         </Pressable>
       }
     >
@@ -782,7 +783,7 @@ const FaqSheet = ({
           onPress={onClose}
           hitSlop={8}
           style={faq.closeBtn}
-          accessibilityLabel="Close"
+          accessibilityLabel={gt("inst.close")}
         >
           <Svg width={14} height={14} viewBox="0 0 24 24">
             <Path
@@ -796,12 +797,12 @@ const FaqSheet = ({
         </Pressable>
         <View style={faq.cardBody}>
           <Text style={faq.heading}>
-            What does it mean to Pay In Installments
+            {gt("inst.heading")}
           </Text>
           {FAQ_POINTS.map((p) => (
             <View key={p.icon} style={faq.pointRow}>
               <PointIcon kind={p.icon} />
-              <Text style={faq.pointText}>{p.text}</Text>
+              <Text style={faq.pointText}>{gt(p.text)}</Text>
             </View>
           ))}
         </View>
@@ -821,7 +822,7 @@ const FaqSheet = ({
                   pressed && { backgroundColor: "rgba(255,255,255,0.5)" },
                 ]}
               >
-                <Text style={faq.accordionQ}>{f.q}</Text>
+                <Text style={faq.accordionQ}>{gt(f.q)}</Text>
                 <View
                   style={[
                     faq.chevronWrap,
@@ -831,7 +832,7 @@ const FaqSheet = ({
                   <Chevron size={18} />
                 </View>
               </Pressable>
-              {isOpen ? <Text style={faq.accordionA}>{f.a}</Text> : null}
+              {isOpen ? <Text style={faq.accordionA}>{f.a === "inst.faq3_a" ? gt(f.a, { max: thin(MAX_OUTSTANDING_XAF) }) : gt(f.a)}</Text> : null}
             </View>
           );
         })}
@@ -931,6 +932,7 @@ const TAB_ITEMS = [
 
 /* ---------- main screen ---------- */
 export default function InstallmentsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { itemCount } = useCart();
   const [plans, setPlans] = useState<InstallmentPlan[] | null>(null);
@@ -1022,9 +1024,9 @@ export default function InstallmentsScreen() {
       if (nextOverdue) {
         return {
           kind: "alert" as const,
-          title: `Payment overdue: ${amt} XAF`,
-          desc: "Pay now to keep your plan",
-          btn: "Pay now",
+          title: gt("inst.overdue_title", { amount: amt }),
+          desc: gt("inst.overdue_desc"),
+          btn: gt("inst.pay_now"),
           btnBg: DANGER,
           btnFg: "#fff",
           action: () => openPlan(nextPay.plan),
@@ -1032,9 +1034,9 @@ export default function InstallmentsScreen() {
       }
       return {
         kind: "clock" as const,
-        title: `Next payment: ${amt} XAF`,
-        desc: `Due on ${fmtDate(nextPay.pay.due_at)}`,
-        btn: "Pay now",
+        title: gt("inst.next_title", { amount: amt }),
+        desc: gt("inst.next_desc", { date: fmtDate(nextPay.pay.due_at) }),
+        btn: gt("inst.pay_now"),
         btnBg: BRAND,
         btnFg: "#fff",
         action: () => openPlan(nextPay.plan),
@@ -1043,9 +1045,9 @@ export default function InstallmentsScreen() {
     if (active.length > 0) {
       return {
         kind: "check" as const,
-        title: "No upcoming payments",
-        desc: "Pay Small Small. Your upcoming payment will appear here",
-        btn: "Shop Now",
+        title: gt("inst.no_upcoming"),
+        desc: gt("inst.no_upcoming_desc"),
+        btn: gt("inst.shop_now"),
         btnBg: INSET,
         btnFg: TEXT,
         action: () => router.push("/(tabs)"),
@@ -1053,9 +1055,9 @@ export default function InstallmentsScreen() {
     }
     return {
       kind: "info" as const,
-      title: "Pay Small Small isn't active yet",
-      desc: "Split eligible purchases into parts at checkout",
-      btn: "Start shopping",
+      title: gt("inst.inactive_title"),
+      desc: gt("inst.inactive_desc"),
+      btn: gt("inst.start_shopping"),
       btnBg: BRAND,
       btnFg: "#fff",
       action: () => router.push("/(tabs)/catalog"),
@@ -1063,9 +1065,9 @@ export default function InstallmentsScreen() {
   })();
 
   const historyStatus = (p: InstallmentPlan) => {
-    if (p.status === "completed") return { label: "Completed", color: GREEN };
-    if (p.status === "cancelled") return { label: "Cancelled", color: MUTED2 };
-    return { label: "Expired", color: AMBER };
+    if (p.status === "completed") return { label: gt("inst.completed"), color: GREEN };
+    if (p.status === "cancelled") return { label: gt("inst.cancelled"), color: MUTED2 };
+    return { label: gt("inst.expired"), color: AMBER };
   };
 
   const renderHistoryRow = (p: InstallmentPlan) => {
@@ -1092,10 +1094,10 @@ export default function InstallmentsScreen() {
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.historyTitle} numberOfLines={1}>
-            {items[0]?.title ?? "Pay Small Small plan"}
+            {items[0]?.title ?? t("inst.plan_fallback")}
           </Text>
           <Text style={{ fontSize: 14, color: MUTED, marginTop: 2 }}>
-            {paidCount} of {p.parts_count} payments
+            {t("inst.x_of_y", { paid: String(paidCount), count: String(p.parts_count) })}
           </Text>
         </View>
         <View style={{ alignItems: "flex-end" }}>
@@ -1157,7 +1159,7 @@ export default function InstallmentsScreen() {
               <Text style={styles.heroAmount}>{thin(MAX_OUTSTANDING_XAF)}</Text>
               <Text style={styles.heroCur}>XAF</Text>
             </View>
-            <Text style={styles.heroCaption}>Maximum Pay Small Small limit</Text>
+            <Text style={styles.heroCaption}>{t("inst.hero_caption")}</Text>
             <View style={{ height: 88 }} />
           </View>
 
@@ -1216,17 +1218,17 @@ export default function InstallmentsScreen() {
                   contentFit="contain"
                 />
               </View>
-              <Text style={styles.tileLabel}>Active plans</Text>
+              <Text style={styles.tileLabel}>{t("inst.active_plans")}</Text>
             </Pressable>
           </View>
 
           {/* D3 - history */}
           <View style={{ marginTop: 21, paddingHorizontal: 16 }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <Text style={styles.sectionTitle}>History</Text>
+              <Text style={styles.sectionTitle}>{t("inst.history")}</Text>
               {history.length > 0 ? (
                 <Pressable onPress={() => setSheet("history")} hitSlop={8}>
-                  <Text style={{ fontSize: 14, fontWeight: "500", color: BRAND }}>All</Text>
+                  <Text style={{ fontSize: 14, fontWeight: "500", color: BRAND }}>{t("inst.all")}</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -1260,7 +1262,7 @@ export default function InstallmentsScreen() {
                   contentFit="contain"
                 />
                 <Text style={styles.historyEmptyText}>
-                  Your Pay Small Small history will appear here
+                  {t("inst.history_empty")}
                 </Text>
               </View>
             ) : (
@@ -1273,19 +1275,19 @@ export default function InstallmentsScreen() {
           {/* D4 - more list */}
           <View style={{ marginTop: 21 }}>
             <Text style={[styles.sectionTitle, { paddingHorizontal: 16 }]}>
-              More
+              {t("inst.more")}
             </Text>
             <View style={{ marginTop: 12 }}>
               {(
                 [
-                  { label: "FAQ", icon: iconPaths.faq, onPress: () => setSheet("faq") },
+                  { label: "inst.faq" as TranslationKey, icon: iconPaths.faq, onPress: () => setSheet("faq") },
                   {
-                    label: "Support",
+                    label: "inst.support" as TranslationKey,
                     icon: iconPaths.support,
                     onPress: () =>
                       Linking.openURL("https://wa.me/237654146237"),
                   },
-                  { label: "Documents", icon: iconPaths.docs, onPress: () => setSheet("docs") },
+                  { label: "inst.documents" as TranslationKey, icon: iconPaths.docs, onPress: () => setSheet("docs") },
                 ] as const
               ).map((row, i) => (
                 <View key={row.label}>
@@ -1298,7 +1300,7 @@ export default function InstallmentsScreen() {
                     ]}
                   >
                     <OutlineIcon d={row.icon} />
-                    <Text style={styles.moreLabel}>{row.label}</Text>
+                    <Text style={styles.moreLabel}>{t(row.label)}</Text>
                     <Chevron size={20} />
                   </Pressable>
                 </View>
@@ -1384,36 +1386,31 @@ export default function InstallmentsScreen() {
       <PlanListSheet
         visible={sheet === "plans"}
         onClose={() => setSheet(null)}
-        title="Active plans"
+        title={t("inst.active_plans")}
         plans={active}
-        emptyText="No active plans - split an eligible purchase at checkout."
+        emptyText={t("inst.no_active")}
         onOpenPlan={openPlan}
       />
       <PlanListSheet
         visible={sheet === "history"}
         onClose={() => setSheet(null)}
-        title="History"
+        title={t("inst.history")}
         plans={history}
-        emptyText="No history yet."
+        emptyText={t("inst.no_history")}
         onOpenPlan={openPlan}
       />
       <FaqSheet visible={sheet === "faq"} onClose={() => setSheet(null)} />
-      <TextSheet visible={sheet === "docs"} onClose={() => setSheet(null)} title="Documents">
+      <TextSheet visible={sheet === "docs"} onClose={() => setSheet(null)} title={t("inst.documents")}>
         <Text style={styles.faqA}>
-          Pay Small Small is Hybreed’s installment plan. Items paid in parts stay
-          reserved for you and ship after the final part is paid. You can cancel
-          an active plan at any time - your refund is the total you paid minus a
-          cancellation fee that covers seller compensation and platform
-          processing. Overdue payments get a 3-day grace period before the plan
-          can expire.
+          {t("inst.docs_body1")}
         </Text>
         <Text style={[styles.faqA, { marginTop: 12 }]}>
-          Questions? Use Support to chat with our team on WhatsApp.
+          {t("inst.docs_body2")}
         </Text>
       </TextSheet>
       <WhatsAppGate
         visible={gateOpen}
-        reason="Pay Small Small is credit - it needs your name and WhatsApp number to open a plan."
+        reason={t("inst.gate_reason")}
         onClose={() => setGateOpen(false)}
         onDone={() => {
           setGateOpen(false);
