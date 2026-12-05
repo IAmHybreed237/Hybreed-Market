@@ -30,6 +30,7 @@ import Svg, {
 import { CssGradient } from "../../components/CssGradient";
 import { SkeletonBox } from "../../components/Skeleton";
 import { TopUpSheet } from "../../components/TopUpSheet";
+import { languageTag, useT, type TranslationKey } from "../../lib/i18n";
 import { RedeemSheet } from "../../components/RedeemSheet";
 import { WhatsAppGate } from "../../components/WhatsAppGate";
 import {
@@ -41,24 +42,12 @@ import {
 } from "../../lib/data";
 import { getAuthToken } from "../../lib/api";
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
 const shortDate = (iso: string) => {
   const d = new Date(iso);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return new Intl.DateTimeFormat(languageTag(), {
+    day: "numeric",
+    month: "short",
+  }).format(d);
 };
 
 const monthlySpend = (entries?: { amount: number; created_at: string }[]) => {
@@ -128,22 +117,22 @@ const tile = {
 
 const PROMOS = [
   {
-    t: "Escrow protection",
-    s: "Your money stays locked until you collect your order",
+    t: "wallet.promo1_t" as TranslationKey,
+    s: "wallet.promo1_s" as TranslationKey,
     bg: "#DBEAFE",
     fg: "#1E3A8A",
     art: "vault",
   },
   {
-    t: "Hybreed bonus points",
-    s: "Earn HB back on every order you place",
+    t: "wallet.promo2_t" as TranslationKey,
+    s: "wallet.promo2_s" as TranslationKey,
     bg: "#DCF3E6",
     fg: "#0F3D26",
     art: "points",
   },
   {
-    t: "Pay Small Small",
-    s: "Split eligible orders into easy parts",
+    t: "wallet.promo3_t" as TranslationKey,
+    s: "wallet.promo3_s" as TranslationKey,
     bg: "#FFF3E0",
     fg: "#3A2A12",
     art: "gauge",
@@ -175,9 +164,9 @@ const GiftBag = ({ w = 70, h = 50 }: { w?: number; h?: number }) => (
 );
 
 const DISCOUNT_MESSAGES = [
-  { l1: "Pay with wallet", l2: "earn", pill: "2× pts" },
-  { l1: "100 points", l2: "=", pill: "100 XAF" },
-  { l1: "First top-up", l2: "bonus", pill: "+1,000" },
+  { l1: "wallet.msg1_l1" as TranslationKey, l2: "wallet.msg1_l2" as TranslationKey, pill: "2× pts" },
+  { l1: "wallet.msg2_l1" as TranslationKey, l2: "=", pill: "100 XAF" },
+  { l1: "wallet.msg3_l1" as TranslationKey, l2: "wallet.msg3_l2" as TranslationKey, pill: "+1,000" },
 ];
 
 const AnimatedMsg = createAnimatedComponent(View as any);
@@ -190,6 +179,7 @@ const DiscountMsg = ({
   msg: (typeof DISCOUNT_MESSAGES)[number];
   mode: "in" | "out" | "none";
 }) => {
+  const t = useT();
   const ty = useSharedValue(mode === "in" ? 127 : 0);
   const op = useSharedValue(mode === "in" ? 0 : 1);
   useEffect(() => {
@@ -208,9 +198,9 @@ const DiscountMsg = ({
   }));
   return (
     <AnimatedMsg style={[styles.discountInner, anim]} pointerEvents="none">
-      <Text style={styles.discountL1}>{msg.l1}</Text>
+      <Text style={styles.discountL1}>{t(msg.l1)}</Text>
       <View style={styles.discountL2Row}>
-        <Text style={styles.discountL2}>{msg.l2}</Text>
+        <Text style={styles.discountL2}>{msg.l2 === "=" ? "=" : t(msg.l2 as TranslationKey)}</Text>
         <View style={styles.discountPill}>
           <Text style={styles.discountPillText}>{msg.pill}</Text>
         </View>
@@ -238,6 +228,7 @@ const DotGrid = () => (
 );
 
 export default function WalletScreen() {
+  const t = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -373,7 +364,7 @@ export default function WalletScreen() {
             <View style={styles.col}>
               <View style={[tile, styles.discountCard]}>
                 <Text style={styles.discountLabel}>
-                  Your cashback: {groupNum(points)} pts
+                  {t("wallet.cashback", { count: groupNum(points) })}
                 </Text>
                 <Pressable
                   style={styles.discountBox}
@@ -406,7 +397,7 @@ export default function WalletScreen() {
                   onPress={() => router.push("/my-hybreed")}
                 >
                   <Text style={styles.discountLinkText} numberOfLines={1}>
-                    How to earn more
+                    {t("wallet.how_to_earn")}
                   </Text>
                   <Svg
                     width={16}
@@ -431,7 +422,7 @@ export default function WalletScreen() {
                 }}
               >
                 <Text style={styles.getPillText}>
-                  {bonusClaimed ? "Redeem pts" : "Get 1,000"}
+                  {bonusClaimed ? t("wallet.redeem_pts") : t("wallet.get_1000")}
                 </Text>
                 <BrandMark h={18} />
               </Pressable>
@@ -443,7 +434,7 @@ export default function WalletScreen() {
                 style={[tile, styles.spendingCard]}
                 onPress={() => router.push("/transactions")}
               >
-                <Text style={styles.spendingLabel}>Monthly spending</Text>
+                <Text style={styles.spendingLabel}>{t("wallet.monthly_spending")}</Text>
                 <View style={styles.spendingRow}>
                   {loading ? (
                     <SkeletonBox style={{ width: 90, height: 18 }} />
@@ -490,8 +481,8 @@ export default function WalletScreen() {
                   <View style={styles.qrInner}>
                     <Image source={qrIcon} style={{ width: 38, height: 38 }} resizeMode="contain" />
                     <View style={styles.qrTextCol}>
-                      <Text style={styles.qrTitle} numberOfLines={1}>QR Payments</Text>
-                      <Text style={styles.qrSub} numberOfLines={2}>{"Scan to pay\nor send money"}</Text>
+                      <Text style={styles.qrTitle} numberOfLines={1}>{t("wallet.qr_payments")}</Text>
+                      <Text style={styles.qrSub} numberOfLines={2}>{t("wallet.qr_sub")}</Text>
                     </View>
                   </View>
                 </Pressable>
@@ -504,7 +495,7 @@ export default function WalletScreen() {
                 }}
               >
                 <View style={styles.miniIcon}>{icon(IC.plus, 28, "#1F1F23")}</View>
-                <Text style={styles.topUpText}>Top up Wallet</Text>
+                <Text style={styles.topUpText}>{t("wallet.top_up")}</Text>
               </Pressable>
             </View>
           </View>
@@ -548,7 +539,7 @@ export default function WalletScreen() {
                       {formatXaf(balance)}
                     </Text>
                   )}
-                  <Text style={styles.balanceLabel}>Wallet balance</Text>
+                  <Text style={styles.balanceLabel}>{t("wallet.balance")}</Text>
                   <View style={styles.cardCtaFrame}>
                     <Pressable style={styles.cardCta}>
                       <Text style={styles.cardCtaText} numberOfLines={1}>
@@ -575,7 +566,7 @@ export default function WalletScreen() {
                     <Text style={styles.balanceAmount} numberOfLines={1}>
                       {formatXaf(escrow)}
                     </Text>
-                    <Text style={styles.balanceLabel}>In escrow</Text>
+                    <Text style={styles.balanceLabel}>{t("wallet.in_escrow")}</Text>
                     <Text style={styles.escrowHint} numberOfLines={2}>
                       Releases when you collect
                     </Text>
@@ -598,11 +589,11 @@ export default function WalletScreen() {
                     <Text style={styles.balanceAmount} numberOfLines={1}>
                       {formatXaf(debt)}
                     </Text>
-                    <Text style={styles.balanceLabel}>Still to pay</Text>
+                    <Text style={styles.balanceLabel}>{t("wallet.still_to_pay")}</Text>
                     <Text style={styles.escrowHint} numberOfLines={2}>
                       {nextDue
-                        ? `Next part due ${shortDate(nextDue)}`
-                        : "Pay Small Small"}
+                        ? t("wallet.next_part_due", { date: shortDate(nextDue) })
+                        : t("wallet.prod_pss")}
                     </Text>
                   </Pressable>
                 )}
@@ -626,10 +617,10 @@ export default function WalletScreen() {
               style={[styles.promoCard, { width: promoCardW, backgroundColor: p.bg }]}
             >
               <Text style={[styles.promoTitle, { color: p.fg }]} numberOfLines={1}>
-                {p.t}
+                {t(p.t)}
               </Text>
               <Text style={[styles.promoSub, { color: p.fg }]} numberOfLines={2}>
-                {p.s}
+                {t(p.s)}
               </Text>
               <Image
                 source={CARD_ART[p.art]}
@@ -645,9 +636,9 @@ export default function WalletScreen() {
           {(
             [
               {
-                t: "Hybreed Cash",
+                t: "wallet.prod_cash" as TranslationKey,
                 v: "+100 000 XAF",
-                sub: null as string | null,
+                sub: null as TranslationKey | null,
                 icon: null as string | null,
                 green: false,
                 apply: true,
@@ -655,9 +646,9 @@ export default function WalletScreen() {
                 hbPill: false,
               },
               {
-                t: "Savings",
+                t: "wallet.prod_savings" as TranslationKey,
                 v: "0 XAF",
-                sub: "Accounts, deposits, and investments",
+                sub: "wallet.prod_savings_sub" as TranslationKey,
                 icon: IC.chest,
                 green: true,
                 apply: false,
@@ -665,9 +656,9 @@ export default function WalletScreen() {
                 hbPill: false,
               },
               {
-                t: "Loans",
+                t: "wallet.prod_loans" as TranslationKey,
                 v: null as string | null,
-                sub: "For any purpose",
+                sub: "wallet.prod_loans_sub" as TranslationKey,
                 icon: IC.loan,
                 green: false,
                 apply: false,
@@ -675,9 +666,9 @@ export default function WalletScreen() {
                 hbPill: false,
               },
               {
-                t: "Pay Small Small",
+                t: "wallet.prod_pss" as TranslationKey,
                 v: "0 XAF",
-                sub: "Pay in parts on eligible items",
+                sub: "wallet.prod_pss_sub" as TranslationKey,
                 icon: IC.clover,
                 green: false,
                 apply: false,
@@ -685,9 +676,9 @@ export default function WalletScreen() {
                 hbPill: false,
               },
               {
-                t: "Hybreed bonus points",
+                t: "wallet.prod_points" as TranslationKey,
                 v: `${groupNum(points)} HB`,
-                sub: "Cashback on your purchases",
+                sub: "wallet.prod_points_sub" as TranslationKey,
                 icon: null as string | null,
                 green: false,
                 apply: false,
@@ -695,9 +686,9 @@ export default function WalletScreen() {
                 hbPill: true,
               },
               {
-                t: "Certificates",
+                t: "wallet.prod_certs" as TranslationKey,
                 v: null as string | null,
-                sub: "To shop on Hybreed",
+                sub: "wallet.prod_certs_sub" as TranslationKey,
                 icon: IC.ticket,
                 green: false,
                 apply: false,
@@ -710,13 +701,13 @@ export default function WalletScreen() {
               key={c.t}
               style={styles.productCard}
               onPress={
-                c.t === "Pay Small Small"
+                c.t === "wallet.prod_pss"
                   ? () => router.push("/installments")
                   : undefined
               }
             >
               <View style={styles.productTop}>
-                <Text style={styles.productTitle}>{c.t}</Text>
+                <Text style={styles.productTitle}>{t(c.t)}</Text>
                 {c.icon && (
                   <View>
                     {icon(c.icon, 20, c.green ? "#16A34A" : "#3B82F6")}
@@ -725,7 +716,7 @@ export default function WalletScreen() {
               </View>
               {c.sub && (
                 <Text style={styles.productSub} numberOfLines={1}>
-                  {c.sub}
+                  {t(c.sub)}
                 </Text>
               )}
               <View style={styles.productBottom}>
@@ -738,7 +729,7 @@ export default function WalletScreen() {
               </View>
               {c.apply && (
                 <View style={styles.applyPill}>
-                  <Text style={styles.applyText}>Apply</Text>
+                  <Text style={styles.applyText}>{t("wallet.apply")}</Text>
                 </View>
               )}
               {c.bag && (
@@ -753,7 +744,7 @@ export default function WalletScreen() {
 
       {/* E - floating All Products */}
       <Pressable style={styles.allProductsBtn}>
-        <Text style={styles.allProductsText}>All Products</Text>
+        <Text style={styles.allProductsText}>{t("wallet.all_products")}</Text>
       </Pressable>
 
       {/* A - sticky header */}
@@ -767,12 +758,12 @@ export default function WalletScreen() {
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
             <BrandMark h={24} />
-            <Text style={styles.headerTitle}>Wallet</Text>
+            <Text style={styles.headerTitle}>{t("wallet.title")}</Text>
             <Pressable
               style={styles.startPill}
               onPress={() => router.push("/(tabs)/profile")}
             >
-              <Text style={styles.startText}>Start</Text>
+              <Text style={styles.startText}>{t("wallet.start")}</Text>
               <StartChevron />
             </Pressable>
           </View>
@@ -803,7 +794,7 @@ export default function WalletScreen() {
       />
       <WhatsAppGate
         visible={gateOpen}
-        reason="Your wallet needs an account - we just need your name and WhatsApp number."
+        reason={t("wallet.gate_reason")}
         onClose={() => setGateOpen(false)}
         onDone={() => {
           setGateOpen(false);

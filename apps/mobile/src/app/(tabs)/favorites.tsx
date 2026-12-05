@@ -30,6 +30,7 @@ import Svg, { Circle, Line, Path, Polyline } from "react-native-svg";
 import { FavoriteCard, favStyles } from "../../components/FavoriteProductCard";
 import { SkeletonBox } from "../../components/Skeleton";
 import { WhatsAppGate } from "../../components/WhatsAppGate";
+import { useT, type TranslationKey } from "../../lib/i18n";
 import {
   invalidateWishlistCache,
   wishlistRemoveLocal,
@@ -53,14 +54,14 @@ const listIcon = require("../../../assets/img/favorites-list.png");
 const emptyListImg = require("../../../assets/img/list-empty.png");
 
 
-const SORT_OPTIONS = [
-  { key: "recent", label: "Recently added" },
-  { key: "price_asc", label: "Price: Low to High" },
-  { key: "price_desc", label: "Price: High to Low" },
-  { key: "stock_first", label: "In stock first" },
-  { key: "oos_first", label: "Out of stock first" },
-] as const;
-type SortKey = (typeof SORT_OPTIONS)[number]["key"];
+const SORT_OPTIONS: { key: string; label: TranslationKey }[] = [
+  { key: "recent", label: "fav.sort.recent" },
+  { key: "price_asc", label: "fav.sort.price_asc" },
+  { key: "price_desc", label: "fav.sort.price_desc" },
+  { key: "stock_first", label: "fav.sort.stock_first" },
+  { key: "oos_first", label: "fav.sort.oos_first" },
+];
+type SortKey = string;
 
 const SheetPanel = createAnimatedComponent(View as any);
 const AnimView = createAnimatedComponent(View as any);
@@ -302,6 +303,7 @@ const TrashIcon = () => (
 );
 
 export default function FavoritesScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [unauth, setUnauth] = useState(false);
@@ -526,7 +528,7 @@ export default function FavoritesScreen() {
               <BackIcon />
             </Pressable>
             <View style={styles.headerTitleAbs} pointerEvents="none">
-              <Text style={styles.title}>Favorites</Text>
+              <Text style={styles.title}>{t("fav.title")}</Text>
               {products != null && (
                 <Text style={styles.count}>
                   {products.length} item{products.length === 1 ? "" : "s"}
@@ -598,7 +600,7 @@ export default function FavoritesScreen() {
               </Pressable>
             </View>
             <Pressable style={styles.selAllWrap} onPress={toggleAll} hitSlop={6}>
-              <Text style={styles.selAllText}>Select All</Text>
+              <Text style={styles.selAllText}>{t("fav.select_all")}</Text>
               <SelCheck on={allPicked} />
             </Pressable>
           </AnimView>
@@ -612,7 +614,7 @@ export default function FavoritesScreen() {
               <SearchGlyph />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search favorites"
+                placeholder={t("fav.search_placeholder")}
                 placeholderTextColor="#8A8A96"
                 value={query}
                 onChangeText={setQuery}
@@ -642,7 +644,7 @@ export default function FavoritesScreen() {
         <View style={styles.listsCard}>
           {lists.length === 0 ? (
             <>
-              <Text style={styles.listsTitle}>Lists</Text>
+              <Text style={styles.listsTitle}>{t("fav.lists")}</Text>
               <Pressable style={styles.listRow} onPress={openListSheet}>
                 <Image
                   source={listIcon}
@@ -650,7 +652,7 @@ export default function FavoritesScreen() {
                   contentFit="contain"
                 />
                 <View style={styles.listText}>
-                  <Text style={styles.listName}>Create a list</Text>
+                  <Text style={styles.listName}>{t("fav.create_list")}</Text>
                   <Text style={styles.listSub}>
                     To keep your favorites organised
                   </Text>
@@ -669,9 +671,9 @@ export default function FavoritesScreen() {
           ) : (
             <>
               <View style={styles.listsHead}>
-                <Text style={styles.listsTitle}>Lists</Text>
+                <Text style={styles.listsTitle}>{t("fav.lists")}</Text>
                 <Pressable style={styles.listsAll} hitSlop={6} onPress={() => router.push("/lists" as never)}>
-                  <Text style={styles.listsAllText}>All</Text>
+                  <Text style={styles.listsAllText}>{t("cart.all")}</Text>
                   <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
                     <Polyline
                       points="9 6 15 12 9 18"
@@ -724,31 +726,31 @@ export default function FavoritesScreen() {
         ) : unauth ? (
           <View style={styles.center}>
             <EmptyHeart />
-            <Text style={styles.emptyTitle}>Sign in to see favorites</Text>
+            <Text style={styles.emptyTitle}>{t("fav.signin_title")}</Text>
             <Text style={styles.emptySub}>
               Your liked items are saved to your account.
             </Text>
             <Pressable style={styles.ctaBtn} onPress={() => setGateOpen(true)}>
-              <Text style={styles.ctaText}>Sign in</Text>
+              <Text style={styles.ctaText}>{t("fav.signin_cta")}</Text>
             </Pressable>
           </View>
         ) : visible.length === 0 ? (
           <View style={styles.center}>
             <Image source={emptyListImg} style={{ width: 110, height: 90 }} contentFit="contain" />
             <Text style={styles.emptyTitle}>
-              {query.trim() ? "Nothing found" : "No favorites yet"}
+              {query.trim() ? t("fav.empty_search") : t("fav.empty_none")}
             </Text>
             <Text style={styles.emptySub}>
               {query.trim()
-                ? `No favorites match "${query.trim()}".`
-                : "Tap the heart on products you like and they will show up here."}
+                ? t("fav.empty_search_sub", { query: query.trim() })
+                : t("fav.empty_none_sub")}
             </Text>
             {!query.trim() && (
               <Pressable
                 style={styles.ctaBtn}
                 onPress={() => router.push("/(tabs)" as never)}
               >
-                <Text style={styles.ctaText}>Start browsing</Text>
+                <Text style={styles.ctaText}>{t("fav.start_browsing")}</Text>
               </Pressable>
             )}
           </View>
@@ -789,7 +791,7 @@ export default function FavoritesScreen() {
             <View style={styles.sheetHandleWrap}>
               <View style={styles.sheetHandle} />
             </View>
-            <Text style={styles.sortTitle}>Sort by</Text>
+            <Text style={styles.sortTitle}>{t("fav.sort_by")}</Text>
             {SORT_OPTIONS.map(o => (
               <Pressable
                 key={o.key}
@@ -798,7 +800,7 @@ export default function FavoritesScreen() {
                   closeSortSheet(() => setSortBy(o.key))
                 }
               >
-                <Text style={styles.sortRowText}>{o.label}</Text>
+                <Text style={styles.sortRowText}>{t(o.label)}</Text>
                 <SortDot on={sortBy === o.key} />
               </Pressable>
             ))}
@@ -825,10 +827,10 @@ export default function FavoritesScreen() {
             <View style={styles.sheetHandleWrap}>
               <View style={styles.sheetHandle} />
             </View>
-            <Text style={styles.listSheetTitle}>Choose a name</Text>
+            <Text style={styles.listSheetTitle}>{t("fav.choose_name")}</Text>
             <TextInput
               style={styles.listInput}
-              placeholder="List name"
+              placeholder={t("fav.list_name_placeholder")}
               placeholderTextColor="#8A8A96"
               value={listName}
               onChangeText={setListName}
@@ -845,7 +847,7 @@ export default function FavoritesScreen() {
               disabled={!listName.trim()}
               onPress={createList}
             >
-              <Text style={styles.createListText}>Create List</Text>
+              <Text style={styles.createListText}>{t("fav.create_list_cta")}</Text>
             </Pressable>
           </SlideUpPanel>
         </KeyboardAvoidingView>
@@ -887,7 +889,7 @@ export default function FavoritesScreen() {
                   }}
                 >
                   <ShareIcon />
-                  <Text style={styles.cardSheetRowText}>Share</Text>
+                  <Text style={styles.cardSheetRowText}>{t("fav.share")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.cardSheetRow}
@@ -899,7 +901,7 @@ export default function FavoritesScreen() {
                   }}
                 >
                   <FolderIcon />
-                  <Text style={styles.cardSheetRowText}>Add to list</Text>
+                  <Text style={styles.cardSheetRowText}>{t("fav.add_to_list")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.cardSheetRow}
@@ -921,7 +923,7 @@ export default function FavoritesScreen() {
 
       <WhatsAppGate
         visible={gateOpen}
-        reason="Sign in to save and see your favorite items."
+        reason={t("fav.gate_reason")}
         onClose={() => setGateOpen(false)}
         onDone={() => {
           setGateOpen(false);
