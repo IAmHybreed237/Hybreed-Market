@@ -1014,7 +1014,7 @@ const MENU_SECTIONS: {
     items: [
       { label: "Orders", route: "/my-orders" },
       { label: "History", route: "/history" },
-      { label: "Favorites", route: "/(tabs)/favorites" },
+      { label: "Returns", route: "/returns" },
       { label: "Waitlist", route: "/waitlist" },
       { label: "Favorite Brands And Sellers" },
       { label: "Kids Mode", route: "/kids-mode" },
@@ -1024,7 +1024,6 @@ const MENU_SECTIONS: {
     label: "",
     items: [
       { label: "Reviews and questions", route: "/my-questions" },
-      { label: "Returns", route: "/returns" },
       { label: "Chats" },
       { label: "About Hybreed" },
     ],
