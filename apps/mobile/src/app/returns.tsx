@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   scroll: { flex: 1 },
-  content: { paddingTop: 8, paddingBottom: 32, gap: 12, flexGrow: 1 },
+  content: { paddingTop: 8, paddingBottom: 32, gap: 8, flexGrow: 1 },
   card: {
     backgroundColor: C.card,
     borderRadius: 16,
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     backgroundColor: C.blue,
-    borderRadius: 12,
+    borderRadius: 18,
     height: 48,
     paddingHorizontal: 32,
     alignItems: "center",
