@@ -23,6 +23,7 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { useCart } from "../lib/cart";
+import { useT } from "../lib/i18n";
 import { shortProductName } from "../lib/product-name";
 import { invalidateWishlistCache, useWishlist } from "../lib/wishlist";
 import { trackSearch as trackSearchEvent } from "../lib/analytics";
@@ -68,12 +69,12 @@ const MUTED = "#6B6B76";
 const TEXT = "#1F1F23";
 
 const SORTS = [
-  { id: "popular", label: "Popular" },
-  { id: "price_asc", label: "Price: low to high" },
-  { id: "price_desc", label: "Price: high to low" },
-  { id: "rating", label: "Highest rated" },
-  { id: "newest", label: "Newest" },
-  { id: "discount", label: "Biggest discount" },
+  { id: "popular", label: "search.sort_popular" },
+  { id: "price_asc", label: "search.sort_price_asc" },
+  { id: "price_desc", label: "search.sort_price_desc" },
+  { id: "rating", label: "search.sort_rating" },
+  { id: "newest", label: "search.sort_newest" },
+  { id: "discount", label: "search.sort_discount" },
 ] as const;
 
 type SortId = (typeof SORTS)[number]["id"];
@@ -326,6 +327,7 @@ const SearchResultCard = ({
 }) => {
   const { cart, addItem, updateQuantity, refresh } = useCart();
   const { liked, toggle: toggleLike } = useWishlist(p.id);
+  const t = useT();
   const [likeGate, setLikeGate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [slide, setSlide] = useState(0);
@@ -355,7 +357,7 @@ const SearchResultCard = ({
       : null;
   const priceColor = onSale ? SALE : discounted ? BRAND : TEXT;
   const walletColor = onSale ? SALE : BRAND;
-  const seller = p.seller?.name || "Hybreed seller";
+  const seller = p.seller?.name || t("mpc.seller_fallback");
   const verified = p.seller?.is_premium === true;
   const rating = p.metadata?.rating ?? null;
   const ratingCount = p.metadata?.reviews ?? null;
@@ -369,10 +371,10 @@ const SearchResultCard = ({
   const qty = line?.quantity ?? 0;
 
   const badges: { label: string; bg: string; fg: string }[] = [];
-  if (onSale) badges.push({ label: "SALE", bg: SALE, fg: "#fff" });
+  if (onSale) badges.push({ label: t("mpc.sale_badge"), bg: SALE, fg: "#fff" });
   else if (discounted && discountPct)
     badges.push({ label: `-${discountPct}%`, bg: BRAND_TINT, fg: BRAND });
-  else if (best) badges.push({ label: "BEST PRICE", bg: "#ECFDF5", fg: "#059669" });
+  else if (best) badges.push({ label: t("mpc.best_price_badge"), bg: "#ECFDF5", fg: "#059669" });
 
   const imgH = cardWidth * (4 / 3);
 
@@ -527,7 +529,7 @@ const SearchResultCard = ({
               <>
                 <Text style={styles.ratingSep}> · </Text>
                 <Text style={styles.ratingCount} numberOfLines={1}>
-                  {ratingCount} reviews
+                  {t("pdp.review_count", { count: ratingCount })}
                 </Text>
               </>
             )}
@@ -548,7 +550,7 @@ const SearchResultCard = ({
               style={styles.cartIconImg}
               contentFit="contain"
             />
-            <Text style={styles.cartPillText}>Tomorrow</Text>
+            <Text style={styles.cartPillText}>{t("mpc.tomorrow")}</Text>
           </Pressable>
           {qty > 0 && (
             <View style={styles.cartBadge} pointerEvents="none">
@@ -563,7 +565,7 @@ const SearchResultCard = ({
       {likeGate && (
         <WhatsAppGate
           visible
-          reason="Sign in to save items to your favorites."
+          reason={t("mpc.gate_reason")}
           onClose={() => setLikeGate(false)}
           onDone={() => {
             setLikeGate(false);
@@ -713,6 +715,7 @@ function SearchScreenInner({
   initialQ: string;
   similarId: string | null;
 }) {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
@@ -956,13 +959,13 @@ function SearchScreenInner({
       return (
         <SellPromoCard
           width={cardWidth}
-          title="Cheaper secondhand"
+          title={t("search.cheaper_sh")}
           subtitle={
             min != null
-              ? `${shMatches.length} from ${fmtPrice(min)}`
-              : `${shMatches.length} waiting`
+              ? t("search.sh_from", { count: shMatches.length, price: fmtPrice(min) })
+              : t("search.sh_waiting", { count: shMatches.length })
           }
-          cta="View"
+          cta={t("pdp.view")}
           onPress={go("results", "buyer")}
         />
       );
@@ -972,12 +975,12 @@ function SearchScreenInner({
       ? categoryOptions.find(c => c.id === filters.cat)?.name
       : null;
     const copy = similarId
-      ? { t: "Have one of these?", s: "Sell yours — it's free" }
+      ? { t: t("pdp.have_one"), s: t("search.sell_yours_free") }
       : promoTerm
-        ? { t: "Sell yours instead", s: "Someone's searching for it" }
+        ? { t: t("search.sell_yours_instead"), s: t("search.someone_searching") }
         : catName
-          ? { t: `Got ${catName} you don't use?`, s: "List it — it's free" }
-          : { t: "Sell Second Hand", s: "Give your items a second life" };
+          ? { t: t("search.got_cat", { cat: catName }), s: t("search.list_free") }
+          : { t: t("search.sell_sh"), s: t("search.second_life") };
     return (
       <SellPromoCard
         width={cardWidth}
@@ -986,7 +989,7 @@ function SearchScreenInner({
         onPress={go("sell", "seller")}
       />
     );
-  }, [shMatches, cardWidth, promoTerm, filters.cat, categoryOptions, similarId, promoHref]);
+  }, [shMatches, cardWidth, promoTerm, filters.cat, categoryOptions, similarId, promoHref, t]);
 
   // promo impression — fires when the card's mode/context actually changes,
   // not on every render
@@ -1139,7 +1142,7 @@ function SearchScreenInner({
             <BackGlyph />
           </Pressable>
           <Text style={styles.headerTitle}>
-            {similarId ? "Similar items" : "Search"}
+            {similarId ? t("search.similar_items") : t("search.title")}
           </Text>
           <View style={styles.headerRight}>
             <Pressable
@@ -1170,7 +1173,7 @@ function SearchScreenInner({
           <Pressable style={styles.searchField} onPress={openSearchInput}>
             <SearchGlyph />
             <Text style={styles.searchFieldText} numberOfLines={1}>
-              {q || "Search"}
+              {q || t("search.title")}
             </Text>
             {q ? (
               <Pressable
@@ -1236,7 +1239,7 @@ function SearchScreenInner({
             >
               <FilterChip
                 active={filters.sale}
-                label="Sale"
+                label={t("search.chip_sale")}
                 icon={<PercentBadge />}
                 onClick={() =>
                   applyFilters({ ...filters, sale: !filters.sale })
@@ -1247,10 +1250,11 @@ function SearchScreenInner({
                 active={Boolean(filters.min || filters.max)}
                 label={
                   filters.min || filters.max
-                    ? `Price: ${filters.min ? fmtPrice(filters.min) : "0"} - ${
-                        filters.max ? fmtPrice(filters.max) : "∞"
-                      }`
-                    : "Price"
+                    ? t("search.chip_price_range", {
+                        min: filters.min ? fmtPrice(filters.min) : "0",
+                        max: filters.max ? fmtPrice(filters.max) : "∞",
+                      })
+                    : t("search.chip_price")
                 }
                 onClick={() => setFilterSheet(true)}
                 onClear={() =>
@@ -1261,11 +1265,12 @@ function SearchScreenInner({
                 active={Boolean(filters.cat)}
                 label={
                   filters.cat
-                    ? `Category: ${
-                        categoryOptions.find(c => c.id === filters.cat)?.name ||
-                        "Selected"
-                      }`
-                    : "Category"
+                    ? t("search.chip_category_selected", {
+                        name:
+                          categoryOptions.find(c => c.id === filters.cat)?.name ||
+                          t("search.chip_selected"),
+                      })
+                    : t("search.chip_category")
                 }
                 onClick={() => setFilterSheet(true)}
                 onClear={() => applyFilters({ ...filters, cat: "" })}
@@ -1297,12 +1302,12 @@ function SearchScreenInner({
             <View style={{ marginTop: 8 }}>
               {error && shownProducts.length === 0 ? (
                 <View style={styles.stateWrap}>
-                  <Text style={styles.stateText}>Couldn&apos;t load results</Text>
+                  <Text style={styles.stateText}>{t("search.error")}</Text>
                   <Pressable
                     style={styles.retryBtn}
                     onPress={() => fetchPage(1, false)}
                   >
-                    <Text style={styles.retryText}>Try again</Text>
+                    <Text style={styles.retryText}>{t("search.try_again")}</Text>
                   </Pressable>
                 </View>
               ) : loading && shownProducts.length === 0 ? (
@@ -1317,22 +1322,22 @@ function SearchScreenInner({
               <SearchGlyph color="#C7C7D1" size={72} />
               <Text style={styles.emptyTitle}>
                 {similarId
-                  ? "No similar items yet"
-                  : `Nothing found for "${q}"`}
+                  ? t("pdp.no_similar")
+                  : t("search.nothing_found", { q })}
               </Text>
               {!similarId && (
                 <Text style={styles.emptySub}>
-                  Check the spelling or try a more general word
+                  {t("search.empty_hint")}
                 </Text>
               )}
               {filterCount > 0 && (
                 <Pressable style={styles.retryBtn} onPress={resetFilters}>
-                  <Text style={styles.retryText}>Reset filters</Text>
+                  <Text style={styles.retryText}>{t("search.reset_filters")}</Text>
                 </Pressable>
               )}
               {related.length > 0 && (
                 <View style={styles.popularWrap}>
-                  <Text style={styles.popularLabel}>Popular searches</Text>
+                  <Text style={styles.popularLabel}>{t("search.popular_searches")}</Text>
                   <View style={styles.popularChips}>
                     {related.slice(0, 8).map(r => (
                       <Pressable
@@ -1352,18 +1357,20 @@ function SearchScreenInner({
                 {shMatches.length > 0 ? (
                   <SellPromoCard
                     width={cardWidth}
-                    title="Not in the store — but it IS on Second Hand"
-                    subtitle={`${shMatches.length} match${
-                      shMatches.length === 1 ? "" : "es"
-                    } waiting`}
-                    cta="View"
+                    title={t("search.sh_found_title")}
+                    subtitle={
+                      shMatches.length === 1
+                        ? t("search.sh_match_one", { count: shMatches.length })
+                        : t("search.sh_matches_other", { count: shMatches.length })
+                    }
+                    cta={t("pdp.view")}
                     onPress={() => router.push(promoHref as never)}
                   />
                 ) : (
                   <SellPromoCard
                     width={cardWidth}
-                    title="Can't find it?"
-                    subtitle="Be the first to list it — it's free"
+                    title={t("search.cant_find")}
+                    subtitle={t("search.first_list")}
                     onPress={() =>
                       router.push("/catalog/secondhand/sell" as never)
                     }
@@ -1395,7 +1402,7 @@ function SearchScreenInner({
 
       {/* sort bottom sheet */}
       <Sheet visible={sortSheet} onClose={() => setSortSheet(false)}>
-        <Text style={styles.sheetTitle}>Sort by</Text>
+        <Text style={styles.sheetTitle}>{t("search.sort_by")}</Text>
         {SORTS.map(s => (
           <Pressable
             key={s.id}
@@ -1416,7 +1423,7 @@ function SearchScreenInner({
                 sort === s.id && styles.sortLabelActive,
               ]}
             >
-              {s.label}
+              {t(s.label)}
             </Text>
           </Pressable>
         ))}
@@ -1425,24 +1432,24 @@ function SearchScreenInner({
       {/* filter bottom sheet */}
       <Sheet visible={filterSheet} onClose={() => setFilterSheet(false)} tall>
         <View style={styles.filterHead}>
-          <Text style={styles.sheetTitle}>Filters</Text>
+          <Text style={styles.sheetTitle}>{t("search.filters")}</Text>
           <Pressable onPress={resetFilters} hitSlop={8}>
-            <Text style={styles.resetText}>Reset</Text>
+            <Text style={styles.resetText}>{t("search.reset")}</Text>
           </Pressable>
         </View>
 
-        <FilterGroup title="On sale">
+        <FilterGroup title={t("search.on_sale")}>
           <Toggle
             on={filters.sale}
             onChange={v => setFilters({ ...filters, sale: v })}
           />
         </FilterGroup>
 
-        <FilterGroup title="Price (XAF)">
+        <FilterGroup title={t("search.price_xaf")}>
           <View style={styles.priceInputs}>
             <TextInput
               style={styles.priceInput}
-              placeholder="Min"
+              placeholder={t("search.min")}
               placeholderTextColor="#8A8A96"
               keyboardType="number-pad"
               value={filters.min ? String(filters.min) : ""}
@@ -1452,7 +1459,7 @@ function SearchScreenInner({
             />
             <TextInput
               style={styles.priceInput}
-              placeholder="Max"
+              placeholder={t("search.max")}
               placeholderTextColor="#8A8A96"
               keyboardType="number-pad"
               value={filters.max ? String(filters.max) : ""}
@@ -1464,7 +1471,7 @@ function SearchScreenInner({
         </FilterGroup>
 
         {categoryOptions.length > 0 && (
-          <FilterGroup title="Category">
+          <FilterGroup title={t("search.category")}>
             <View style={styles.chipWrap}>
               {categoryOptions.slice(0, 24).map(c => {
                 const sel = filters.cat === c.id;
@@ -1524,7 +1531,7 @@ function SearchScreenInner({
         ))}
 
         <Pressable style={styles.showBtn} onPress={() => applyFilters(filters)}>
-          <Text style={styles.showBtnText}>Show {shownCount} items</Text>
+          <Text style={styles.showBtnText}>{t("search.show_items", { count: shownCount })}</Text>
         </Pressable>
       </Sheet>
 

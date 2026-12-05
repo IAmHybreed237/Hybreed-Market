@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useT } from "../lib/i18n";
 import Svg, { Circle, Line } from "react-native-svg";
 import {
   createAnimatedComponent,
@@ -66,6 +67,7 @@ const num = (n: number) =>
  */
 export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const inputRef = useRef<any>(null);
 
   const [query, setQuery] = useState("");
@@ -160,7 +162,7 @@ export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
             <TextInput
               ref={inputRef}
               style={styles.input}
-              placeholder="Search"
+              placeholder={t("search.title")}
               placeholderTextColor="#8A8A96"
               value={query}
               onChangeText={setQuery}
@@ -180,7 +182,7 @@ export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
           </AnimatedView>
           <AnimatedView style={cancelAnim}>
             <Pressable onPress={close} hitSlop={8} style={styles.cancelBtn}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={styles.cancelText}>{t("shared.cancel")}</Text>
             </Pressable>
           </AnimatedView>
         </View>
@@ -231,7 +233,7 @@ export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
               <View>
                 {searches.length > 0 && (
                   <View style={styles.historyBlock}>
-                    <Text style={styles.sectionLabel}>Search history</Text>
+                    <Text style={styles.sectionLabel}>{t("search.history")}</Text>
                     <View style={styles.chipsWrap}>
                       {searches.map(s => (
                         <View key={s} style={styles.historyChip}>
@@ -261,7 +263,7 @@ export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
 
                 {recents.length > 0 && (
                   <View style={styles.recentsBlock}>
-                    <Text style={styles.sectionLabel}>Recently viewed</Text>
+                    <Text style={styles.sectionLabel}>{t("search.recently_viewed")}</Text>
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
