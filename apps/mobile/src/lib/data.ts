@@ -1648,6 +1648,9 @@ export type HistoryStatus =
 
 export type HistoryItem = {
   id: string;
+  orderId?: string;
+  orderDisplayId?: number | null;
+  itemId?: string;
   productId?: string;
   handle?: string;
   title: string;
@@ -1688,12 +1691,15 @@ export const listHistoryItems = async (): Promise<HistoryItem[]> => {
           limit: 100,
           order: "-created_at",
           fields:
-            "+status,+canceled_at,+fulfillment_status,+created_at,+currency_code,*items",
+            "+status,+canceled_at,+fulfillment_status,+created_at,+currency_code,+display_id,*items",
         },
       });
       const items = (orders ?? []).flatMap((o: any) =>
         (o.items ?? []).map((it: any) => ({
           id: `${o.id}:${it.id}`,
+          orderId: o.id,
+          orderDisplayId: o.display_id ?? null,
+          itemId: it.id,
           productId: it.product_id ?? it.variant?.product_id,
           handle: it.product_handle,
           title: it.product_title ?? it.title ?? "Item",

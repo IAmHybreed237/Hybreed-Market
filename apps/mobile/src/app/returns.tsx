@@ -1,19 +1,39 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
+  Dimensions,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path, Polyline } from "react-native-svg";
+import Svg, { Circle, Path, Polyline } from "react-native-svg";
+import {
+  createAnimatedComponent,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import { SkeletonBox } from "../components/Skeleton";
 import { StackTabBar } from "../components/WebTabBar";
 import { WhatsAppGate } from "../components/WhatsAppGate";
-import { getCustomer, type Customer } from "../lib/data";
+import {
+  formatPrice,
+  getCustomer,
+  listHistoryItems,
+  mediaAsset,
+  type Customer,
+  type HistoryItem,
+} from "../lib/data";
 
 const C = {
   bg: "#F5F5F7",
@@ -97,6 +117,217 @@ const FAQ_BODY = [
   },
 ];
 
+const { height: SCREEN_H } = Dimensions.get("window");
+const SheetPanel = createAnimatedComponent(View as any);
+
+/** Same convention as the other sheets: static backdrop, panel slides up. */
+const SlideSheet = ({
+  style,
+  children,
+}: {
+  style?: object;
+  children: React.ReactNode;
+}) => {
+  const slideY = useSharedValue(SCREEN_H);
+  useEffect(() => {
+    slideY.value = withTiming(0, {
+      duration: 280,
+      easing: Easing.bezier(0.32, 0.72, 0, 1),
+    });
+  }, [slideY]);
+  const anim = useAnimatedStyle(() => ({
+    transform: [{ translateY: slideY.value }],
+  }));
+  return <SheetPanel style={[style, anim]}>{children}</SheetPanel>;
+};
+
+const SearchGlyph = () => (
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+    <Circle cx={11} cy={11} r={7} stroke={C.muted} strokeWidth={1.8} />
+    <Path
+      d="M16.5 16.5L21 21"
+      stroke={C.muted}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+const QrGlyph = () => (
+  <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z"
+      fill={C.muted}
+    />
+  </Svg>
+);
+
+const SheetClose = () => (
+  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M6 6l12 12M18 6L6 18"
+      stroke={C.muted}
+      strokeWidth={2.2}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+const fmtPurchaseDate = (item: HistoryItem) => {
+  if (!item.timestamp) return item.dateLabel ?? "";
+  const d = new Date(item.timestamp);
+  const months = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+};
+
+const stickerRef = (item: HistoryItem) => {
+  if (item.orderDisplayId != null) return `HB-${item.orderDisplayId}`;
+  return `HB-${item.id.slice(-6).toUpperCase()}`;
+};
+
+const ReturnPickerSheet = ({
+  visible,
+  onClose,
+  onPick,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onPick: (item: HistoryItem) => void;
+}) => {
+  const insets = useSafeAreaInsets();
+  const [items, setItems] = useState<HistoryItem[] | null>(null);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (!visible) return;
+    setItems(null);
+    setQuery("");
+    listHistoryItems().then(list => {
+      setItems(
+        list.filter(
+          it => it.status !== "cancelled" && it.status !== "cancelled_by_seller",
+        ),
+      );
+    });
+  }, [visible]);
+
+  const shown = useMemo(() => {
+    if (!items) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      it =>
+        it.title.toLowerCase().includes(q) ||
+        stickerRef(it).toLowerCase().includes(q) ||
+        (it.itemId ?? "").toLowerCase().includes(q) ||
+        String(it.orderDisplayId ?? "").includes(q),
+    );
+  }, [items, query]);
+
+  return (
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+      <View style={sheetStyles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <SlideSheet
+            style={[
+              sheetStyles.panel,
+              { paddingBottom: insets.bottom + 8, height: SCREEN_H * 0.86 },
+            ]}
+          >
+            <View style={sheetStyles.grabber} />
+            <View style={sheetStyles.headerRow}>
+              <Text style={sheetStyles.headerTitle}>Item you want to return</Text>
+              <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close">
+                <SheetClose />
+              </Pressable>
+            </View>
+
+            <View style={sheetStyles.searchBar}>
+              <SearchGlyph />
+              <TextInput
+                style={sheetStyles.searchInput}
+                placeholder="Type name, item no, or HB sticker,…"
+                placeholderTextColor={C.muted}
+                value={query}
+                onChangeText={setQuery}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </View>
+
+            {items === null ? (
+              <View style={sheetStyles.list}>
+                {[0, 1, 2, 3].map(i => (
+                  <View key={i} style={sheetStyles.row}>
+                    <SkeletonBox style={{ width: 64, height: 64, borderRadius: 12 }} />
+                    <View style={{ flex: 1, gap: 8 }}>
+                      <SkeletonBox style={{ width: "70%", height: 14 }} />
+                      <SkeletonBox style={{ width: "45%", height: 12 }} />
+                      <SkeletonBox style={{ width: "55%", height: 12 }} />
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : shown.length === 0 ? (
+              <View style={sheetStyles.emptyWrap}>
+                <Text style={sheetStyles.emptyText}>
+                  {items.length === 0
+                    ? "No purchased items yet"
+                    : "No items match your search"}
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={sheetStyles.list}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {shown.map(it => (
+                  <Pressable
+                    key={it.id}
+                    style={sheetStyles.row}
+                    onPress={() => onPick(it)}
+                  >
+                    <View style={sheetStyles.thumbWrap}>
+                      {it.image ? (
+                        <Image
+                          source={{ uri: mediaAsset(it.image, "thumb") }}
+                          style={sheetStyles.thumb}
+                          contentFit="cover"
+                        />
+                      ) : null}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={sheetStyles.itemTitle} numberOfLines={2}>
+                        {it.title}
+                      </Text>
+                      <View style={sheetStyles.refRow}>
+                        <QrGlyph />
+                        <Text style={sheetStyles.refText}>{stickerRef(it)}</Text>
+                      </View>
+                      <Text style={sheetStyles.priceText}>
+                        {formatPrice(it.price, it.currency ?? "XAF")}
+                        {it.timestamp ? `  ·  ${fmtPurchaseDate(it)}` : ""}
+                      </Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
+          </SlideSheet>
+        </KeyboardAvoidingView>
+      </View>
+    </Modal>
+  );
+};
+
 export default function ReturnsScreen() {
   const insets = useSafeAreaInsets();
   const [bannerVisible, setBannerVisible] = useState(true);
@@ -104,6 +335,7 @@ export default function ReturnsScreen() {
   const [faqIdx, setFaqIdx] = useState<number | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem(BANNER_KEY)
@@ -119,7 +351,7 @@ export default function ReturnsScreen() {
 
   const onRequestReturn = () => {
     if (customer) {
-      router.push("/history" as never);
+      setPickerOpen(true);
     } else {
       setGateOpen(true);
     }
@@ -216,6 +448,12 @@ export default function ReturnsScreen() {
 
       <StackTabBar />
 
+      <ReturnPickerSheet
+        visible={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onPick={() => setPickerOpen(false)}
+      />
+
       <WhatsAppGate
         visible={gateOpen}
         reason="Return requests are tied to your orders, so we need your WhatsApp number first."
@@ -223,7 +461,7 @@ export default function ReturnsScreen() {
         onDone={c => {
           setGateOpen(false);
           setCustomer(c);
-          router.push("/history" as never);
+          setPickerOpen(true);
         }}
       />
     </SafeAreaView>
@@ -371,4 +609,104 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#FFFFFF",
   },
+});
+
+const sheetStyles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end",
+  },
+  panel: {
+    backgroundColor: C.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 14,
+    overflow: "hidden",
+  },
+  grabber: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: C.border,
+    alignSelf: "center",
+    marginTop: 10,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 12,
+    marginBottom: 12,
+  },
+  headerTitle: {
+    flex: 1,
+    fontSize: 17,
+    fontWeight: "700",
+    color: C.text,
+    textAlign: "center",
+    marginRight: -20,
+  },
+  searchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    height: 44,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: C.tile,
+    marginBottom: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    color: C.text,
+    paddingVertical: 0,
+  },
+  list: { paddingVertical: 6, gap: 2 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: C.border,
+  },
+  thumbWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    backgroundColor: C.tile,
+    overflow: "hidden",
+  },
+  thumb: { width: 64, height: 64 },
+  itemTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: C.text,
+  },
+  refRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 4,
+  },
+  refText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: C.muted,
+    letterSpacing: 0.4,
+  },
+  priceText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: C.text,
+    marginTop: 4,
+  },
+  emptyWrap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyText: { fontSize: 14, color: C.muted },
 });
