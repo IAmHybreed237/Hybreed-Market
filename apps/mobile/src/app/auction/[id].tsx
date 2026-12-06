@@ -1,3 +1,4 @@
+import { useT } from "../../lib/i18n";
 import { Image } from "expo-image";
 import { useLocalSearchParams, router } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -61,6 +62,7 @@ const ShareIcon = ({ size = 20, color = "#fff" }: { size?: number; color?: strin
 );
 
 export default function AuctionDetailScreen() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
 
@@ -125,7 +127,7 @@ export default function AuctionDetailScreen() {
   const shareAuction = async () => {
     try {
       await Share.share({
-        message: `${auction?.product?.title ?? auction?.title ?? "Auction"} - Hybreed`,
+        message: t("auc.share_title", { title: auction?.product?.title ?? auction?.title ?? t("auc.word_auction") }),
       });
     } catch {}
   };
@@ -145,7 +147,7 @@ export default function AuctionDetailScreen() {
   if (!auction) {
     return (
       <View style={[styles.safe, styles.center]}>
-        <Text style={styles.missingTitle}>Auction not found</Text>
+        <Text style={styles.missingTitle}>{t("auc.not_found")}</Text>
       </View>
     );
   }

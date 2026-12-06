@@ -1,3 +1,4 @@
+import { gt, useT } from "../../lib/i18n";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -19,11 +20,11 @@ import {
 } from "../../lib/data";
 
 const FILTERS = [
-  { key: "all", label: "All", icon: "apps" },
-  { key: "ending", label: "Ending soon", icon: "timer-outline" },
-  { key: "flash", label: "Flash", icon: "flash-outline" },
-  { key: "upcoming", label: "Upcoming", icon: "calendar-clock-outline" },
-  { key: "nearby", label: "Nearby", icon: "map-marker-radius-outline" },
+  { key: "all", label: "shared.all" as const, icon: "apps" },
+  { key: "ending", label: "auc.filter_ending" as const, icon: "timer-outline" },
+  { key: "flash", label: "auc.filter_flash" as const, icon: "flash-outline" },
+  { key: "upcoming", label: "auc.filter_upcoming" as const, icon: "calendar-clock-outline" },
+  { key: "nearby", label: "auc.filter_nearby" as const, icon: "map-marker-radius-outline" },
 ] as const;
 
 type FilterKey = (typeof FILTERS)[number]["key"];
@@ -67,7 +68,7 @@ const countdown = (
 ): { text: string; urgent: boolean; live: boolean } => {
   if (!endAt) return { text: "", urgent: false, live: false };
   const ms = new Date(endAt).getTime() - now;
-  if (ms <= 0) return { text: "Ended", urgent: false, live: false };
+  if (ms <= 0) return { text: gt("auc.time_ended"), urgent: false, live: false };
   const totalSec = Math.floor(ms / 1000);
   const days = Math.floor(totalSec / 86400);
   const hrs = Math.floor((totalSec % 86400) / 3600);
@@ -75,11 +76,11 @@ const countdown = (
   const secs = totalSec % 60;
   const urgent = ms < 2 * 60 * 60 * 1000;
   if (days > 0)
-    return { text: `${days}d ${hrs}h left`, urgent, live: false };
+    return { text: gt("auc.time_dh", { d: days, h: hrs }), urgent, live: false };
   if (hrs > 0)
-    return { text: `${pad2(hrs)}h ${pad2(mins)}m left`, urgent, live: true };
-  if (urgent) return { text: `${mins}:${pad2(secs)} left`, urgent, live: true };
-  return { text: `${mins}m left`, urgent: false, live: true };
+    return { text: gt("auc.time_hm", { h: pad2(hrs), m: pad2(mins) }), urgent, live: true };
+  if (urgent) return { text: gt("auc.time_ms", { m: mins, s: pad2(secs) }), urgent, live: true };
+  return { text: gt("auc.time_m", { m: mins }), urgent: false, live: true };
 };
 
 function PulseDot() {
@@ -104,16 +105,17 @@ const FeaturedPostCard = ({
   width: number;
   now: number;
 }) => {
+  const t = useT();
   const images = auctionImages(auction);
   const price = getAuctionPrice(auction);
   const cd = countdown(auction.end_at, now);
-  const sellerName = auction.seller?.name ?? "Seller";
+  const sellerName = auction.seller?.name ?? gt("auc.seller_fallback");
   const extra = images.length - 3;
 
   const onShare = async () => {
     try {
       await Share.share({
-        message: `${auction.product?.title ?? auction.title} — live auction on Hybreed! Current bid: ${formatXaf(price ?? 0)}`,
+        message: t("auc.share_msg", { title: auction.product?.title ?? auction.title, price: formatXaf(price ?? 0) }),
       });
     } catch {}
   };
@@ -189,7 +191,7 @@ const FeaturedPostCard = ({
           onPress={onShare}
           style={styles.postShareBtn}
           hitSlop={8}
-          accessibilityLabel="Share auction"
+          accessibilityLabel={t("auc.a11y_share")}
         >
           <MaterialCommunityIcons
             name="share-outline"
@@ -205,7 +207,7 @@ const FeaturedPostCard = ({
       </Text>
       <Text style={styles.postMeta} numberOfLines={1}>
         <Text style={styles.postMetaPrice}>{formatXaf(price)}</Text>
-        {` · ${auction.bid_count ?? 0} bids`}
+        {` · ${t("auc.bid_count", { count: auction.bid_count ?? 0 })}`}
         {cd.text ? ` · ${cd.text}` : ""}
       </Text>
 
@@ -223,6 +225,7 @@ const FeaturedPostCard = ({
 };
 
 export default function AuctionsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
   const cardW = screenW - 42;
@@ -338,7 +341,7 @@ export default function AuctionsScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
             hitSlop={8}
             style={styles.headerBtn}
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
           >
             <MaterialCommunityIcons name="chevron-left" size={30} color={theme.colors.text} />
           </Pressable>
@@ -353,11 +356,11 @@ export default function AuctionsScreen() {
         <Pressable
           style={styles.searchRow}
           onPress={() => router.push("/search")}
-          accessibilityLabel="Search"
+          accessibilityLabel={t("auc.a11y_search")}
         >
           <MaterialCommunityIcons name="magnify" size={18} color="#B5B5C0" />
           <Text style={styles.searchPlaceholder} numberOfLines={1}>
-            Search auctions, products, sellers,...
+            {t("auc.search_ph")}
           </Text>
         </Pressable>
       </View>
@@ -371,7 +374,7 @@ export default function AuctionsScreen() {
       <Pressable
         style={styles.promoBanner}
         onPress={() => setFilter("ending")}
-        accessibilityLabel="Auctions ending soon"
+        accessibilityLabel={t("auc.a11y_ending")}
       >
         <CssGradient
           angle={115}
@@ -385,10 +388,10 @@ export default function AuctionsScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.promoTitle} numberOfLines={1}>
-            Deals end tonight
+            {t("auc.promo_title")}
           </Text>
           <Text style={styles.promoSub} numberOfLines={1}>
-            Place your bids before they close
+            {t("auc.promo_sub")}
           </Text>
         </View>
         <MaterialCommunityIcons
@@ -483,8 +486,8 @@ export default function AuctionsScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>
           {filter === "all"
-            ? "Recently Listed"
-            : FILTERS.find(f => f.key === filter)?.label}
+            ? t("auc.recent_title")
+            : t(FILTERS.find(f => f.key === filter)!.label)}
         </Text>
         <ScrollView
           horizontal
@@ -507,7 +510,7 @@ export default function AuctionsScreen() {
                 <Text
                   style={[styles.chipText, active && styles.chipTextActive]}
                 >
-                  {f.label}
+                  {t(f.label)}
                 </Text>
               </Pressable>
             );
@@ -532,12 +535,12 @@ export default function AuctionsScreen() {
         ) : filteredRecent.length === 0 ? (
           <Text style={styles.emptyText}>
             {filter === "all"
-              ? "No recent auctions"
+              ? t("auc.empty_recent")
               : filter === "nearby"
                 ? userCity
-                  ? `No auctions near ${userCity} yet`
-                  : "No auctions with a location yet"
-                : `No ${FILTERS.find(f => f.key === filter)?.label.toLowerCase()} auctions right now`}
+                  ? t("auc.empty_city", { city: userCity })
+                  : t("auc.empty_loc")
+                : t("auc.empty_filter", { filter: t(FILTERS.find(f => f.key === filter)!.label).toLowerCase() })}
           </Text>
         ) : (
           <View style={styles.recentGrid}>
@@ -597,7 +600,7 @@ export default function AuctionsScreen() {
                       </Text>
                     </View>
                     <Text style={styles.recentSeller} numberOfLines={1}>
-                      {a.seller?.name ?? "Seller"}
+                      {a.seller?.name ?? gt("auc.seller_fallback")}
                       {a.metadata?.location ? ` · ${a.metadata.location}` : ""}
                     </Text>
                   </View>

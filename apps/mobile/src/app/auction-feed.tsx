@@ -1,3 +1,4 @@
+import { gt, useT } from "../lib/i18n";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -47,18 +48,18 @@ const countdown = (
 ): { text: string; urgent: boolean } => {
   if (!endAt) return { text: "", urgent: false };
   const ms = new Date(endAt).getTime() - now;
-  if (ms <= 0) return { text: "Ended", urgent: false };
+  if (ms <= 0) return { text: gt("auc.time_ended"), urgent: false };
   const totalSec = Math.floor(ms / 1000);
   const days = Math.floor(totalSec / 86400);
   const hrs = Math.floor((totalSec % 86400) / 3600);
   const mins = Math.floor((totalSec % 3600) / 60);
   const secs = totalSec % 60;
   const urgent = ms < 2 * 60 * 60 * 1000;
-  if (days > 0) return { text: `${days}d ${hrs}h left`, urgent };
-  if (hrs > 0) return { text: `${pad2(hrs)}h ${pad2(mins)}m left`, urgent };
+  if (days > 0) return { text: gt("auc.time_dh", { d: days, h: hrs }), urgent };
+  if (hrs > 0) return { text: gt("auc.time_hm", { h: pad2(hrs), m: pad2(mins) }), urgent };
   if (ms < 5 * 60 * 1000)
-    return { text: `${mins}:${pad2(secs)} left`, urgent: true };
-  return { text: `${mins}m left`, urgent };
+    return { text: gt("auc.time_ms", { m: mins, s: pad2(secs) }), urgent: true };
+  return { text: gt("auc.time_m", { m: mins }), urgent };
 };
 
 const stroke = {
@@ -407,6 +408,7 @@ const auctionVideo = (a: Auction): string | null => {
 };
 
 export default function AuctionFeedScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
 
@@ -439,7 +441,7 @@ export default function AuctionFeedScreen() {
     if (!current) return;
     try {
       await Share.share({
-        message: `${current.product?.title ?? current.title} — live auction on Hybreed! Current bid: ${formatXaf(getAuctionPrice(current) ?? 0)} XAF`,
+        message: t("auc.share_msg", { title: current.product?.title ?? current.title, price: formatXaf(getAuctionPrice(current) ?? 0) }),
       });
     } catch {}
   };
@@ -568,7 +570,7 @@ export default function AuctionFeedScreen() {
         <Pressable onPress={close} style={styles.closeBtn}>
           <CloseIcon />
         </Pressable>
-        <Text style={styles.emptyText}>No live auctions right now</Text>
+        <Text style={styles.emptyText}>{t("auc.feed_empty")}</Text>
       </View>
     );
   }
@@ -598,7 +600,7 @@ export default function AuctionFeedScreen() {
       <Pressable
         onPress={close}
         style={[styles.closeBtn, { top: insets.top + 10 }]}
-        accessibilityLabel="Close"
+        accessibilityLabel={t("shared.close")}
       >
         <CloseIcon />
       </Pressable>
@@ -609,20 +611,20 @@ export default function AuctionFeedScreen() {
           style={[styles.actions, { bottom: insets.bottom + 210 }]}
           pointerEvents="box-none"
         >
-          <ActionBtn onPress={onSave} label="Save auction">
+          <ActionBtn onPress={onSave} label={t("auc.act_save")}>
             <HeartIcon filled={!!saved[current.id]} />
           </ActionBtn>
-          <ActionBtn onPress={() => setCommentsOpen(true)} label="Comments">
+          <ActionBtn onPress={() => setCommentsOpen(true)} label={t("auc.act_comments")}>
             <ChatIcon />
             <Text style={styles.actionCount}>
               {formatCount(commentCounts[current.id] ?? current.comment_count ?? 0)}
             </Text>
           </ActionBtn>
-          <ActionBtn onPress={onShare} label="Share">
+          <ActionBtn onPress={onShare} label={t("auc.act_share")}>
             <ShareIcon />
           </ActionBtn>
           {isVideo && (
-            <ActionBtn onPress={onMute} label="Mute">
+            <ActionBtn onPress={onMute} label={t("auc.act_mute")}>
               <MuteIcon muted={muted} />
             </ActionBtn>
           )}
@@ -657,7 +659,7 @@ export default function AuctionFeedScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.authorName} numberOfLines={1}>
-                {current.seller?.name ?? "Seller"}
+                {current.seller?.name ?? t("auc.seller_fallback")}
               </Text>
               {current.metadata?.location ? (
                 <Text style={styles.authorLabel}>
@@ -687,8 +689,8 @@ export default function AuctionFeedScreen() {
             <View style={styles.productInfo}>
               <Text style={styles.productBids}>
                 {(current.bid_count ?? 0) > 0
-                  ? `${current.bid_count} bids`
-                  : "No bids yet"}
+                  ? t("auc.bid_count", { count: current.bid_count ?? 0 })
+                  : t("auc.bids_empty_none")}
               </Text>
               <Text style={styles.productPrice}>
                 {formatXaf(getAuctionPrice(current) ?? 0)}
@@ -705,7 +707,7 @@ export default function AuctionFeedScreen() {
             <Pressable
               style={styles.cartBtn}
               onPress={() => router.push(`/auction/${current.id}`)}
-              accessibilityLabel="Place bid"
+              accessibilityLabel={t("auc.place_bid")}
             >
               <Text style={styles.bidBtnText}>Bid</Text>
             </Pressable>

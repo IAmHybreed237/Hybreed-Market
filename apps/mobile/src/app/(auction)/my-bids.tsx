@@ -1,3 +1,4 @@
+import { gt, useT, type TranslationKey } from "../../lib/i18n";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -29,21 +30,21 @@ import { theme } from "../../theme";
 
 const STATE_META: Record<
   MyBidState,
-  { label: string; color: string; bg: string }
+  { label: TranslationKey; color: string; bg: string }
 > = {
-  winning: { label: "Winning", color: "#16a34a", bg: "rgba(34,197,94,0.12)" },
-  outbid: { label: "Outbid", color: "#ef4444", bg: "rgba(239,68,68,0.10)" },
-  won: { label: "Won", color: "#2563EB", bg: "#EFF6FF" },
-  lost: { label: "Lost", color: "#6B7280", bg: "#F2F2F7" },
-  cancelled: { label: "Cancelled", color: "#6B7280", bg: "#F2F2F7" },
+  winning: { label: "auc.state_winning" as const, color: "#16a34a", bg: "rgba(34,197,94,0.12)" },
+  outbid: { label: "auc.state_outbid" as const, color: "#ef4444", bg: "rgba(239,68,68,0.10)" },
+  won: { label: "auc.state_won" as const, color: "#2563EB", bg: "#EFF6FF" },
+  lost: { label: "auc.state_lost" as const, color: "#6B7280", bg: "#F2F2F7" },
+  cancelled: { label: "auc.state_cancelled" as const, color: "#6B7280", bg: "#F2F2F7" },
 };
 
-const FILTERS: { key: "all" | MyBidState; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "winning", label: "Winning" },
-  { key: "outbid", label: "Outbid" },
-  { key: "won", label: "Won" },
-  { key: "lost", label: "Lost" },
+const FILTERS: { key: "all" | MyBidState; label: TranslationKey }[] = [
+  { key: "all", label: "shared.all" as const },
+  { key: "winning", label: "auc.state_winning" as const },
+  { key: "outbid", label: "auc.state_outbid" as const },
+  { key: "won", label: "auc.state_won" as const },
+  { key: "lost", label: "auc.state_lost" as const },
 ];
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -51,17 +52,18 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 const timeLeft = (endAt: string | undefined, now: number) => {
   if (!endAt) return "";
   const ms = new Date(endAt).getTime() - now;
-  if (ms <= 0) return "Ended";
+  if (ms <= 0) return gt("auc.time_ended");
   const totalMin = Math.floor(ms / 60000);
   const d = Math.floor(totalMin / 1440);
   const h = Math.floor((totalMin % 1440) / 60);
   const m = totalMin % 60;
-  if (d > 0) return `${d}d ${h}h left`;
-  if (h > 0) return `${pad2(h)}h ${pad2(m)}m left`;
-  return `${m}m left`;
+  if (d > 0) return gt("auc.time_dh", { d, h });
+  if (h > 0) return gt("auc.time_hm", { h: pad2(h), m: pad2(m) });
+  return gt("auc.time_m", { m });
 };
 
 const BidCard = ({ item, now }: { item: MyBid; now: number }) => {
+  const t = useT();
   const a = item.auction;
   const meta = STATE_META[item.state];
   const img = a.product?.thumbnail ?? a.product?.images?.[0]?.url ?? null;
@@ -96,18 +98,18 @@ const BidCard = ({ item, now }: { item: MyBid; now: number }) => {
         </Text>
         <View style={styles.priceRow}>
           <View>
-            <Text style={styles.label}>Your bid</Text>
+            <Text style={styles.label}>{t("auc.your_bid")}</Text>
             <Text style={styles.value}>{formatXaf(item.my_bid.amount)}</Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={styles.label}>Current</Text>
+            <Text style={styles.label}>{t("auc.current")}</Text>
             <Text style={styles.value}>{current ? formatXaf(current) : "—"}</Text>
           </View>
         </View>
         <View style={styles.footerRow}>
           <View style={[styles.pill, { backgroundColor: meta.bg }]}>
             <Text style={[styles.pillText, { color: meta.color }]}>
-              {meta.label}
+              {t(meta.label)}
             </Text>
           </View>
           <Text style={styles.time}>
@@ -120,6 +122,7 @@ const BidCard = ({ item, now }: { item: MyBid; now: number }) => {
 };
 
 export default function MyBidsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [bids, setBids] = useState<MyBid[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -178,7 +181,7 @@ export default function MyBidsScreen() {
             router.canGoBack() ? router.back() : router.replace("/auctions")
           }
           style={styles.headerBtn}
-          accessibilityLabel="Back"
+          accessibilityLabel={t("shared.back")}
         >
           <MaterialCommunityIcons
             name="chevron-left"
@@ -207,7 +210,7 @@ export default function MyBidsScreen() {
                 style={[styles.chip, on && styles.chipOn]}
               >
                 <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                  {f.label}
+                  {t(f.label)}
                   {n > 0 ? ` ${n}` : ""}
                 </Text>
               </Pressable>
@@ -255,12 +258,12 @@ export default function MyBidsScreen() {
             color="#C7C7CC"
           />
           <Text style={styles.emptyTitle}>
-            {bids.length === 0 ? "No bids yet" : "Nothing here"}
+            {bids.length === 0 ? t("auc.bids_empty_none") : t("auc.bids_empty_filter")}
           </Text>
           <Text style={styles.emptySub}>
             {bids.length === 0
-              ? "Auctions you bid on will show up here"
-              : "No auctions match this filter"}
+              ? t("auc.bids_sub_none")
+              : t("auc.bids_sub_filter")}
           </Text>
           {bids.length === 0 && (
             <Pressable
@@ -286,7 +289,7 @@ export default function MyBidsScreen() {
       )}
       <WhatsAppGate
         visible={gateOpen}
-        reason="Your bids live on your account - we just need your name and WhatsApp number to load them."
+        reason={t("auc.bids_gate_reason")}
         onClose={() => setGateOpen(false)}
         onDone={() => {
           setGateOpen(false);
