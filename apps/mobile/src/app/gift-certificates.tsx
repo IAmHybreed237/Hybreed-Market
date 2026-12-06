@@ -16,6 +16,7 @@ import Svg, { Polyline } from "react-native-svg";
 import { StackTabBar } from "../components/WebTabBar";
 import { formatXaf } from "../lib/data";
 import { theme } from "../theme";
+import { gt, useT } from "../lib/i18n";
 
 const MIN_AMOUNT = 1_000;
 const MAX_AMOUNT = 500_000;
@@ -28,28 +29,33 @@ const DIGITAL_DESIGNS = [
 ];
 const PHYSICAL_IMG = require("../../assets/img/gift-cards/physical.webp");
 
-const HEADER_TABS = ["Buy now", "Top up", "Redeem", "Gift certificates"];
+const HEADER_TABS = [
+  { id: "buy", label: "gc.tab_buy" },
+  { id: "topup", label: "gc.tab_topup" },
+  { id: "redeem", label: "gc.tab_redeem" },
+  { id: "gift", label: "gc.tab_gift" },
+] as const;
 
-const FAQS = [
+const FAQS: { q: string; a: string }[] = [
   {
-    q: "How do I receive a digital gift certificate?",
-    a: "It appears in your Gift certificates tab as soon as your payment is confirmed. You will get a unique code you can keep or share.",
+    q: "gc.faq1_q",
+    a: "gc.faq1_a",
   },
   {
-    q: "How do I use a gift certificate?",
-    a: "At checkout, choose the certificate from your Gift certificates tab — its value is deducted from your order total.",
+    q: "gc.faq2_q",
+    a: "gc.faq2_a",
   },
   {
-    q: "Can I send it to someone else?",
-    a: "Yes. Share the certificate code on WhatsApp or in person — anyone with the code can redeem it on Hybreed.",
+    q: "gc.faq3_q",
+    a: "gc.faq3_a",
   },
   {
-    q: "How does the physical card work?",
-    a: "We deliver the card to you empty. Once you receive it, top it up with any amount you like and it is ready to use or gift.",
+    q: "gc.faq4_q",
+    a: "gc.faq4_a",
   },
   {
-    q: "Do gift certificates expire?",
-    a: "A certificate stays valid for 12 months from the day it was purchased or last topped up.",
+    q: "gc.faq5_q",
+    a: "gc.faq5_a",
   },
 ];
 
@@ -85,11 +91,12 @@ const ChevronDown = ({ open }: { open: boolean }) => (
 
 const comingSoon = () =>
   Alert.alert(
-    "Coming soon",
-    "Gift certificates will be available for purchase shortly.",
+    gt("gc.coming_soon"),
+    gt("gc.coming_soon_msg"),
   );
 
 export default function GiftCertificatesScreen() {
+  const tr = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [certType, setCertType] = useState<"digital" | "physical">("digital");
@@ -114,7 +121,7 @@ export default function GiftCertificatesScreen() {
           <Pressable style={styles.backBtn} onPress={() => router.back()}>
             <BackIcon />
           </Pressable>
-          <Text style={styles.headerTitle}>Gift certificates</Text>
+          <Text style={styles.headerTitle}>{tr("gc.title")}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <ScrollView
@@ -122,11 +129,11 @@ export default function GiftCertificatesScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.headerTabs}
         >
-          {HEADER_TABS.map((t) => {
-            const active = t === "Gift certificates";
+          {HEADER_TABS.map((tab) => {
+            const active = tab.id === "gift";
             return (
               <Pressable
-                key={t}
+                key={tab.id}
                 style={[styles.headerTab, active && styles.headerTabActive]}
               >
                 <Text
@@ -135,7 +142,7 @@ export default function GiftCertificatesScreen() {
                     active && styles.headerTabTextActive,
                   ]}
                 >
-                  {t}
+                  {tr(tab.label)}
                 </Text>
               </Pressable>
             );
@@ -149,7 +156,7 @@ export default function GiftCertificatesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* A. certificate type */}
-        <Text style={styles.sectionTitle}>Gift certificate type</Text>
+        <Text style={styles.sectionTitle}>{tr("gc.type")}</Text>
         <View style={styles.typeRow}>
           {(["digital", "physical"] as const).map((t) => {
             const active = certType === t;
@@ -165,7 +172,7 @@ export default function GiftCertificatesScreen() {
                     active && styles.typePillTextActive,
                   ]}
                 >
-                  {t === "digital" ? "Digital" : "Physical"}
+                  {t === "digital" ? tr("gc.digital") : tr("gc.physical")}
                 </Text>
               </Pressable>
             );
@@ -175,7 +182,7 @@ export default function GiftCertificatesScreen() {
         {certType === "digital" ? (
           <>
             {/* B. design picker */}
-            <Text style={styles.sectionTitle}>Select design</Text>
+            <Text style={styles.sectionTitle}>{tr("gc.select_design")}</Text>
             <View style={styles.cardImageWrap}>
               <Image
                 source={DIGITAL_DESIGNS[designIdx]}
@@ -200,13 +207,13 @@ export default function GiftCertificatesScreen() {
             </View>
 
             {/* C. value */}
-            <Text style={styles.sectionTitle}>Select value</Text>
+            <Text style={styles.sectionTitle}>{tr("gc.select_value")}</Text>
             <View>
               <TextInput
                 style={styles.amountInput}
                 value={amountText}
                 onChangeText={onAmountChange}
-                placeholder={`Any amount from ${formatXaf(MIN_AMOUNT)} to ${formatXaf(MAX_AMOUNT)}`}
+                placeholder={tr("gc.amount_ph", { min: formatXaf(MIN_AMOUNT), max: formatXaf(MAX_AMOUNT) })}
                 placeholderTextColor={theme.colors.textTertiary}
                 keyboardType="number-pad"
               />
@@ -232,11 +239,11 @@ export default function GiftCertificatesScreen() {
                 ))}
               </View>
               <Text style={styles.totalText}>
-                Total:{" "}
+                {tr("gc.total")}
                 <Text style={styles.totalValue}>{formatXaf(total)}</Text>
               </Text>
               <Text style={styles.hintText}>
-                Gift certificates will appear in the Gift certificates tab
+                {tr("gc.tab_hint")}
               </Text>
               <View style={styles.buyRow}>
                 <View style={styles.qtyWrap}>
@@ -267,7 +274,7 @@ export default function GiftCertificatesScreen() {
                   ]}
                   onPress={comingSoon}
                 >
-                  <Text style={styles.buyBtnText}>Buy now</Text>
+                  <Text style={styles.buyBtnText}>{tr("gc.buy_now")}</Text>
                 </Pressable>
               </View>
             </View>
@@ -283,23 +290,21 @@ export default function GiftCertificatesScreen() {
                   resizeMode="contain"
                 />
               </View>
-              <Text style={styles.physValue}>Gift Certificate Value: 0 XAF</Text>
+              <Text style={styles.physValue}>{tr("gc.cert_value")}</Text>
               <Text style={styles.physHint}>
-                Once received, top it up with any amount you like: from{" "}
-                {formatXaf(MIN_AMOUNT)} to {formatXaf(MAX_AMOUNT)}
+                {tr("gc.phys_hint", { min: formatXaf(MIN_AMOUNT), max: formatXaf(MAX_AMOUNT) })}
               </Text>
               <Pressable
                 style={[styles.buyBtn, { marginTop: 32 }]}
                 onPress={comingSoon}
               >
-                <Text style={styles.buyBtnText}>Add to cart</Text>
+                <Text style={styles.buyBtnText}>{tr("gc.add_to_cart")}</Text>
                 <Text style={styles.buyBtnSub}>
-                  1 item: {formatXaf(PHYSICAL_CARD_PRICE)}
+                  {tr("gc.one_item", { price: formatXaf(PHYSICAL_CARD_PRICE) })}
                 </Text>
               </Pressable>
               <Text style={styles.termsText}>
-                By tapping this button, you accept the Gift certificate Terms of
-                purchase and use
+                {tr("gc.terms")}
               </Text>
             </View>
           </>
@@ -316,10 +321,10 @@ export default function GiftCertificatesScreen() {
                   style={styles.faqRow}
                   onPress={() => setOpenFaq(open ? null : i)}
                 >
-                  <Text style={styles.faqQ}>{f.q}</Text>
+                  <Text style={styles.faqQ}>{tr(f.q as never)}</Text>
                   <ChevronDown open={open} />
                 </Pressable>
-                {open ? <Text style={styles.faqA}>{f.a}</Text> : null}
+                {open ? <Text style={styles.faqA}>{tr(f.a as never)}</Text> : null}
               </View>
             );
           })}
