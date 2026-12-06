@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CssGradient } from "../components/CssGradient";
 import { WhatsAppGate } from "../components/WhatsAppGate";
+import { gt, languageTag, useT, type TranslationKey } from "../lib/i18n";
 import {
   API_URL,
   getAuthToken,
@@ -69,17 +70,34 @@ const CATEGORIES = [
   "Home & living",
   "Babies & kids",
 ];
+
+
+// display labels for category chips — the VALUES stay English because they are
+// submitted to the backend as data; only the chip labels localize.
+const CAT_LABEL: Record<string, TranslationKey> = {
+  "Fashion & thrift": "bs.cat.fashion",
+  "Shoes & bags": "bs.cat.shoes",
+  "Phones & accessories": "bs.cat.phones",
+  "Hair, wigs & beauty": "bs.cat.hair",
+  "Food & groceries": "bs.cat.food",
+  "Drinks & provisions": "bs.cat.drinks",
+  "Tailoring & fabrics": "bs.cat.tailoring",
+  "Electronics": "bs.cat.electronics",
+  "Home & living": "bs.cat.home",
+  "Babies & kids": "bs.cat.babies",
+  Other: "bs.other",
+};
 const SLOTS = [
-  { key: "morning", label: "Morning", sub: "9am - 12pm" },
-  { key: "afternoon", label: "Afternoon", sub: "12pm - 3pm" },
-  { key: "evening", label: "Evening", sub: "3pm - 6pm" },
+  { key: "morning", label: "bs.slot_morning", sub: "bs.slot_morning_sub" },
+  { key: "afternoon", label: "bs.slot_afternoon", sub: "bs.slot_afternoon_sub" },
+  { key: "evening", label: "bs.slot_evening", sub: "bs.slot_evening_sub" },
 ] as const;
 
 const fmtDay = (d: Date) =>
-  d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  d.toLocaleDateString(languageTag(), { weekday: "short", day: "numeric", month: "short" });
 const fmtWhen = (iso?: string | null) =>
   iso
-    ? new Date(iso).toLocaleString("en-GB", {
+    ? new Date(iso).toLocaleString(languageTag(), {
         weekday: "short",
         day: "numeric",
         month: "short",
@@ -136,6 +154,7 @@ const Field = ({
 );
 
 export default function BecomeSellerScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<SellerState | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -224,7 +243,7 @@ export default function BecomeSellerScreen() {
     });
     setBusy(false);
     if (!res.ok) {
-      setError(res.message ?? "Could not send your application");
+      setError(res.message ?? gt("bs.send_fail"));
       return;
     }
     await load();
@@ -263,7 +282,7 @@ export default function BecomeSellerScreen() {
           <Ionicons name="chevron-back" size={24} color="#fff" />
         </Pressable>
         <View style={styles.navCenter} pointerEvents="none">
-          <Text style={styles.headerTitle}>Become a seller</Text>
+          <Text style={styles.headerTitle}>{t("bs.title")}</Text>
         </View>
       </View>
 
@@ -302,7 +321,7 @@ export default function BecomeSellerScreen() {
                 <Text style={styles.shopName}>{seller.name}</Text>
                 <View style={styles.statusRow}>
                   <View style={styles.statusDot} />
-                  <Text style={styles.statusLive}>Your shop is live</Text>
+                  <Text style={styles.statusLive}>{t("bs.shop_live")}</Text>
                 </View>
               </View>
             </View>
@@ -311,8 +330,9 @@ export default function BecomeSellerScreen() {
               <View style={styles.alertRow}>
                 <Ionicons name="chatbubble-ellipses" size={16} color={C.amber} />
                 <Text style={styles.alertText}>
-                  {state!.pending_questions} question
-                  {state!.pending_questions === 1 ? "" : "s"} waiting for your answer
+                  {state!.pending_questions === 1
+                    ? t("bs.questions_waiting_one", { count: state!.pending_questions })
+                    : t("bs.questions_waiting_many", { count: state!.pending_questions })}
                 </Text>
               </View>
             )}
@@ -321,10 +341,10 @@ export default function BecomeSellerScreen() {
               style={styles.cta}
               onPress={() => Linking.openURL(`${API_URL}/seller`)}
             >
-              <Text style={styles.ctaText}>Open seller dashboard</Text>
+              <Text style={styles.ctaText}>{t("bs.open_dashboard")}</Text>
             </Pressable>
             <Text style={styles.hint}>
-              Manage products, orders and payouts in the seller dashboard.
+              {t("bs.dashboard_sub")}
             </Text>
           </View>
         ) : seller ? (
@@ -339,13 +359,12 @@ export default function BecomeSellerScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.shopName}>{seller.name}</Text>
                 <Text style={[styles.statusLive, { color: C.red }]}>
-                  Shop {seller.status}
+                  {t("bs.shop_status", { status: seller.status })}
                 </Text>
               </View>
             </View>
             <Text style={styles.hint}>
-              Your shop is not accepting orders right now. Contact the Hybreed
-              team for help.
+              {t("bs.suspended")}
             </Text>
           </View>
         ) : activeApp ? (
@@ -356,24 +375,24 @@ export default function BecomeSellerScreen() {
               <Text style={styles.pendingBadgeText}>
                 {activeApp.status === "confirmed"
                   ? activeApp.channel === "visit"
-                    ? "Visit confirmed"
-                    : "Call confirmed"
-                  : "Application received"}
+                    ? t("bs.visit_confirmed")
+                    : t("bs.call_confirmed")
+                  : t("bs.app_received")}
               </Text>
             </View>
             <Text style={styles.pendingTitle}>{activeApp.business_name}</Text>
             <Text style={styles.pendingBody}>
               {activeApp.status === "confirmed"
                 ? activeApp.channel === "visit"
-                  ? `Our agent will meet you at ${activeApp.visit_location} on ${fmtWhen(activeApp.scheduled_at)}. Keep your phone close - they will call before arriving.`
-                  : `We will call you on ${activeApp.contact_phone} at ${fmtWhen(activeApp.scheduled_at)} to finish setting up your shop.`
+                  ? t("bs.visit_confirmed_sub", { location: activeApp.visit_location ?? "", when: fmtWhen(activeApp.scheduled_at) ?? "" })
+                  : t("bs.call_confirmed_sub", { phone: activeApp.contact_phone ?? "", when: fmtWhen(activeApp.scheduled_at) ?? "" })
                 : activeApp.channel === "visit"
-                  ? "Our team is scheduling your visit. We will reach out shortly to confirm a time."
-                  : "Our team will call you shortly to finish setting up your shop."}
+                  ? t("bs.visit_pending_sub")
+                  : t("bs.call_pending_sub")}
             </Text>
             <Pressable onPress={cancel} disabled={busy}>
               <Text style={styles.cancelLink}>
-                {busy ? "Cancelling…" : "Cancel application"}
+                {busy ? t("bs.cancelling") : t("bs.cancel_app")}
               </Text>
             </Pressable>
           </View>
@@ -383,22 +402,20 @@ export default function BecomeSellerScreen() {
             <View style={styles.heroCard}>
               <Text style={styles.heroTitle}>We come to you</Text>
               <Text style={styles.heroBody}>
-                No forms, no jargon. Tell us about your business and our team
-                sets everything up - in Buea an agent visits you, anywhere
-                else we onboard by call.
+                {t("bs.intro")}
               </Text>
               {[
-                { n: "1", t: "Tell us about your shop", d: "Takes under a minute" },
-                { n: "2", t: "We visit or call you", d: "We gather the details and set you up" },
-                { n: "3", t: "Your shop goes live", d: "Start selling and still shop as usual" },
+                { n: "1", t: "bs.step1_t", d: "bs.step1_d" },
+                { n: "2", t: "bs.step2_t", d: "bs.step2_d" },
+                { n: "3", t: "bs.step3_t", d: "bs.step3_d" },
               ].map(s => (
                 <View key={s.n} style={styles.stepRow}>
                   <View style={styles.stepNum}>
                     <Text style={styles.stepNumText}>{s.n}</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.stepTitle}>{s.t}</Text>
-                    <Text style={styles.stepSub}>{s.d}</Text>
+                    <Text style={styles.stepTitle}>{t(s.t as never)}</Text>
+                    <Text style={styles.stepSub}>{t(s.d as never)}</Text>
                   </View>
                 </View>
               ))}
@@ -406,18 +423,18 @@ export default function BecomeSellerScreen() {
 
             <View style={styles.heroCard}>
               <Field
-                label="Shop name"
+                label={t("bs.shop_name")}
                 value={shop}
                 onChange={setShop}
                 placeholder="e.g. Mola's Fashion"
               />
 
-              <Text style={styles.fieldLabel}>What do you sell?</Text>
+              <Text style={styles.fieldLabel}>{t("bs.what_sell")}</Text>
               <View style={styles.chips}>
                 {[...CATEGORIES, "Other"].map(c => (
                   <Chip
                     key={c}
-                    label={c}
+                    label={t(CAT_LABEL[c])}
                     active={cats.includes(c)}
                     onPress={() =>
                       setCats(prev =>
@@ -434,7 +451,7 @@ export default function BecomeSellerScreen() {
                   style={styles.input}
                   value={otherCat}
                   onChangeText={setOtherCat}
-                  placeholder="Tell us what you sell"
+                  placeholder={t("bs.other_sell_ph")}
                   placeholderTextColor={C.faint}
                 />
               )}
@@ -444,7 +461,7 @@ export default function BecomeSellerScreen() {
                 {[...CITIES, "Other"].map(c => (
                   <Chip
                     key={c}
-                    label={c}
+                    label={c === "Other" ? t("bs.other") : c}
                     active={city === c}
                     onPress={() => setCity(c)}
                   />
@@ -455,7 +472,7 @@ export default function BecomeSellerScreen() {
                   style={styles.input}
                   value={customCity}
                   onChangeText={setCustomCity}
-                  placeholder="Type your city"
+                  placeholder={t("bs.type_city")}
                   placeholderTextColor={C.faint}
                 />
               )}
@@ -465,11 +482,11 @@ export default function BecomeSellerScreen() {
                   <View style={styles.visitNote}>
                     <Ionicons name="person" size={15} color={C.blue} />
                     <Text style={styles.visitNoteText}>
-                      An agent will come to you in Buea - pick where and when.
+                      {t("bs.visit_intro")}
                     </Text>
                   </View>
                   <Field
-                    label="Where should we meet you?"
+                    label={t("bs.meet_label")}
                     value={meetAt}
                     onChange={setMeetAt}
                     placeholder="e.g. Molyko, beside the stadium junction"
@@ -491,11 +508,11 @@ export default function BecomeSellerScreen() {
                   <View style={styles.visitNote}>
                     <Ionicons name="call" size={15} color={C.blue} />
                     <Text style={styles.visitNoteText}>
-                      We will call you to set everything up.
+                      {t("bs.call_intro")}
                     </Text>
                   </View>
                   <Field
-                    label="Best number to reach you"
+                    label={t("bs.phone_label")}
                     value={phone}
                     onChange={setPhone}
                     placeholder="6XX XX XX XX"
@@ -508,23 +525,23 @@ export default function BecomeSellerScreen() {
                 {SLOTS.map(s => (
                   <Chip
                     key={s.key}
-                    label={s.label}
-                    sub={s.sub}
+                    label={t(s.label as never)}
+                    sub={t(s.sub as never)}
                     active={slot === s.key}
                     onPress={() => setSlot(s.key)}
                   />
                 ))}
               </View>
 
-              <Text style={styles.fieldLabel}>Do you have a physical shop?</Text>
+              <Text style={styles.fieldLabel}>{t("bs.physical_q")}</Text>
               <View style={styles.chips}>
                 <Chip
-                  label="Yes"
+                  label={t("bs.yes")}
                   active={physShop === true}
                   onPress={() => setPhysShop(true)}
                 />
                 <Chip
-                  label="Not yet"
+                  label={t("bs.not_yet")}
                   active={physShop === false}
                   onPress={() => setPhysShop(false)}
                 />
@@ -539,10 +556,10 @@ export default function BecomeSellerScreen() {
               >
                 <Text style={styles.ctaText}>
                   {busy
-                    ? "Sending…"
+                    ? t("bs.sending")
                     : isVisit
-                      ? "Request an agent visit"
-                      : "Request an onboarding call"}
+                      ? t("bs.request_visit")
+                      : t("bs.request_call")}
                 </Text>
               </Pressable>
             </View>
@@ -553,7 +570,7 @@ export default function BecomeSellerScreen() {
 
       <WhatsAppGate
         visible={gateOpen}
-        reason="Sign in to apply for a seller account."
+        reason={t("bs.gate_reason")}
         onDone={async c => {
           setGateOpen(false);
           setAuthed(true);
