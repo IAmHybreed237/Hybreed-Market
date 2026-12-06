@@ -322,7 +322,7 @@ export const TopUpSheet = ({
 
             {/* CARD 2 */}
             <View style={styles.card2}>
-              <Text style={styles.card2Title}>Payment method</Text>
+              <Text style={styles.card2Title}>{t("topup.payment_method")}</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -348,7 +348,7 @@ export const TopUpSheet = ({
                   onPress={() => tapMethod("om", false)}
                 >
                   <View style={styles.methodBadge}>
-                    <Text style={styles.methodBadgeText}>Coming soon</Text>
+                    <Text style={styles.methodBadgeText}>{t("topup.coming_soon")}</Text>
                   </View>
                   <ExpoImage
                     source={require("../../assets/img/payments/orange-money.png")}

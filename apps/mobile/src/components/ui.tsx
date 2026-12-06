@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { theme } from "../theme";
+import { useT } from "../lib/i18n";
 import {
   formatPrice,
   getProductImage,
@@ -25,6 +26,7 @@ export const ProductCard = ({
   product: Product;
   style?: object;
 }) => {
+  const t = useT();
   const image = getProductImage(product);
   const { amount, currency } = getProductPrice(product);
 
@@ -47,7 +49,7 @@ export const ProductCard = ({
           )}
           {product.best_price && (
             <View style={styles.bestBadge}>
-              <Text style={styles.bestBadgeText}>Best price</Text>
+              <Text style={styles.bestBadgeText}>{t("mpc.best_price_badge")}</Text>
             </View>
           )}
         </View>
@@ -71,6 +73,7 @@ export const ProductCard = ({
 };
 
 export const ProductRow = ({ product }: { product: Product }) => {
+  const t = useT();
   const image = getProductImage(product);
   const { amount, currency } = getProductPrice(product);
 

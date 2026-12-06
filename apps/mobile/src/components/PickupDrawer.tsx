@@ -361,7 +361,7 @@ export const PickupDrawerHost = () => {
               </View>
               <View style={styles.heroLabelRow}>
                 <GiftIcon />
-                <Text style={styles.heroLabel}>Personalize Gift QR code</Text>
+                <Text style={styles.heroLabel}>{t("pkd.gift_qr")}</Text>
                 <ChevronRight />
               </View>
               <View style={styles.codeRow}>

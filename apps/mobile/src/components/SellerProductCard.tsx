@@ -195,7 +195,7 @@ export const SellerProductCard = ({
               style={styles.cartIconImg}
               contentFit="contain"
             />
-            <Text style={styles.cartPillText}>Tomorrow</Text>
+            <Text style={styles.cartPillText}>{t("card.tomorrow")}</Text>
           </Pressable>
           {qty > 0 && (
             <View style={styles.cartBadge} pointerEvents="none">

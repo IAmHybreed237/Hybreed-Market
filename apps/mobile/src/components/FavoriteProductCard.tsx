@@ -66,6 +66,7 @@ const CheckCircle = ({ on }: { on: boolean }) => (
 
 /** Horizontally scrollable row of similar-item thumbs; last tile = "All". */
 const SimilarRow = ({ product }: { product: Product }) => {
+  const t = useT();
   const { width } = useWindowDimensions();
   const [items, setItems] = useState<Product[] | null>(null);
 
@@ -105,7 +106,7 @@ const SimilarRow = ({ product }: { product: Product }) => {
   return (
     <View>
       <Pressable style={favStyles.similarHead} onPress={openAll}>
-        <Text style={favStyles.similarLabel}>Similar items</Text>
+        <Text style={favStyles.similarLabel}>{t("card.similar")}</Text>
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
           <Polyline
             points="9 6 15 12 9 18"
@@ -299,7 +300,7 @@ export const FavoriteCard = ({
               style={favStyles.cartIconImg}
               contentFit="contain"
             />
-            <Text style={favStyles.deliveryText}>Tomorrow</Text>
+            <Text style={favStyles.deliveryText}>{t("card.tomorrow")}</Text>
           </Pressable>
         </View>
       </Pressable>

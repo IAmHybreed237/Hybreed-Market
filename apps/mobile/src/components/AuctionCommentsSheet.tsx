@@ -108,12 +108,14 @@ const CommentRow = ({
   reply?: boolean;
   onReply: (c: AuctionComment) => void;
   onDelete: (c: AuctionComment) => void;
-}) => (
+}) => {
+  const t = useT();
+  return (
   <View style={[styles.commentRow, reply && styles.replyRow]}>
     <Avatar name={comment.author.name} size={reply ? 28 : 36} />
     <View style={styles.commentBody}>
       {comment.removed ? (
-        <Text style={styles.removedText}>Comment removed</Text>
+        <Text style={styles.removedText}>{t("cmt.removed")}</Text>
       ) : (
         <>
           <Text style={styles.commentMeta}>
@@ -123,11 +125,11 @@ const CommentRow = ({
           <Text style={styles.commentText}>{comment.body}</Text>
           <View style={styles.commentActions}>
             <Pressable onPress={() => onReply(comment)} hitSlop={6}>
-              <Text style={styles.actionText}>Reply</Text>
+              <Text style={styles.actionText}>{t("cmt.reply")}</Text>
             </Pressable>
             {comment.is_own && (
               <Pressable onPress={() => onDelete(comment)} hitSlop={6}>
-                <Text style={[styles.actionText, styles.deleteText]}>Delete</Text>
+                <Text style={[styles.actionText, styles.deleteText]}>{t("cmt.delete")}</Text>
               </Pressable>
             )}
           </View>
@@ -144,7 +146,8 @@ const CommentRow = ({
       ))}
     </View>
   </View>
-);
+  );
+};
 
 export default function AuctionCommentsSheet({
   auctionId,
@@ -258,7 +261,7 @@ export default function AuctionCommentsSheet({
         <AnimatedView style={[styles.sheet, { height: sheetH }, sheetStyle]}>
           <View style={styles.grabber} />
           <View style={styles.header}>
-            <Text style={styles.title}>Comments</Text>
+            <Text style={styles.title}>{t("cmt.title")}</Text>
             <Pressable onPress={close} style={styles.closeBtn} hitSlop={8}>
               <MaterialCommunityIcons name="close" size={22} color="#111" />
             </Pressable>
@@ -288,8 +291,8 @@ export default function AuctionCommentsSheet({
                   size={44}
                   color="#C7C7CC"
                 />
-                <Text style={styles.emptyTitle}>No comments yet</Text>
-                <Text style={styles.emptySub}>Start the conversation</Text>
+                <Text style={styles.emptyTitle}>{t("cmt.empty_title")}</Text>
+                <Text style={styles.emptySub}>{t("cmt.empty_sub")}</Text>
               </View>
             ) : (
               <FlatList
@@ -315,7 +318,7 @@ export default function AuctionCommentsSheet({
                 ]}
               >
                 <Text style={styles.signInText}>
-                  Sign in to join the conversation
+                  {t("cmt.signin")}
                 </Text>
                 <Pressable
                   style={styles.signInBtn}
@@ -324,7 +327,7 @@ export default function AuctionCommentsSheet({
                     router.push("/account" as never);
                   }}
                 >
-                  <Text style={styles.signInBtnText}>Sign in</Text>
+                  <Text style={styles.signInBtnText}>{t("auc.signin")}</Text>
                 </Pressable>
               </View>
             ) : (

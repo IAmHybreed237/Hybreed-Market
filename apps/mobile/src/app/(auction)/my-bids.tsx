@@ -189,7 +189,7 @@ export default function MyBidsScreen() {
             color={theme.colors.text}
           />
         </Pressable>
-        <Text style={styles.headerTitle}>My Bids</Text>
+        <Text style={styles.headerTitle}>{t("auc.my_bids")}</Text>
         <View style={styles.headerBtn} />
       </View>
 
@@ -239,15 +239,15 @@ export default function MyBidsScreen() {
             size={44}
             color="#C7C7CC"
           />
-          <Text style={styles.emptyTitle}>Sign in to see your bids</Text>
+          <Text style={styles.emptyTitle}>{t("auc.signin_title")}</Text>
           <Text style={styles.emptySub}>
-            Track auctions you&rsquo;re winning, outbid on or have won
+            {t("auc.signin_sub")}
           </Text>
           <Pressable
             style={styles.cta}
             onPress={() => router.push("/account" as never)}
           >
-            <Text style={styles.ctaText}>Sign in</Text>
+            <Text style={styles.ctaText}>{t("auc.signin")}</Text>
           </Pressable>
         </View>
       ) : visible.length === 0 ? (
@@ -270,7 +270,7 @@ export default function MyBidsScreen() {
               style={styles.cta}
               onPress={() => router.navigate("/auctions" as never)}
             >
-              <Text style={styles.ctaText}>Browse auctions</Text>
+              <Text style={styles.ctaText}>{t("auc.browse")}</Text>
             </Pressable>
           )}
         </View>

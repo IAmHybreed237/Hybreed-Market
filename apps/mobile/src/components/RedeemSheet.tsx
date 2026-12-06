@@ -69,7 +69,7 @@ export const RedeemSheet = ({
       <Pressable style={styles.backdrop} onPress={onClose} />
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.header}>
-          <Text style={styles.title}>Cash in your points</Text>
+          <Text style={styles.title}>{t("rdm.title")}</Text>
           <Pressable onPress={onClose} hitSlop={12}>
             <XIcon />
           </Pressable>
@@ -82,13 +82,13 @@ export const RedeemSheet = ({
               {t("rdm.done_msg")}
             </Text>
             <Pressable style={styles.primaryBtn} onPress={onClose}>
-              <Text style={styles.primaryBtnText}>Done</Text>
+              <Text style={styles.primaryBtnText}>{t("shared.done")}</Text>
             </Pressable>
           </View>
         ) : (
           <>
             <View style={styles.balanceRow}>
-              <Text style={styles.balanceLabel}>Your points</Text>
+              <Text style={styles.balanceLabel}>{t("rdm.your_points")}</Text>
               <Text style={styles.balanceValue}>{groupNum(points)}</Text>
             </View>
             <View style={styles.rateBox}>

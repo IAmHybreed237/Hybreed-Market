@@ -217,7 +217,7 @@ const FeaturedPostCard = ({
       {/* action row */}
       <View style={styles.postActions}>
         <View style={styles.postBidBtn}>
-          <Text style={styles.postBidText}>Place bid</Text>
+          <Text style={styles.postBidText}>{t("auc.place_bid")}</Text>
         </View>
       </View>
     </Pressable>
@@ -345,11 +345,11 @@ export default function AuctionsScreen() {
           >
             <MaterialCommunityIcons name="chevron-left" size={30} color={theme.colors.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>Auctions</Text>
+          <Text style={styles.headerTitle}>{t("auc.title")}</Text>
           <View style={styles.headerActions}>
-            <Pressable style={styles.sellBtn} accessibilityLabel="Create auction">
+            <Pressable style={styles.sellBtn} accessibilityLabel={t("auc.create")}>
               <MaterialCommunityIcons name="plus" size={18} color="#fff" />
-              <Text style={styles.sellBtnText}>Create Auction</Text>
+              <Text style={styles.sellBtnText}>{t("auc.create")}</Text>
             </Pressable>
           </View>
         </View>
@@ -403,7 +403,7 @@ export default function AuctionsScreen() {
 
       {/* featured auctions */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Featured Auctions</Text>
+        <Text style={styles.sectionTitle}>{t("auc.featured")}</Text>
         {loading ? (
           <View style={styles.skeletonRow}>
             {[0, 1].map(i => (
@@ -432,7 +432,7 @@ export default function AuctionsScreen() {
             ))}
           </View>
         ) : featured.length === 0 ? (
-          <Text style={styles.emptyText}>No featured auctions right now</Text>
+          <Text style={styles.emptyText}>{t("auc.empty_featured")}</Text>
         ) : (
           <ScrollView
             ref={featuredRef}
