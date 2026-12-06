@@ -1,3 +1,4 @@
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -203,6 +204,143 @@ const SUBCATS: Record<string, string[]> = {
   ],
 };
 
+const SUB_LABEL: Record<string, TranslationKey> = {
+  "Abayas & Modest Wear": "sub.abayas_modest_wear",
+  "Agbada & Kaftan": "sub.agbada_kaftan",
+  "Audio & Speakers": "sub.audio_speakers",
+  "Baby (0-2 Years)": "sub.baby_0_2_years",
+  "Baby Care & Feeding": "sub.baby_care_feeding",
+  "Backpacks & School Supplies": "sub.backpacks_school_supplies",
+  "Bags & Purses": "sub.bags_purses",
+  "Barbershop & Men's Grooming": "sub.barbershop_men_s_grooming",
+  "Basketball": "sub.basketball",
+  "Bathrobes & Nightwear": "sub.bathrobes_nightwear",
+  "Bedding & Mattresses": "sub.bedding_mattresses",
+  "Belts": "sub.belts",
+  "Big & Tall": "sub.big_tall",
+  "Bikes & Accessories": "sub.bikes_accessories",
+  "Blouses & Shirts": "sub.blouses_shirts",
+  "Boots": "sub.boots",
+  "Boxing & Martial Arts": "sub.boxing_martial_arts",
+  "Boys' Clothing": "sub.boys_clothing",
+  "Braiding Hair & Extensions": "sub.braiding_hair_extensions",
+  "Bras & Underwear": "sub.bras_underwear",
+  "Cables & Accessories": "sub.cables_accessories",
+  "Chargers & Cables": "sub.chargers_cables",
+  "Church & Occasion Wear": "sub.church_occasion_wear",
+  "Cleaning & Household": "sub.cleaning_household",
+  "Curtains & Blinds": "sub.curtains_blinds",
+  "Dresses": "sub.dresses",
+  "Earphones & Headsets": "sub.earphones_headsets",
+  "Equipment & Machinery": "sub.equipment_machinery",
+  "Fans & Air Conditioners": "sub.fans_air_conditioners",
+  "Feature Phones": "sub.feature_phones",
+  "Flats & Ballerinas": "sub.flats_ballerinas",
+  "Football": "sub.football",
+  "Football Boots": "sub.football_boots",
+  "Formal & Office": "sub.formal_office",
+  "Fragrances": "sub.fragrances",
+  "Furniture": "sub.furniture",
+  "Generators & Solar": "sub.generators_solar",
+  "Gifts for Women": "sub.gifts_for_women",
+  "Girls' Clothing": "sub.girls_clothing",
+  "Gym Equipment": "sub.gym_equipment",
+  "Hair Tools & Dryers": "sub.hair_tools_dryers",
+  "Hats & Caps": "sub.hats_caps",
+  "Head Wraps & Gele": "sub.head_wraps_gele",
+  "Head Wraps & Scarves": "sub.head_wraps_scarves",
+  "Heels & Pumps": "sub.heels_pumps",
+  "High Tops": "sub.high_tops",
+  "Home Appliances": "sub.home_appliances",
+  "Home Clothing": "sub.home_clothing",
+  "Home Decor": "sub.home_decor",
+  "Hoodies & Sweatshirts": "sub.hoodies_sweatshirts",
+  "Jackets & Outerwear": "sub.jackets_outerwear",
+  "Jeans": "sub.jeans",
+  "Jerseys & Fan Wear": "sub.jerseys_fan_wear",
+  "Jewelry": "sub.jewelry",
+  "Jumpers": "sub.jumpers",
+  "Kids'": "sub.kids",
+  "Kids' Shoes": "sub.kids_shoes",
+  "Kitchen & Dining": "sub.kitchen_dining",
+  "Kitchen Appliances": "sub.kitchen_appliances",
+  "Laptops & Computers": "sub.laptops_computers",
+  "Lifestyle": "sub.lifestyle",
+  "Lighting": "sub.lighting",
+  "Limited Editions": "sub.limited_editions",
+  "Long Sleeve Shirts": "sub.long_sleeve_shirts",
+  "Makeup": "sub.makeup",
+  "Maternity": "sub.maternity",
+  "Men's": "sub.men_s",
+  "Men's Fashion": "sub.men_s_fashion",
+  "Muslim Wear": "sub.muslim_wear",
+  "Nails": "sub.nails",
+  "Natural Hair Care": "sub.natural_hair_care",
+  "Occasion Wear": "sub.occasion_wear",
+  "Office Supplies": "sub.office_supplies",
+  "Outdoor & Hiking": "sub.outdoor_hiking",
+  "Outerwear": "sub.outerwear",
+  "POS & Retail Supplies": "sub.pos_retail_supplies",
+  "Packaging": "sub.packaging",
+  "Petite": "sub.petite",
+  "Phone Accessories": "sub.phone_accessories",
+  "Phone Cases & Covers": "sub.phone_cases_covers",
+  "Phone Repair Parts": "sub.phone_repair_parts",
+  "Plus Size": "sub.plus_size",
+  "Power Banks": "sub.power_banks",
+  "Refurbished Phones": "sub.refurbished_phones",
+  "Relaxers & Treatments": "sub.relaxers_treatments",
+  "Religious Wear": "sub.religious_wear",
+  "Running": "sub.running",
+  "Running & Fitness": "sub.running_fitness",
+  "Sandals & Slippers": "sub.sandals_slippers",
+  "School Shoes": "sub.school_shoes",
+  "School Uniforms": "sub.school_uniforms",
+  "Screen Protectors": "sub.screen_protectors",
+  "Shea Butter & Natural Products": "sub.shea_butter_natural_products",
+  "Shirts": "sub.shirts",
+  "Shoe Care & Accessories": "sub.shoe_care_accessories",
+  "Shorts": "sub.shorts",
+  "Skate": "sub.skate",
+  "Skincare": "sub.skincare",
+  "Skirts": "sub.skirts",
+  "Smartphones": "sub.smartphones",
+  "Sneakers": "sub.sneakers",
+  "Sports Shoes": "sub.sports_shoes",
+  "Sportswear": "sub.sportswear",
+  "Storage & Organization": "sub.storage_organization",
+  "Streetwear": "sub.streetwear",
+  "Suits & Blazers": "sub.suits_blazers",
+  "Sunglasses": "sub.sunglasses",
+  "Swimwear": "sub.swimwear",
+  "T-Shirts & Polos": "sub.t_shirts_polos",
+  "TVs": "sub.tvs",
+  "Tablets": "sub.tablets",
+  "Tall": "sub.tall",
+  "Team Sports Gear": "sub.team_sports_gear",
+  "Toys & Games": "sub.toys_games",
+  "Traditional & Ankara": "sub.traditional_ankara",
+  "Traditional Sandals": "sub.traditional_sandals",
+  "Traditional Wear": "sub.traditional_wear",
+  "Trousers": "sub.trousers",
+  "Trousers & Chinos": "sub.trousers_chinos",
+  "Tunics": "sub.tunics",
+  "Turtlenecks & Cardigans": "sub.turtlenecks_cardigans",
+  "Underwear & Socks": "sub.underwear_socks",
+  "Uniforms": "sub.uniforms",
+  "Vintage & Thrift": "sub.vintage_thrift",
+  "Wallets & Card Holders": "sub.wallets_card_holders",
+  "Watches": "sub.watches",
+  "Weaves & Closures": "sub.weaves_closures",
+  "Wedding": "sub.wedding",
+  "Wedding & Ceremonial": "sub.wedding_ceremonial",
+  "Wholesale & Bulk": "sub.wholesale_bulk",
+  "Wigs": "sub.wigs",
+  "Women's": "sub.women_s",
+  "Women's Fashion": "sub.women_s_fashion",
+  "Work & Safety Clothing": "sub.work_safety_clothing",
+};
+
 // Per-category header tint — soft pastels that keep dark text readable.
 export const HEADER_COLORS: Record<string, string> = {
   women: "#FADCE8",
@@ -222,17 +360,18 @@ export const HEADER_COLORS: Record<string, string> = {
 export const HEADER_DEFAULT = "#DBEAFE";
 
 // Display titles for handles that have no backend category.
-const TITLES: Record<string, string> = {
-  men: "Men",
-  kids: "Kids",
-  phones: "Phones",
-  electronics: "Electronics",
-  "home-living": "Home & Living",
-  fashion: "Fashion",
-  business: "For Business",
+const TITLES: Record<string, TranslationKey> = {
+  men: "cat.men",
+  kids: "cat.kids",
+  phones: "cat.phones",
+  electronics: "cat.electronics",
+  "home-living": "cat.home_living",
+  fashion: "cat.fashion",
+  business: "cat.business",
 };
 
 export default function CategoryScreen() {
+  const t = useT();
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const insets = useSafeAreaInsets();
 
@@ -256,7 +395,7 @@ export default function CategoryScreen() {
   const headerBg = HEADER_COLORS[key] ?? HEADER_DEFAULT;
   const title =
     category?.name ??
-    TITLES[key] ??
+    (TITLES[key] ? t(TITLES[key]) : undefined) ??
     key.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   // a handle is "found" if it maps to a backend category or has curated subcats
   const notFound = !loading && !category && subcats.length === 0;
@@ -290,9 +429,9 @@ export default function CategoryScreen() {
         </View>
       ) : notFound ? (
         <View style={styles.center}>
-          <Text style={styles.emptyTitle}>Category not found</Text>
+          <Text style={styles.emptyTitle}>{t("catpage.not_found")}</Text>
           <Pressable onPress={() => router.back()}>
-            <Text style={styles.emptyLink}>Go back</Text>
+            <Text style={styles.emptyLink}>{t("catpage.go_back")}</Text>
           </Pressable>
         </View>
       ) : (
@@ -315,7 +454,7 @@ export default function CategoryScreen() {
                   }
                 >
                   <View style={styles.subThumb} />
-                  <Text style={styles.subRowText}>{name}</Text>
+                  <Text style={styles.subRowText}>{t(SUB_LABEL[name])}</Text>
                   <RowChevron />
                 </Pressable>
               ))}
