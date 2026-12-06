@@ -17,6 +17,7 @@ import { Image as ExpoImage } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 import Svg, { Line } from "react-native-svg";
+import { gt, useT, type TranslationKey } from "../lib/i18n";
 import {
   createAnimatedComponent,
   Easing,
@@ -38,9 +39,9 @@ const MTN_USSD = "*126#";
 const MTN_USSD_TEL = "tel:*126%23";
 const WHATSAPP_NUMBER = "237654146237";
 
-const STEPS = [
-  "Select MTN MoMo and enter the amount",
-  "Tap the MoMo code to send the money, then confirm your details",
+const STEPS: TranslationKey[] = [
+  "topup.step1",
+  "topup.step2",
 ];
 
 type Flow = "idle" | "mtn-amount" | "mtn-details";
@@ -72,6 +73,7 @@ export const TopUpSheet = ({
   onClose: () => void;
   onSubmitted?: () => void;
 }) => {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [flow, setFlow] = useState<Flow>("idle");
   const [amount, setAmount] = useState("");
@@ -146,7 +148,7 @@ export const TopUpSheet = ({
 
   const tapMethod = (id: string, enabled: boolean) => {
     if (!enabled) {
-      showToast("Coming soon");
+      showToast(gt("topup.coming_soon"));
       return;
     }
     if (id === "mtn") {
@@ -159,7 +161,7 @@ export const TopUpSheet = ({
 
   const continueToDetails = () => {
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError("Enter a valid amount");
+      setError(gt("qr.invalid_amount"));
       return;
     }
     setError(null);
@@ -198,11 +200,11 @@ export const TopUpSheet = ({
 
   const submitTopUp = async () => {
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError("Enter a valid amount");
+      setError(gt("qr.invalid_amount"));
       return;
     }
     if (phone.replace(/\D/g, "").length < 8) {
-      setError("Enter the MoMo number you sent from");
+      setError(gt("topup.enter_momo"));
       return;
     }
     setBusy(true);
@@ -217,7 +219,7 @@ export const TopUpSheet = ({
       });
       if (!up.ok) {
         setBusy(false);
-        setError(up.message || "Couldn't upload the receipt - try again");
+        setError(up.message || gt("topup.upload_fail"));
         return;
       }
       receiptUrl = up.url;
@@ -231,16 +233,16 @@ export const TopUpSheet = ({
     });
     setBusy(false);
     if (!res.ok) {
-      setError(res.message || "Couldn't submit the request");
+      setError(res.message || gt("topup.submit_fail"));
       return;
     }
 
     const lines = [
-      "Hybreed Wallet top-up request",
-      `Amount: ${groupNum(parsedAmount)} XAF`,
-      `Sent from: ${phone.trim()}`,
-      ref.trim() ? `Reference: ${ref.trim()}` : null,
-      receiptUrl ? `Receipt: ${receiptUrl}` : null,
+      gt("topup.msg_title"),
+      gt("topup.msg_amount", { amount: groupNum(parsedAmount) }),
+      gt("topup.msg_from", { phone: phone.trim() }),
+      ref.trim() ? gt("topup.msg_ref", { ref: ref.trim() }) : null,
+      receiptUrl ? gt("topup.msg_receipt", { url: receiptUrl }) : null,
     ]
       .filter(Boolean)
       .join("\n");
@@ -248,7 +250,7 @@ export const TopUpSheet = ({
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`,
     );
 
-    showToast("Opening WhatsApp - tap send to finish");
+    showToast(gt("topup.wa_opening"));
     setAmount("");
     setPhone("");
     setRef("");
@@ -282,7 +284,7 @@ export const TopUpSheet = ({
             <View style={styles.card1}>
               <View style={styles.card1Head}>
                 <Text style={styles.card1Title}>
-                  How to top up Hybreed Wallet
+                  {t("topup.title")}
                 </Text>
                 <Pressable style={styles.closeBtn} onPress={handleClose} hitSlop={8}>
                   <XIcon />
@@ -291,17 +293,16 @@ export const TopUpSheet = ({
 
               <Pressable
                 style={styles.upgradeBanner}
-                onPress={() => showToast("Coming soon")}
+                onPress={() => showToast(gt("topup.coming_soon"))}
               >
                 <Image
                   source={require("../../assets/img/wallet/wallet.png")}
                   style={styles.upgradeImg}
                 />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.upgradeTitle}>Enjoy easier top-up</Text>
+                  <Text style={styles.upgradeTitle}>{t("topup.upgrade_title")}</Text>
                   <Text style={styles.upgradeSub} numberOfLines={2}>
-                    Upgrade your Hybreed Wallet to top it up directly in the
-                    app
+                    {t("topup.upgrade")}
                   </Text>
                 </View>
                 <ChevronRight />
@@ -313,7 +314,7 @@ export const TopUpSheet = ({
                     <View style={styles.stepNum}>
                       <Text style={styles.stepNumText}>{i + 1}</Text>
                     </View>
-                    <Text style={styles.stepText}>{s}</Text>
+                    <Text style={styles.stepText}>{t(s)}</Text>
                   </View>
                 ))}
               </View>
@@ -366,21 +367,19 @@ export const TopUpSheet = ({
               {flow === "idle" && (
                 <>
                   <Text style={styles.flowTitle}>
-                    Top up with Mobile Money
+                    {t("topup.idle_title")}
                   </Text>
                   <Text style={styles.flowSub}>
-                    Select MTN MoMo above to start. Send the money to{" "}
-                    {TOPUP_NUMBER} ({TOPUP_NAME}), then send us the details -
-                    your balance is credited once we confirm the transfer.
+                    {t("topup.idle_sub", { number: TOPUP_NUMBER, name: TOPUP_NAME })}
                   </Text>
                 </>
               )}
 
               {flow === "mtn-amount" && (
                 <>
-                  <Text style={styles.flowTitle}>1. Enter amount</Text>
+                  <Text style={styles.flowTitle}>{t("topup.step_amount")}</Text>
                   <View style={styles.flowGap}>
-                    <Text style={styles.fieldLabel}>Amount (XAF)</Text>
+                    <Text style={styles.fieldLabel}>{t("qr.amount_label")}</Text>
                     <TextInput
                       style={styles.input}
                       keyboardType="numeric"
@@ -393,7 +392,7 @@ export const TopUpSheet = ({
                       style={styles.continueBtn}
                       onPress={continueToDetails}
                     >
-                      <Text style={styles.continueBtnText}>Continue</Text>
+                      <Text style={styles.continueBtnText}>{t("shared.continue")}</Text>
                     </Pressable>
                     {error && <Text style={styles.errorText}>{error}</Text>}
                   </View>
@@ -402,10 +401,10 @@ export const TopUpSheet = ({
 
               {flow === "mtn-details" && (
                 <>
-                  <Text style={styles.flowTitle}>2. Send via MTN MoMo</Text>
+                  <Text style={styles.flowTitle}>{t("topup.step_send")}</Text>
                   <View style={styles.yellowBox}>
                     <Text style={styles.yellowText}>
-                      Send <Text style={{ fontWeight: "700" }}>{amount || "the amount"} XAF</Text> to:
+                      {t("topup.send_prefix")}<Text style={{ fontWeight: "700" }}>{amount || t("topup.the_amount")} XAF</Text>{t("topup.send_suffix")}
                     </Text>
                     <Text style={styles.yellowNumber}>{TOPUP_NUMBER}</Text>
                     <Text style={styles.yellowText}>{TOPUP_NAME}</Text>
@@ -414,21 +413,20 @@ export const TopUpSheet = ({
                       onPress={() => Linking.openURL(MTN_USSD_TEL)}
                     >
                       <Text style={styles.ussdBtnText}>
-                        Open {MTN_USSD} on dialpad
+                        {t("topup.open_ussd", { code: MTN_USSD })}
                       </Text>
                     </Pressable>
                     <Text style={styles.yellowHint}>
-                      Tap the button, confirm the USSD prompt, then come back
-                      here.
+                      {t("topup.ussd_hint")}
                     </Text>
                   </View>
 
                   <Text style={[styles.flowTitle, { marginTop: 20 }]}>
-                    3. Confirm your transfer
+                    {t("topup.step_confirm")}
                   </Text>
                   <View style={styles.flowGap}>
                     <Text style={styles.fieldLabel}>
-                      MoMo number you sent from
+                      {t("topup.momo_number")}
                     </Text>
                     {fundingSources.length > 0 && (
                       <View style={styles.chipsRow}>
@@ -470,19 +468,19 @@ export const TopUpSheet = ({
                       placeholderTextColor="#8A8A96"
                     />
                     <Text style={styles.fieldLabel}>
-                      Transfer reference (optional)
+                      {t("topup.ref_label")}
                     </Text>
                     <TextInput
                       style={styles.input}
                       value={ref}
                       onChangeText={setRef}
-                      placeholder="Reference or memo on the transfer"
+                      placeholder={t("topup.ref_ph")}
                       placeholderTextColor="#8A8A96"
                     />
-                    <Text style={styles.fieldLabel}>Receipt of payment</Text>
+                    <Text style={styles.fieldLabel}>{t("topup.receipt_label")}</Text>
                     <Pressable style={styles.receiptBtn} onPress={pickReceipt}>
                       <Text style={styles.receiptBtnText}>
-                        {receipt ? "Change receipt" : "Attach receipt photo"}
+                        {receipt ? t("topup.change_receipt") : t("topup.attach_receipt")}
                       </Text>
                     </Pressable>
                     {receipt && (
@@ -499,11 +497,11 @@ export const TopUpSheet = ({
                       onPress={submitTopUp}
                     >
                       <Text style={styles.whatsappBtnText}>
-                        {busy ? "Sending…" : "Send request on WhatsApp"}
+                        {busy ? t("topup.sending") : t("topup.send_request")}
                       </Text>
                     </Pressable>
                     <Text style={styles.whatsappHint}>
-                      Opens WhatsApp with your details - just tap send.
+                      {t("topup.wa_hint")}
                     </Text>
                   </View>
                 </>
