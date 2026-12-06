@@ -1,3 +1,4 @@
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -61,6 +62,7 @@ const ICONS = {
 };
 
 export default function AccountDetailsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
@@ -80,10 +82,10 @@ export default function AccountDetailsScreen() {
       : null);
   const email = customer?.email ?? null;
 
-  const rows: { icon: keyof typeof ICONS; label: string; value: string | null }[] = [
-    { icon: "user", label: "Full name", value: name !== "Guest" ? name : null },
-    { icon: "phone", label: "Phone / WhatsApp", value: phone },
-    { icon: "mail", label: "Email", value: email },
+  const rows: { icon: keyof typeof ICONS; label: TranslationKey; value: string | null }[] = [
+    { icon: "user", label: "acc.full_name", value: name !== "Guest" ? name : null },
+    { icon: "phone", label: "acc.phone", value: phone },
+    { icon: "mail", label: "acc.email", value: email },
   ];
 
   const logout = async () => {
@@ -100,12 +102,12 @@ export default function AccountDetailsScreen() {
             style={styles.backBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
           >
             <BackChevron />
           </Pressable>
         </View>
-        <Text style={styles.title}>Your details</Text>
+        <Text style={styles.title}>{t("acc.details")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
@@ -117,18 +119,18 @@ export default function AccountDetailsScreen() {
 
         <View style={styles.card}>
           {rows.map((r, i) => (
-            <View key={r.label}>
+            <View key={t(r.label)}>
               {i > 0 && <View style={styles.divider} />}
               <View style={styles.row}>
                 <RowIcon d={ICONS[r.icon]} />
-                <Text style={styles.rowLabel}>{r.label}</Text>
+                <Text style={styles.rowLabel}>{t(r.label)}</Text>
                 {loading ? (
                   <SkeletonBox
                     style={{ flex: 1, height: 15, alignSelf: "center" }}
                   />
                 ) : (
                   <Text style={styles.rowValue} numberOfLines={1}>
-                    {r.value ?? "Not provided"}
+                    {r.value ?? t("acc.not_provided")}
                   </Text>
                 )}
               </View>
@@ -139,7 +141,7 @@ export default function AccountDetailsScreen() {
         {customer && (
           <Pressable style={[styles.card, styles.logoutCard]} onPress={logout}>
             <RowIcon d={ICONS.logout} />
-            <Text style={styles.logoutText}>Log out</Text>
+            <Text style={styles.logoutText}>{t("acc.logout")}</Text>
           </Pressable>
         )}
       </ScrollView>

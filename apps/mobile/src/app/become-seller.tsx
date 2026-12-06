@@ -400,7 +400,7 @@ export default function BecomeSellerScreen() {
           /* ================= APPLY FORM ================= */
           <>
             <View style={styles.heroCard}>
-              <Text style={styles.heroTitle}>We come to you</Text>
+              <Text style={styles.heroTitle}>{t("bs.hero")}</Text>
               <Text style={styles.heroBody}>
                 {t("bs.intro")}
               </Text>
@@ -426,7 +426,7 @@ export default function BecomeSellerScreen() {
                 label={t("bs.shop_name")}
                 value={shop}
                 onChange={setShop}
-                placeholder="e.g. Mola's Fashion"
+                placeholder={t("bs.ph_shop")}
               />
 
               <Text style={styles.fieldLabel}>{t("bs.what_sell")}</Text>
@@ -456,7 +456,7 @@ export default function BecomeSellerScreen() {
                 />
               )}
 
-              <Text style={styles.fieldLabel}>Which city are you in?</Text>
+              <Text style={styles.fieldLabel}>{t("bs.city_q")}</Text>
               <View style={styles.chips}>
                 {[...CITIES, "Other"].map(c => (
                   <Chip
@@ -489,9 +489,9 @@ export default function BecomeSellerScreen() {
                     label={t("bs.meet_label")}
                     value={meetAt}
                     onChange={setMeetAt}
-                    placeholder="e.g. Molyko, beside the stadium junction"
+                    placeholder={t("bs.ph_meet")}
                   />
-                  <Text style={styles.fieldLabel}>Preferred day</Text>
+                  <Text style={styles.fieldLabel}>{t("bs.pref_day")}</Text>
                   <View style={styles.chips}>
                     {days.map((d, i) => (
                       <Chip
@@ -520,7 +520,7 @@ export default function BecomeSellerScreen() {
                 </>
               )}
 
-              <Text style={styles.fieldLabel}>Preferred time</Text>
+              <Text style={styles.fieldLabel}>{t("bs.pref_time")}</Text>
               <View style={styles.chips}>
                 {SLOTS.map(s => (
                   <Chip

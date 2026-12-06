@@ -1,3 +1,4 @@
+import { languageTag, useT } from "../../lib/i18n";
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -153,9 +154,9 @@ const AchievementArt = ({ kind, locked }: { kind: string; locked?: boolean }) =>
 
 /* ---------- placeholder achievements (no backend yet) ---------- */
 const ACHIEVEMENTS = [
-  { id: "friend", name: "Hybreed Friend", kind: "star", level: 2, progress: 65, desc: "Earned for inviting friends to Hybreed. Level up by inviting more." },
-  { id: "sport", name: "Sports Legend", kind: "trophy", level: 1, progress: 30, desc: "Earned for purchases in sports categories." },
-  { id: "expert", name: "Expert", kind: "gift", level: 0, progress: 0, desc: "Earned for helpful product reviews." },
+  { id: "friend", name: "acc.ach_friend_name" as const, kind: "star", level: 2, progress: 65, desc: "acc.ach_invite" as const },
+  { id: "sport", name: "acc.ach_sports_name" as const, kind: "trophy", level: 1, progress: 30, desc: "acc.ach_sports" as const },
+  { id: "expert", name: "acc.ach_expert_name" as const, kind: "gift", level: 0, progress: 0, desc: "acc.ach_expert" as const },
 ];
 
 const TAB_ITEMS = [
@@ -178,6 +179,7 @@ const HBMark = () => (
 type ReviewSlide = ReviewQueueItem & { hidden?: boolean };
 
 export default function AccountScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { itemCount } = useCart();
@@ -249,17 +251,17 @@ export default function AccountScreen() {
     });
     setSubmitting(false);
     if (!res.ok) {
-      showToast(res.message ?? "Could not send review");
+      showToast(res.message ?? t("acc.err_review"));
       return;
     }
     setHidden(s => new Set(s).add(activeItem.id));
     setSheet(null);
-    showToast("Thanks for your review");
+    showToast(t("acc.thanks_review"));
   };
 
   const delivered = (iso: string) => {
     const d = new Date(iso);
-    return `Delivered on ${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "long" })}`;
+    return t("acc.delivered", { date: d.toLocaleDateString(languageTag(), { day: "numeric", month: "long" }) });
   };
 
   return (
@@ -272,7 +274,7 @@ export default function AccountScreen() {
             style={styles.backBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
           >
             <BackChevron />
           </Pressable>
@@ -282,7 +284,7 @@ export default function AccountScreen() {
           style={styles.avatar}
           onPress={() => router.push("/account/details" as never)}
           accessibilityRole="button"
-          accessibilityLabel="Your details"
+          accessibilityLabel={t("acc.details")}
         >
           <UserSilhouette />
         </Pressable>
@@ -311,7 +313,7 @@ export default function AccountScreen() {
             <View style={styles.tile}>
               <HBMark />
             </View>
-            <Text style={styles.tileLabel}>Your details</Text>
+            <Text style={styles.tileLabel}>{t("acc.details")}</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.tileItem, pressed && styles.pressed]}
@@ -321,7 +323,7 @@ export default function AccountScreen() {
             <View style={styles.tile}>
               <CardIcon />
             </View>
-            <Text style={styles.tileLabel}>Finances</Text>
+            <Text style={styles.tileLabel}>{t("acc.finances")}</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.tileItem, pressed && styles.pressed]}
@@ -331,7 +333,7 @@ export default function AccountScreen() {
             <View style={styles.tile}>
               <GearIcon />
             </View>
-            <Text style={styles.tileLabel}>Settings</Text>
+            <Text style={styles.tileLabel}>{t("acc.settings")}</Text>
           </Pressable>
         </View>
       </View>
@@ -344,13 +346,13 @@ export default function AccountScreen() {
         {/* B) achievements */}
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
-            <Text style={styles.cardTitle}>Achievements</Text>
+            <Text style={styles.cardTitle}>{t("acc.achievements")}</Text>
             <Pressable
               onPress={() => router.push("/my-hybreed" as never)}
               style={styles.allLink}
               hitSlop={8}
             >
-              <Text style={styles.allText}>All</Text>
+              <Text style={styles.allText}>{t("shared.all")}</Text>
               <Chevron />
             </Pressable>
           </View>
@@ -372,7 +374,7 @@ export default function AccountScreen() {
                     setSheet("achievement");
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${a.name}, level ${a.level}`}
+                  accessibilityLabel={t("acc.a11y_level", { name: t(a.name), level: a.level })}
                 >
                   <AchievementArt kind={a.kind} locked={locked} />
                   <View style={styles.progressWrap}>
@@ -397,7 +399,7 @@ export default function AccountScreen() {
                     </View>
                   </View>
                   <Text style={styles.achName} numberOfLines={1}>
-                    {a.name}
+                    {t(a.name)}
                   </Text>
                 </Pressable>
               );
@@ -409,13 +411,13 @@ export default function AccountScreen() {
         {visibleItems.length > 0 && (
           <View style={styles.card}>
             <View style={styles.cardTitleRow}>
-              <Text style={styles.cardTitle}>Reviews and Questions</Text>
+              <Text style={styles.cardTitle}>{t("acc.reviews_q")}</Text>
               <Pressable
                 onPress={() => router.push("/(tabs)/profile" as never)}
                 style={styles.allLink}
                 hitSlop={8}
               >
-                <Text style={styles.allText}>All</Text>
+                <Text style={styles.allText}>{t("shared.all")}</Text>
                 <Chevron />
               </Pressable>
             </View>
@@ -461,7 +463,7 @@ export default function AccountScreen() {
                         style={styles.dotsBtn}
                         hitSlop={8}
                         accessibilityRole="button"
-                        accessibilityLabel="Options"
+                        accessibilityLabel={t("acc.options")}
                       >
                         <DotsIcon />
                       </Pressable>
@@ -528,16 +530,16 @@ export default function AccountScreen() {
         <Sheet onClose={() => setSheet(null)}>
           <View style={sheetStyles.center}>
             <AchievementArt kind={activeAchievement.kind} locked={activeAchievement.level === 0} />
-            <Text style={sheetStyles.achName}>{activeAchievement.name}</Text>
+            <Text style={sheetStyles.achName}>{t(activeAchievement.name)}</Text>
             <Text style={sheetStyles.achMeta}>
-              Level {activeAchievement.level} · {activeAchievement.progress}% to next
+              {t("acc.level", { level: activeAchievement.level, progress: activeAchievement.progress })}
             </Text>
-            <Text style={sheetStyles.achDesc}>{activeAchievement.desc}</Text>
+            <Text style={sheetStyles.achDesc}>{t(activeAchievement.desc)}</Text>
             <Pressable
               style={({ pressed }) => [sheetStyles.gotIt, pressed && { opacity: 0.85 }]}
               onPress={() => setSheet(null)}
             >
-              <Text style={sheetStyles.gotItText}>Got it</Text>
+              <Text style={sheetStyles.gotItText}>{t("acc.got_it")}</Text>
             </Pressable>
           </View>
         </Sheet>
@@ -555,7 +557,7 @@ export default function AccountScreen() {
               router.push("/(tabs)/profile" as never);
             }}
           >
-            <Text style={sheetStyles.menuRowText}>View order</Text>
+            <Text style={sheetStyles.menuRowText}>{t("acc.view_order")}</Text>
           </Pressable>
         </Sheet>
       )}
@@ -584,7 +586,7 @@ export default function AccountScreen() {
           <TextInput
             value={reviewText}
             onChangeText={setReviewText}
-            placeholder="What did you think?"
+            placeholder={t("acc.rate_q")}
             placeholderTextColor="#8A8A96"
             multiline
             style={sheetStyles.input}
@@ -599,7 +601,7 @@ export default function AccountScreen() {
             onPress={submitReview}
           >
             <Text style={sheetStyles.sendBtnText}>
-              {submitting ? "Sending…" : "Send review"}
+              {submitting ? t("acc.sending") : t("acc.send_review")}
             </Text>
           </Pressable>
         </Sheet>
@@ -613,7 +615,7 @@ export default function AccountScreen() {
 
       <WhatsAppGate
         visible={gateOpen}
-        reason="Your account details and settings live on your WhatsApp number."
+        reason={t("acc.gate")}
         onClose={() => {
           setGateOpen(false);
           if (router.canGoBack()) router.back();

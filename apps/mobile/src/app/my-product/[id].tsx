@@ -1,3 +1,4 @@
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -41,11 +42,11 @@ const C = {
   red: "#DC2626",
 };
 
-const STATUS_META: Record<string, { label: string; color: string }> = {
-  published: { label: "Live", color: C.green },
-  draft: { label: "Hidden", color: C.muted },
-  proposed: { label: "Under review", color: C.amber },
-  rejected: { label: "Rejected", color: C.red },
+const STATUS_META: Record<string, { label: TranslationKey; color: string }> = {
+  published: { label: "mp.live", color: C.green },
+  draft: { label: "mp.hidden", color: C.muted },
+  proposed: { label: "mp.review", color: C.amber },
+  rejected: { label: "mp.rejected", color: C.red },
 };
 
 const BackIcon = () => (
@@ -147,6 +148,7 @@ const SheetModal = ({
 };
 
 export default function MyProductDetail() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [product, setProduct] = useState<SellerProductDetail | null>(null);
@@ -266,7 +268,7 @@ export default function MyProductDetail() {
   };
 
   const meta = STATUS_META[product?.status ?? ""] ?? {
-    label: product?.status ?? "",
+    label: (product?.status ?? "") as TranslationKey,
     color: C.muted,
   };
 
@@ -284,15 +286,15 @@ export default function MyProductDetail() {
           >
             <BackIcon />
           </Pressable>
-          <Text style={styles.headerTitle}>Product</Text>
+          <Text style={styles.headerTitle}>{t("mpd.title")}</Text>
         </View>
       </View>
 
       {notFound ? (
         <View style={styles.center}>
-          <Text style={styles.emptyTitle}>Product not found</Text>
+          <Text style={styles.emptyTitle}>{t("mp.not_found")}</Text>
           <Text style={styles.emptySub}>
-            It may have been removed, or it isn't linked to your shop.
+            {t("mp.not_found_sub")}
           </Text>
         </View>
       ) : product === null ? (
@@ -327,7 +329,7 @@ export default function MyProductDetail() {
                     style={[styles.statusDot, { backgroundColor: meta.color }]}
                   />
                   <Text style={[styles.statusText, { color: meta.color }]}>
-                    {meta.label}
+                    {t(meta.label)}
                   </Text>
                 </View>
               </View>
@@ -336,7 +338,7 @@ export default function MyProductDetail() {
 
           {/* variants */}
           <View style={styles.card}>
-            <Text style={styles.sectionTitle}>Variants</Text>
+            <Text style={styles.sectionTitle}>{t("mp.variants")}</Text>
             {product.variants.map((v, i) => {
               const out = v.quantity === 0;
               return (
@@ -354,7 +356,7 @@ export default function MyProductDetail() {
                     >
                       <View style={styles.pricePill}>
                         <Text style={styles.priceText}>
-                          {v.price != null ? formatXaf(v.price) : "Set price"}
+                          {v.price != null ? formatXaf(v.price) : t("mp.set_price")}
                         </Text>
                         <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
                           <Path
@@ -383,7 +385,7 @@ export default function MyProductDetail() {
                           { color: out ? C.red : C.green },
                         ]}
                       >
-                        {out ? "Out of stock" : `${v.quantity} in stock`}
+                        {out ? t("pdp.out_of_stock") : `${v.quantity} ${t("mp.in_stock")}`}
                       </Text>
                       <View style={styles.stepper}>
                         <Pressable
@@ -416,7 +418,7 @@ export default function MyProductDetail() {
                       onPress={() => openStockEditor(v)}
                       disabled={busyVariant === v.id}
                     >
-                      <Text style={styles.setStockBtnText}>How many pieces?</Text>
+                      <Text style={styles.setStockBtnText}>{t("mp.pieces_q")}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -429,12 +431,12 @@ export default function MyProductDetail() {
             <View style={styles.hideRow}>
               <View style={styles.variantText}>
                 <Text style={styles.variantName}>
-                  {product.hidden ? "Hidden from buyers" : "Visible to buyers"}
+                  {product.hidden ? t("mp.hide_on") : t("mp.hide_off")}
                 </Text>
                 <Text style={styles.hideSub}>
                   {product.hidden
-                    ? "Turn on to show it in your shop again"
-                    : "Hide it without deleting — pause selling"}
+                    ? t("mp.hide_on_sub")
+                    : t("mp.hide_off_sub")}
                 </Text>
               </View>
               <Switch
@@ -453,13 +455,13 @@ export default function MyProductDetail() {
             onPress={() =>
               Linking.openURL(
                 `https://wa.me/237654146237?text=${encodeURIComponent(
-                  `Hi! Please update the photos for my product "${product.title}". Sending new pictures now.`,
+                  t("mp.wa_photos_tpl", { title: product.title }),
                 )}`,
               )
             }
           >
             <WhatsAppIcon />
-            <Text style={styles.photosBtnText}>Send new photos</Text>
+            <Text style={styles.photosBtnText}>{t("mp.send_photos")}</Text>
           </Pressable>
 
           <View style={{ height: 24 }} />
@@ -473,11 +475,11 @@ export default function MyProductDetail() {
         visible={priceVariant !== null}
         onClose={() => setPriceVariant(null)}
       >
-            <Text style={styles.sheetTitle}>Edit price</Text>
+            <Text style={styles.sheetTitle}>{t("mp.edit_price")}</Text>
             <Text style={styles.sheetSub} numberOfLines={1}>
               {priceVariant?.options.join(" · ") || priceVariant?.title}
             </Text>
-            <Text style={styles.fieldLabel}>Your price</Text>
+            <Text style={styles.fieldLabel}>{t("mp.your_price")}</Text>
             <View style={styles.priceInputRow}>
               <TextInput
                 style={styles.priceInput}
@@ -489,14 +491,14 @@ export default function MyProductDetail() {
               />
               <Text style={styles.priceCurrency}>XAF</Text>
             </View>
-            <Text style={styles.fieldLabel}>Old price (optional)</Text>
+            <Text style={styles.fieldLabel}>{t("mp.old_price")}</Text>
             <View style={styles.priceInputRow}>
               <TextInput
                 style={styles.priceInput}
                 value={compareDraft}
                 onChangeText={setCompareDraft}
                 keyboardType="number-pad"
-                placeholder="Leave empty if no discount"
+                placeholder={t("mp.old_price_hint")}
               />
               <Text style={styles.priceCurrency}>XAF</Text>
             </View>
@@ -514,7 +516,7 @@ export default function MyProductDetail() {
               }
               return (
                 <Text style={styles.fieldHint}>
-                  Fill the old price only if you want buyers to see a discount
+                  {t("mp.old_price_sub")}
                 </Text>
               );
             })()}
@@ -524,7 +526,7 @@ export default function MyProductDetail() {
               disabled={priceBusy}
             >
               <Text style={styles.sheetSaveText}>
-                {priceBusy ? "Saving…" : "Save price"}
+                {priceBusy ? t("mp.saving") : t("mp.save_price")}
               </Text>
             </Pressable>
       </SheetModal>
@@ -534,7 +536,7 @@ export default function MyProductDetail() {
         visible={stockVariant !== null}
         onClose={() => setStockVariant(null)}
       >
-            <Text style={styles.sheetTitle}>How many do you have?</Text>
+            <Text style={styles.sheetTitle}>{t("mp.stock_q")}</Text>
             <Text style={styles.sheetSub} numberOfLines={1}>
               {stockVariant?.options.join(" · ") || stockVariant?.title}
             </Text>
@@ -547,7 +549,7 @@ export default function MyProductDetail() {
                 placeholder="0"
                 autoFocus
               />
-              <Text style={styles.priceCurrency}>pieces</Text>
+              <Text style={styles.priceCurrency}>{t("mp.pieces")}</Text>
             </View>
             <Text style={styles.fieldHint}>
               Enter 0 if it is finished — buyers will see it as out of
@@ -560,7 +562,7 @@ export default function MyProductDetail() {
               disabled={stockBusy}
             >
               <Text style={styles.sheetSaveText}>
-                {stockBusy ? "Saving…" : "Save"}
+                {stockBusy ? t("mp.saving") : t("shared.save")}
               </Text>
             </Pressable>
       </SheetModal>

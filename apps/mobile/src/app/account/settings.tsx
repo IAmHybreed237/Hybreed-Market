@@ -1,3 +1,4 @@
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { router } from "expo-router";
 import React from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -55,6 +56,7 @@ const ICONS = {
 const SUPPORT_WA = "https://wa.me/237654146237";
 
 export default function AccountSettingsScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
 
   const logout = async () => {
@@ -64,25 +66,25 @@ export default function AccountSettingsScreen() {
 
   const rows: {
     icon: keyof typeof ICONS;
-    label: string;
-    sub?: string;
+    label: TranslationKey;
+    sub?: TranslationKey;
     onPress?: () => void;
     danger?: boolean;
   }[] = [
     {
       icon: "bell",
-      label: "Notifications",
+      label: "acc.notifs",
       onPress: () => router.push("/notifications" as never),
     },
     {
       icon: "card",
-      label: "Wallet & payments",
+      label: "acc.wallet_pay",
       onPress: () => router.push("/(tabs)/wallet" as never),
     },
     {
       icon: "help",
-      label: "Help & support",
-      sub: "Chat with us on WhatsApp",
+      label: "acc.help",
+      sub: "acc.help_sub",
       onPress: () => Linking.openURL(SUPPORT_WA),
     },
   ];
@@ -96,24 +98,24 @@ export default function AccountSettingsScreen() {
             style={styles.backBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
           >
             <BackChevron />
           </Pressable>
         </View>
-        <Text style={styles.title}>Settings</Text>
+        <Text style={styles.title}>{t("acc.settings")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
           {rows.map((r, i) => (
-            <View key={r.label}>
+            <View key={t(r.label)}>
               {i > 0 && <View style={styles.divider} />}
               <Pressable style={styles.row} onPress={r.onPress}>
                 <RowIcon d={ICONS[r.icon]} />
                 <View style={styles.rowText}>
-                  <Text style={styles.rowLabel}>{r.label}</Text>
-                  {r.sub ? <Text style={styles.rowSub}>{r.sub}</Text> : null}
+                  <Text style={styles.rowLabel}>{t(r.label)}</Text>
+                  {r.sub ? <Text style={styles.rowSub}>{t(r.sub)}</Text> : null}
                 </View>
                 <Chevron />
               </Pressable>
@@ -123,7 +125,7 @@ export default function AccountSettingsScreen() {
 
         <Pressable style={[styles.card, styles.logoutCard]} onPress={logout}>
           <RowIcon d={ICONS.logout} />
-          <Text style={styles.logoutText}>Log out</Text>
+          <Text style={styles.logoutText}>{t("acc.logout")}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
