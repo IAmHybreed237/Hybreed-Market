@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
@@ -70,11 +71,11 @@ export const removeFromWaitlist = async (id: string) => {
 };
 
 const SORT_OPTIONS = [
-  { key: "recent", label: "Recently added" },
-  { key: "price_asc", label: "Price: Low to High" },
-  { key: "price_desc", label: "Price: High to Low" },
-  { key: "stock_first", label: "In stock first" },
-  { key: "oos_first", label: "Out of stock first" },
+  { key: "recent", label: "wl.recently_added" },
+  { key: "price_asc", label: "wl.price_low_to_high" },
+  { key: "price_desc", label: "wl.price_high_to_low" },
+  { key: "stock_first", label: "wl.in_stock_first" },
+  { key: "oos_first", label: "wl.out_of_stock_first" },
 ] as const;
 type SortKey = (typeof SORT_OPTIONS)[number]["key"];
 
@@ -286,6 +287,7 @@ const TrashIcon = () => (
 );
 
 export default function WaitlistScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -471,7 +473,7 @@ export default function WaitlistScreen() {
               <BackIcon />
             </Pressable>
             <View style={styles.headerTitleAbs} pointerEvents="none">
-              <Text style={styles.title}>Waitlist</Text>
+              <Text style={styles.title}>{t("wl.waitlist")}</Text>
               {products != null && (
                 <Text style={styles.count}>
                   {products.length} item{products.length === 1 ? "" : "s"}
@@ -530,7 +532,7 @@ export default function WaitlistScreen() {
               </Pressable>
             </View>
             <Pressable style={styles.selAllWrap} onPress={toggleAll} hitSlop={6}>
-              <Text style={styles.selAllText}>Select All</Text>
+              <Text style={styles.selAllText}>{t("wl.select_all")}</Text>
               <SelCheck on={allPicked} />
             </Pressable>
           </AnimView>
@@ -544,7 +546,7 @@ export default function WaitlistScreen() {
               <SearchGlyph />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search waitlist"
+                placeholder={t("wl.search_waitlist")}
                 placeholderTextColor="#8A8A96"
                 value={query}
                 onChangeText={setQuery}
@@ -580,19 +582,19 @@ export default function WaitlistScreen() {
           <View style={styles.center}>
             <EmptyClock />
             <Text style={styles.emptyTitle}>
-              {query.trim() ? "Nothing found" : "Nothing here yet"}
+              {query.trim() ? t("wl.nothing_found") : t("wl.nothing_here_yet")}
             </Text>
             <Text style={styles.emptySub}>
               {query.trim()
-                ? `No waitlist items match "${query.trim()}".`
-                : "Items you're waiting for will show up here."}
+                ? t("wl.no_match", { q: query.trim() })
+                : t("wl.items_you_re_waiting_for_w")}
             </Text>
             {!query.trim() && (
               <Pressable
                 style={styles.ctaBtn}
                 onPress={() => router.push("/(tabs)" as never)}
               >
-                <Text style={styles.ctaText}>Start browsing</Text>
+                <Text style={styles.ctaText}>{t("wl.start_browsing")}</Text>
               </Pressable>
             )}
           </View>
@@ -633,7 +635,7 @@ export default function WaitlistScreen() {
             <View style={styles.sheetHandleWrap}>
               <View style={styles.sheetHandle} />
             </View>
-            <Text style={styles.sortTitle}>Sort by</Text>
+            <Text style={styles.sortTitle}>{t("wl.sort_by")}</Text>
             {SORT_OPTIONS.map(o => (
               <Pressable
                 key={o.key}
@@ -684,7 +686,7 @@ export default function WaitlistScreen() {
                   }}
                 >
                   <ShareIcon />
-                  <Text style={styles.cardSheetRowText}>Share</Text>
+                  <Text style={styles.cardSheetRowText}>{t("wl.share")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.cardSheetRow}
@@ -695,7 +697,7 @@ export default function WaitlistScreen() {
                 >
                   <TrashIcon />
                   <Text style={[styles.cardSheetRowText, { color: "#EF4444" }]}>
-                    Remove
+                    {t("wl.remove")}
                   </Text>
                 </Pressable>
               </>

@@ -1,3 +1,4 @@
+import { languageTag, useT } from "../lib/i18n";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -27,15 +28,10 @@ import {
  * "the platform is eating my money"; named orders read as patience.
  */
 
-const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-
 const dateOf = (iso?: string | null) => {
   if (!iso) return "";
   const d = new Date(iso);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return d.toLocaleDateString(languageTag(), { day: "numeric", month: "short", year: "numeric" });
 };
 
 const STATE_COPY: Record<
@@ -43,15 +39,15 @@ const STATE_COPY: Record<
   { label: string; color: string }
 > = {
   waiting_on_you: {
-    label: "Waiting on you — prepare this order",
+    label: "sm.waiting_on_you_prepare_thi",
     color: "#DC2626",
   },
   waiting_for_buyer: {
-    label: "Waiting for buyer to collect",
+    label: "sm.waiting_for_buyer_to_colle",
     color: "#B45309",
   },
   on_the_way: {
-    label: "On the way to the buyer",
+    label: "sm.on_the_way_to_the_buyer",
     color: "#2563EB",
   },
 };
@@ -91,6 +87,7 @@ const WalletIcon = () => (
 );
 
 export default function SellerMoney() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [money, setMoney] = useState<SellerMoney | null>(null);
@@ -121,11 +118,11 @@ export default function SellerMoney() {
               : router.replace("/(tabs)/profile")
           }
           hitSlop={8}
-          accessibilityLabel="Back"
+          accessibilityLabel={t("sm.back")}
         >
           <BackIcon />
         </Pressable>
-        <Text style={styles.headerTitle}>Money</Text>
+        <Text style={styles.headerTitle}>{t("sm.money")}</Text>
         <View style={styles.backBtn} />
       </View>
 
@@ -146,14 +143,14 @@ export default function SellerMoney() {
               <Text style={styles.availableAmount}>
                 {formatXaf(money?.available ?? 0)}
               </Text>
-              <Text style={styles.availableLabel}>Available to you</Text>
+              <Text style={styles.availableLabel}>{t("sm.available_to_you")}</Text>
               <View style={styles.heroDivider} />
               <View style={styles.onTheWayRow}>
                 <View style={styles.onTheWayDot} />
                 <Text style={styles.onTheWayAmount}>
                   {formatXaf(money?.escrow_total ?? 0)}
                 </Text>
-                <Text style={styles.onTheWayLabel}>on the way to you</Text>
+                <Text style={styles.onTheWayLabel}>{t("sm.on_the_way_to_you")}</Text>
               </View>
             </>
           )}
@@ -165,7 +162,7 @@ export default function SellerMoney() {
 
         {/* escrow, order by order */}
         {!loading && held.length > 0 && (
-          <Text style={styles.sectionTitle}>On the way, order by order</Text>
+          <Text style={styles.sectionTitle}>{t("sm.on_the_way_order_by_order")}</Text>
         )}
         {held.map(h => {
           const state = STATE_COPY[h.state] ?? STATE_COPY.on_the_way;
@@ -191,7 +188,7 @@ export default function SellerMoney() {
 
         {!loading && held.length === 0 && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Nothing on the way</Text>
+            <Text style={styles.cardTitle}>{t("sm.nothing_on_the_way")}</Text>
             <Text style={styles.cardSub}>
               When a buyer pays for one of your products, the amount appears
               here until they collect it.
@@ -202,11 +199,11 @@ export default function SellerMoney() {
         {/* payout history */}
         {payouts.length > 0 && (
           <>
-            <Text style={styles.sectionTitle}>Already paid to you</Text>
+            <Text style={styles.sectionTitle}>{t("sm.already_paid_to_you")}</Text>
             {payouts.map(p => (
               <View key={p.id} style={styles.card}>
                 <View style={styles.rowTop}>
-                  <Text style={styles.cardTitle}>Payout</Text>
+                  <Text style={styles.cardTitle}>{t("sm.payout")}</Text>
                   <Text style={styles.amount}>{formatXaf(p.amount)}</Text>
                 </View>
                 <Text style={styles.cardSub}>{dateOf(p.created_at)}</Text>
@@ -218,7 +215,7 @@ export default function SellerMoney() {
         {/* how withdrawal works — no self-serve payouts yet, so say it */}
         {!loading && (money?.available ?? 0) > 0 && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>How you receive it</Text>
+            <Text style={styles.cardTitle}>{t("sm.how_you_receive_it")}</Text>
             <Text style={styles.cardSub}>
               Hybreed pays sellers by mobile money. When your available money
               is ready, we contact you on WhatsApp to send it.

@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -24,6 +25,7 @@ type State =
   | { status: "error" };
 
 export default function VisualSearchScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const cardW = (width - 24 - 4) / 2;
@@ -51,9 +53,9 @@ export default function VisualSearchScreen() {
   const body = !image ? (
     <Message
       icon="image-search-outline"
-      title="No photo selected"
-      sub="Take or choose a photo to find similar products."
-      cta="Choose photo"
+      title={t("vs.no_photo_selected")}
+      sub={t("vs.take_or_choose_a_photo_to_")}
+      cta={t("vs.choose_photo")}
       onPress={() => {
         router.replace("/image-search");
       }}
@@ -71,17 +73,17 @@ export default function VisualSearchScreen() {
   ) : state.status === "error" ? (
     <Message
       icon="wifi-alert"
-      title="Couldn't search this photo"
-      sub="Check your connection and try again, or search by text."
-      cta="Try again"
+      title={t("vs.couldn_t_search_this_photo")}
+      sub={t("vs.check_your_connection_and_")}
+      cta={t("vs.try_again")}
       onPress={retry}
     />
   ) : state.products.length === 0 ? (
     <Message
       icon="magnify-close"
-      title="No similar items found"
-      sub="Try a clearer photo with the item in focus, or search by text."
-      cta="Try another photo"
+      title={t("vs.no_similar_items_found")}
+      sub={t("vs.try_a_clearer_photo_with_t")}
+      cta={t("vs.try_another_photo")}
       onPress={() => {
         router.replace("/image-search");
       }}
@@ -108,11 +110,11 @@ export default function VisualSearchScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
           hitSlop={8}
           style={styles.headerBtn}
-          accessibilityLabel="Back"
+          accessibilityLabel={t("vs.back")}
         >
           <MaterialCommunityIcons name="chevron-left" size={30} color={theme.colors.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Search by photo</Text>
+        <Text style={styles.headerTitle}>{t("vs.search_by_photo")}</Text>
         <View style={styles.headerBtn} />
       </View>
 
@@ -128,16 +130,16 @@ export default function VisualSearchScreen() {
               contentFit="cover"
             />
             <View style={{ flex: 1 }}>
-              <Text style={styles.previewTitle}>Your photo</Text>
+              <Text style={styles.previewTitle}>{t("vs.your_photo")}</Text>
               <Text style={styles.previewSub}>
-                Showing items that look similar
+                {t("vs.showing_items_that_look_si")}
               </Text>
             </View>
             <Pressable
               style={styles.changeBtn}
               onPress={() => router.replace("/image-search")}
             >
-              <Text style={styles.changeText}>Change</Text>
+              <Text style={styles.changeText}>{t("vs.change")}</Text>
             </Pressable>
           </View>
         ) : null}

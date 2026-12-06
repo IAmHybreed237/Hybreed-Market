@@ -1,3 +1,4 @@
+import { languageTag, useT } from "../lib/i18n";
 import { router } from "expo-router";
 import { Image } from "expo-image";
 import React, { useEffect, useMemo, useState } from "react";
@@ -34,7 +35,7 @@ const designerImg = require("../../assets/img/offers/designer.png");
 const fmtXaf = (amount?: number | null) =>
   amount == null
     ? "—"
-    : `${Math.round(amount).toLocaleString("en-US")} XAF`;
+    : `${Math.round(amount).toLocaleString(languageTag())} XAF`;
 
 const TAB_ITEMS = [
   { name: "index", route: "/(tabs)" },
@@ -116,6 +117,7 @@ const RecCardSkeleton = ({ width }: { width: number }) => {
 };
 
 export default function BlackFridayScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
   const { itemCount } = useCart();
@@ -190,11 +192,11 @@ export default function BlackFridayScreen() {
           <Pressable
             style={styles.backBtn}
             onPress={() => router.back()}
-            accessibilityLabel="Back"
+            accessibilityLabel={t("bf.back")}
           >
             <BackIcon />
           </Pressable>
-          <Text style={styles.pageTitle}>BLACK FRIDAY</Text>
+          <Text style={styles.pageTitle}>{t("bf.black_friday")}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -247,7 +249,7 @@ export default function BlackFridayScreen() {
 
         {/* great deals */}
         <View style={styles.dealsHead}>
-          <Text style={styles.dealsTitle}>Great deals</Text>
+          <Text style={styles.dealsTitle}>{t("bf.great_deals")}</Text>
           <Pressable onPress={() => router.push("/(tabs)/catalog")}>
             <Text style={styles.dealsMore}>More &gt;</Text>
           </Pressable>
@@ -260,7 +262,7 @@ export default function BlackFridayScreen() {
           {loading &&
             [0, 1, 2].map(i => <DealCardSkeleton key={i} />)}
           {!loading && deals.length === 0 && (
-            <Text style={styles.emptyText}>No deals right now</Text>
+            <Text style={styles.emptyText}>{t("bf.no_deals_right_now")}</Text>
           )}
           {!loading &&
           deals.map(p => {
@@ -299,8 +301,8 @@ export default function BlackFridayScreen() {
                   )}
                   <Text style={styles.dealStockText} numberOfLines={1}>
                     {d.stock != null && d.stock <= 3
-                      ? "Almost sold out"
-                      : "Just a few left"}
+                      ? t("bf.almost_sold_out")
+                      : t("bf.just_a_few_left")}
                   </Text>
                   <View style={styles.stockTrack}>
                     <View
@@ -323,7 +325,7 @@ export default function BlackFridayScreen() {
             { paddingBottom: 100 + insets.bottom },
           ]}
         >
-          <Text style={styles.recTitle}>Recommended</Text>
+          <Text style={styles.recTitle}>{t("bf.recommended")}</Text>
           <View style={styles.recGrid}>
             {loading
               ? [0, 1, 2, 3, 4, 5].map(i => (

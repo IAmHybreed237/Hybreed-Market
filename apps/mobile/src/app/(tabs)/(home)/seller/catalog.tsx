@@ -1,3 +1,4 @@
+import { useT } from "../../../../lib/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -58,6 +59,7 @@ const GridIcon = () => (
 );
 
 export default function SellerCatalogScreen() {
+  const t = useT();
   const { seller_id, seller_name } = useLocalSearchParams<{
     seller_id: string;
     seller_name?: string;
@@ -171,7 +173,7 @@ export default function SellerCatalogScreen() {
   };
 
   const shown = leaf ?? current;
-  const title = shown?.name ?? seller_name ?? "Catalog";
+  const title = shown?.name ?? seller_name ?? t("sc.catalog");
   const headerBg =
     (shown?.handle && HEADER_COLORS[shown.handle]) || HEADER_DEFAULT;
 
@@ -225,7 +227,7 @@ export default function SellerCatalogScreen() {
           }
         >
           {gridOffers.length === 0 ? (
-            <Text style={styles.empty}>No products yet</Text>
+            <Text style={styles.empty}>{t("sc.no_products_yet")}</Text>
           ) : (
             grid(gridOffers)
           )}

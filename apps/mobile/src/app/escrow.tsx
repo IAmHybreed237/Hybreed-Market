@@ -1,3 +1,4 @@
+import { languageTag, useT } from "../lib/i18n";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -23,25 +24,10 @@ import {
  * it releases to the seller on pickup (or back to you on cancel).
  */
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
 const dateOf = (iso?: string | null) => {
   if (!iso) return "";
   const d = new Date(iso);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return d.toLocaleDateString(languageTag(), { day: "numeric", month: "short", year: "numeric" });
 };
 
 const BackIcon = () => (
@@ -79,6 +65,7 @@ const ShieldIcon = () => (
 );
 
 export default function EscrowScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -109,11 +96,11 @@ export default function EscrowScreen() {
               : router.replace("/(tabs)/wallet")
           }
           hitSlop={8}
-          accessibilityLabel="Back"
+          accessibilityLabel={t("es.back")}
         >
           <BackIcon />
         </Pressable>
-        <Text style={styles.headerTitle}>In escrow</Text>
+        <Text style={styles.headerTitle}>{t("es.in_escrow")}</Text>
         <View style={styles.backBtn} />
       </View>
 
@@ -140,7 +127,7 @@ export default function EscrowScreen() {
 
         {!loading && groups.length === 0 && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Nothing held right now</Text>
+            <Text style={styles.cardTitle}>{t("es.nothing_held_right_now")}</Text>
             <Text style={styles.cardSub}>
               When you pay for an order, the amount shows up here until you
               pick it up.
@@ -165,10 +152,10 @@ export default function EscrowScreen() {
             <Text style={styles.cardSub}>
               From {dateOf(g.created_at)}
               {g.order_count > 1
-                ? ` · ${g.order_count} shipments`
+                ? ` · ${t("es.shipments", { count: g.order_count })}`
                 : ""}
             </Text>
-            <Text style={styles.release}>Releases when you collect it</Text>
+            <Text style={styles.release}>{t("es.releases_when_you_collect_")}</Text>
           </Pressable>
         ))}
       </ScrollView>

@@ -279,7 +279,7 @@ export default function ListDetailScreen() {
               style={styles.emptyImg}
               contentFit="contain"
             />
-            <Text style={styles.emptyTitle}>Nothing here yet</Text>
+            <Text style={styles.emptyTitle}>{t("ld.nothing_here_yet")}</Text>
             <Text style={styles.emptySub}>
               {query.trim()
                 ? t("lid.no_match", { query: query.trim() })
@@ -296,7 +296,7 @@ export default function ListDetailScreen() {
       >
         {items == null ? (
           <View style={styles.center}>
-            <Text style={styles.emptyTitle}>Loading…</Text>
+            <Text style={styles.emptyTitle}>{t("ld.loading")}</Text>
           </View>
         ) : (
           <View style={styles.items}>
@@ -349,7 +349,7 @@ export default function ListDetailScreen() {
                   }}
                 >
                   <ShareIcon />
-                  <Text style={styles.cardSheetRowText}>Share</Text>
+                  <Text style={styles.cardSheetRowText}>{t("ld.share")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.cardSheetRow}
@@ -361,7 +361,7 @@ export default function ListDetailScreen() {
                   }}
                 >
                   <FolderIcon />
-                  <Text style={styles.cardSheetRowText}>Add to another list</Text>
+                  <Text style={styles.cardSheetRowText}>{t("ld.add_to_another_list")}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.cardSheetRow}

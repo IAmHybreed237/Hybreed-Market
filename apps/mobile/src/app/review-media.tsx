@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
@@ -262,6 +263,7 @@ const ActionBtn = ({
 );
 
 export default function ReviewMediaScreen() {
+  const t = useT();
   const { handle, mediaId } = useLocalSearchParams<{
     handle: string;
     mediaId: string;
@@ -383,23 +385,23 @@ export default function ReviewMediaScreen() {
       }));
     } catch {
       setLikes(m => ({ ...m, [review.id]: prev }));
-      setToast("Couldn't save like");
+      setToast(t("rm.couldn_t_save_like"));
     }
   };
 
   const onReport = () => {
     if (!review) return;
-    Alert.alert("Report review", "Why are you reporting this review?", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("rm.report_review"), t("rm.why_are_you_reporting_this"), [
+      { text: t("rm.cancel"), style: "cancel" },
       {
-        text: "Report",
+        text: t("rm.report"),
         style: "destructive",
         onPress: async () => {
           try {
             await reportReview(review.id);
-            setToast("Report submitted");
+            setToast(t("rm.report_submitted"));
           } catch {
-            setToast("Couldn't submit report");
+            setToast(t("rm.couldn_t_submit_report"));
           }
         },
       },
@@ -407,7 +409,7 @@ export default function ReviewMediaScreen() {
   };
 
   const onShare = async () => {
-    const title = product?.title ?? "Product";
+    const title = product?.title ?? t("rm.product");
     try {
       await Share.share({
         message: `${title} - ${review?.text?.slice(0, 80) ?? ""}\n${process.env.EXPO_PUBLIC_STOREFRONT_URL ?? ""}/product/${handle ?? ""}`,
@@ -422,13 +424,13 @@ export default function ReviewMediaScreen() {
         o = await getFirstOffer({ productId: product.id, regionId });
       }
       if (!o?.id) {
-        setToast("Item unavailable");
+        setToast(t("rm.item_unavailable"));
         return;
       }
       await addItem(o.id, 1);
-      setToast("Added to cart");
+      setToast(t("rm.added_to_cart"));
     } catch {
-      setToast("Couldn't add to cart");
+      setToast(t("rm.couldn_t_add_to_cart"));
     }
   };
 
@@ -542,7 +544,7 @@ export default function ReviewMediaScreen() {
         <Pressable onPress={close} style={styles.closeBtn}>
           <CloseIcon />
         </Pressable>
-        <Text style={styles.emptyText}>No media to show</Text>
+        <Text style={styles.emptyText}>{t("rm.no_media_to_show")}</Text>
       </View>
     );
   }
@@ -573,7 +575,7 @@ export default function ReviewMediaScreen() {
       <Pressable
         onPress={close}
         style={[styles.closeBtn, { top: insets.top + 10 }]}
-        accessibilityLabel="Close"
+        accessibilityLabel={t("rm.close")}
       >
         <CloseIcon />
       </Pressable>
@@ -584,18 +586,18 @@ export default function ReviewMediaScreen() {
           style={[styles.actions, { bottom: insets.bottom + 190 }]}
           pointerEvents="box-none"
         >
-          <ActionBtn onPress={onLike} label="Like review">
+          <ActionBtn onPress={onLike} label={t("rm.like_review")}>
             <ThumbsUpIcon filled={likeState(review).active} />
             <Text style={styles.actionCount}>{likeState(review).count}</Text>
           </ActionBtn>
-          <ActionBtn onPress={onReport} label="Report review">
+          <ActionBtn onPress={onReport} label={t("rm.report_review")}>
             <FlagIcon />
           </ActionBtn>
-          <ActionBtn onPress={onShare} label="Share">
+          <ActionBtn onPress={onShare} label={t("rm.share")}>
             <ShareIcon />
           </ActionBtn>
           {current?.media.type === "video" && (
-            <ActionBtn onPress={onMute} label="Mute">
+            <ActionBtn onPress={onMute} label={t("rm.mute")}>
               <MuteIcon muted={muted} />
             </ActionBtn>
           )}
@@ -661,7 +663,7 @@ export default function ReviewMediaScreen() {
             <Pressable
               style={styles.cartBtn}
               onPress={onCart}
-              accessibilityLabel="Add to cart"
+              accessibilityLabel={t("rm.add_to_cart")}
             >
               <Image
                 source={cartIcon}

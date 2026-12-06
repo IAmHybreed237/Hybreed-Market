@@ -1,3 +1,4 @@
+import { useT, type TranslationKey } from "../lib/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -64,51 +65,51 @@ const STATS = [
 const BENEFITS = [
   {
     icon: "cash-outline" as const,
-    t: "Buyers pay first, always",
-    d: "MoMo or Orange Money is collected before you hand over anything. No fake screenshots, no chasing payments.",
+    t: "sl.buyers_pay_first_always",
+    d: "sl.momo_or_orange_money_is_co",
   },
   {
     icon: "calendar-outline" as const,
-    t: "Big items move faster",
-    d: "Pay Small Small lets buyers pay in instalments - your expensive items suddenly become affordable.",
+    t: "sl.big_items_move_faster",
+    d: "sl.pay_small_small_lets_buyer",
   },
   {
     icon: "logo-whatsapp" as const,
-    t: "List by WhatsApp",
-    d: "Send the photo, price and description in a chat - our team publishes the product for you.",
+    t: "sl.list_by_whatsapp",
+    d: "sl.send_the_photo_price_and_d",
   },
   {
     icon: "megaphone-outline" as const,
-    t: "Free ads on hot products",
-    d: "When your items are in demand, we run social media ads to push them to more buyers.",
+    t: "sl.free_ads_on_hot_products",
+    d: "sl.when_your_items_are_in_dem",
   },
   {
     icon: "people-outline" as const,
-    t: "A real customer pool",
-    d: "Your shop shows up in search, catalog and feeds - buyers who have never met you find you.",
+    t: "sl.a_real_customer_pool",
+    d: "sl.your_shop_shows_up_in_sear",
   },
   {
     icon: "hammer-outline" as const,
-    t: "Run auctions",
-    d: "Put items on timed auctions and let buyers bid your price up.",
+    t: "sl.run_auctions",
+    d: "sl.put_items_on_timed_auction",
   },
 ];
 
 const STEPS = [
   {
     n: "01",
-    t: "Tell us about your shop",
-    d: "One minute in the app: your shop name, what you sell, and your city. No paperwork.",
+    t: "sl.tell_us_about_your_shop",
+    d: "sl.one_minute_in_the_app_your",
   },
   {
     n: "02",
-    t: "We visit or call you",
-    d: "In Buea an agent meets you in person and sets everything up with you. Anywhere else, we do it together over a call.",
+    t: "sl.we_visit_or_call_you",
+    d: "sl.in_buea_an_agent_meets_you",
   },
   {
     n: "03",
-    t: "Your shop goes live",
-    d: "We help you photograph and list your first items, then open your shop - you can start selling the same day.",
+    t: "sl.your_shop_goes_live",
+    d: "sl.we_help_you_photograph_and",
   },
 ];
 
@@ -152,6 +153,7 @@ const AnimatedScroll = createAnimatedComponent(ScrollView as any);
 const AnimatedSheet = createAnimatedComponent(View as any);
 
 export default function SellScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler(e => {
@@ -192,7 +194,7 @@ export default function SellScreen() {
           {/* hero */}
           <View style={styles.hero}>
             <Text style={styles.heroTitle}>
-              Start selling on Hybreed Marketplace
+              {t("sl.start_selling_on_hybreed_m")}
             </Text>
             <View style={styles.heroRow}>
               <View style={styles.heroCol}>
@@ -204,7 +206,7 @@ export default function SellScreen() {
                   style={styles.heroCta}
                   onPress={() => router.push("/become-seller")}
                 >
-                  <Text style={styles.heroCtaText}>Start selling</Text>
+                  <Text style={styles.heroCtaText}>{t("sl.start_selling")}</Text>
                   <ArrowRight color="#2563EB" size={18} />
                 </Pressable>
               </View>
@@ -246,8 +248,8 @@ export default function SellScreen() {
                   <Ionicons name={b.icon} size={20} color="#2563EB" />
                 </View>
                 <View style={styles.benefitText}>
-                  <Text style={styles.benefitTitle}>{b.t}</Text>
-                  <Text style={styles.benefitDesc}>{b.d}</Text>
+                  <Text style={styles.benefitTitle}>{t(b.t as TranslationKey)}</Text>
+                  <Text style={styles.benefitDesc}>{t(b.d as TranslationKey)}</Text>
                 </View>
               </View>
             ))}
@@ -255,7 +257,7 @@ export default function SellScreen() {
               style={styles.browseBtn}
               onPress={() => Linking.openURL(SELLER_URL)}
             >
-              <Text style={styles.browseText}>Open seller dashboard</Text>
+              <Text style={styles.browseText}>{t("sl.open_seller_dashboard")}</Text>
               <ChevronRight color="#2563EB" size={16} />
             </Pressable>
           </View>
@@ -273,8 +275,8 @@ export default function SellScreen() {
                 >
                   <Text style={styles.stepNum}>{s.n}</Text>
                   <View style={styles.stepBody}>
-                    <Text style={styles.stepT}>{s.t}</Text>
-                    <Text style={styles.stepD}>{s.d}</Text>
+                    <Text style={styles.stepT}>{t(s.t as TranslationKey)}</Text>
+                    <Text style={styles.stepD}>{t(s.d as TranslationKey)}</Text>
                   </View>
                 </View>
               ))}
@@ -293,13 +295,13 @@ export default function SellScreen() {
               ]}
             />
             <Text style={styles.ctaTitle}>
-              Your journey to success starts here
+              {t("sl.your_journey_to_success_st")}
             </Text>
             <Pressable
               style={styles.ctaBtn}
               onPress={() => router.push("/become-seller")}
             >
-              <Text style={styles.ctaBtnText}>Start selling</Text>
+              <Text style={styles.ctaBtnText}>{t("sl.start_selling")}</Text>
               <ArrowRight color="#fff" size={18} />
             </Pressable>
           </View>
@@ -328,7 +330,7 @@ export default function SellScreen() {
             style={styles.logo}
             contentFit="contain"
           />
-          <Text style={styles.navBrand}>Partners</Text>
+          <Text style={styles.navBrand}>{t("sl.partners")}</Text>
         </View>
       </View>
     </View>

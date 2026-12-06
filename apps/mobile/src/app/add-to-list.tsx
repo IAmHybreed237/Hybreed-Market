@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -115,6 +116,7 @@ const PlusIcon = () => (
 );
 
 export default function AddToListScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ product?: string; products?: string }>();
   const productIds = (params.products ?? params.product ?? "")
@@ -197,7 +199,7 @@ export default function AddToListScreen() {
             <BackIcon />
           </Pressable>
           <View style={styles.headerTitleAbs} pointerEvents="none">
-            <Text style={styles.title}>Add to list</Text>
+            <Text style={styles.title}>{t("al.add_to_list")}</Text>
           </View>
           <View style={styles.headerSpacer} />
         </View>
@@ -209,7 +211,7 @@ export default function AddToListScreen() {
         showsVerticalScrollIndicator={false}
       >
         {lists == null ? (
-          <Text style={styles.loading}>Loading…</Text>
+          <Text style={styles.loading}>{t("al.loading")}</Text>
         ) : (
           <>
             {lists.map(n => {
@@ -234,7 +236,7 @@ export default function AddToListScreen() {
             })}
             <Pressable style={styles.newListBtn} onPress={openSheet}>
               <PlusIcon />
-              <Text style={styles.newListText}>Create new list</Text>
+              <Text style={styles.newListText}>{t("al.create_new_list")}</Text>
             </Pressable>
           </>
         )}
@@ -249,7 +251,7 @@ export default function AddToListScreen() {
           onPress={() => void confirm()}
         >
           <Text style={styles.confirmText}>
-            {added ? "Added" : "Add to list"}
+            {added ? "Added" : t("al.add_to_list")}
           </Text>
         </Pressable>
       </View>
@@ -275,10 +277,10 @@ export default function AddToListScreen() {
             <View style={styles.sheetHandleWrap}>
               <View style={styles.sheetHandle} />
             </View>
-            <Text style={styles.sheetTitle}>Choose a name</Text>
+            <Text style={styles.sheetTitle}>{t("al.choose_a_name")}</Text>
             <TextInput
               style={styles.sheetInput}
-              placeholder="List name"
+              placeholder={t("al.list_name")}
               placeholderTextColor="#8A8A96"
               value={name}
               onChangeText={setName}
@@ -292,7 +294,7 @@ export default function AddToListScreen() {
               disabled={!name.trim()}
               onPress={createList}
             >
-              <Text style={styles.sheetBtnText}>Create List</Text>
+              <Text style={styles.sheetBtnText}>{t("al.create_list")}</Text>
             </Pressable>
           </SlideUpPanel>
         </KeyboardAvoidingView>

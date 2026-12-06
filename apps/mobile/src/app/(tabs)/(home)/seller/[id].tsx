@@ -1,3 +1,4 @@
+import { useT } from "../../../../lib/i18n";
 import { Image } from "expo-image";
 import { useLocalSearchParams, router } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -296,6 +297,7 @@ const rankSellerProducts = (
 };
 
 export default function SellerScreen() {
+  const t = useT();
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -396,19 +398,19 @@ export default function SellerScreen() {
       0,
       Math.floor((Date.now() - start.getTime()) / (30.44 * 24 * 3600e3)),
     );
-    if (months < 1) return "less than a month";
+    if (months < 1) return t("sd.tenure_lt");
     const y = Math.floor(months / 12);
     const m = months % 12;
     const parts: string[] = [];
-    if (y) parts.push(`${y} ${y === 1 ? "year" : "years"}`);
-    if (m) parts.push(`${m} ${m === 1 ? "month" : "months"}`);
+    if (y) parts.push(t(y === 1 ? "sd.year" : "sd.years", { count: y }));
+    if (m) parts.push(t(m === 1 ? "sd.month" : "sd.months", { count: m }));
     return parts.join(" ");
-  }, [items]);
+  }, [items, t]);
 
   const share = async () => {
     try {
       await Share.share({
-        message: `${seller?.name ?? "Seller"} on Hybreed`,
+        message: t("sd.share", { name: seller?.name ?? t("sd.seller") }),
       });
     } catch {}
   };
@@ -426,7 +428,7 @@ export default function SellerScreen() {
       if (next) trackSellerFollow(id);
     } catch {
       setFollowed(!next);
-      showToast("Sign in to like sellers");
+      showToast(t("sd.sign_in_to_like_sellers"));
     }
   };
 
@@ -501,7 +503,7 @@ export default function SellerScreen() {
               <SkeletonBox style={{ height: 18, width: 140 }} />
             )}
             <Text style={styles.sellerSub} numberOfLines={1}>
-              Store
+              {t("sd.store")}
             </Text>
           </View>
           <View style={styles.hBtn}>
@@ -522,7 +524,7 @@ export default function SellerScreen() {
                 "—"
               )
             }
-            label={stats ? `${fmtCount(stats.reviews)} reviews` : "Reviews"}
+            label={stats ? t("sd.reviews_n", { count: fmtCount(stats.reviews) }) : t("sd.reviews")}
           />
           <StatCell
             value={
@@ -539,7 +541,7 @@ export default function SellerScreen() {
                 "—"
               )
             }
-            label="Orders"
+            label={t("sd.orders")}
           />
           <StatCell
             value={
@@ -552,7 +554,7 @@ export default function SellerScreen() {
                 "—"
               )
             }
-            label="Likes"
+            label={t("sd.likes")}
           />
         </View>
 
@@ -568,11 +570,11 @@ export default function SellerScreen() {
             }
           >
             <CatalogIcon size={20} />
-            <Text style={styles.catalogBtnText}>Catalog</Text>
+            <Text style={styles.catalogBtnText}>{t("sd.catalog")}</Text>
           </Pressable>
           <Pressable
             style={styles.chatBtn}
-            onPress={() => showToast("Chat with sellers is coming soon")}
+            onPress={() => showToast(t("sd.chat_with_sellers_is_comin"))}
           >
             <ChatIcon />
           </Pressable>
@@ -614,7 +616,7 @@ export default function SellerScreen() {
           </View>
         ) : visible.length === 0 ? (
           <Text style={styles.empty}>
-            {items.length === 0 ? "No products yet" : "Nothing matches"}
+            {items.length === 0 ? t("sd.no_products_yet") : t("sd.nothing_matches")}
           </Text>
         ) : (
           <View style={styles.grid}>
@@ -635,7 +637,7 @@ export default function SellerScreen() {
         <View style={styles.sheetHandleWrap}>
           <View style={styles.sheetHandle} />
         </View>
-        <Text style={styles.sheetTitle}>About the store</Text>
+        <Text style={styles.sheetTitle}>{t("sd.about_the_store")}</Text>
         <View style={styles.aboutCard}>
               <AboutRow
                 icon={
@@ -645,11 +647,11 @@ export default function SellerScreen() {
                     <StoreIcon size={22} />
                   )
                 }
-                title={seller?.is_premium ? "Premium store" : "Store"}
+                title={seller?.is_premium ? t("sd.premium_store") : t("sd.store")}
                 desc={
                   seller?.is_premium
                     ? "This is a large store that has passed a special inspection. Customers highly appreciate the quality of the goods."
-                    : "An official Hybreed store."
+                    : t("sd.an_official_hybreed_store")
                 }
               />
               <AboutRow
@@ -660,7 +662,7 @@ export default function SellerScreen() {
                     contentFit="contain"
                   />
                 }
-                title="Orders"
+                title={t("sd.orders")}
                 value={fmtCount(stats?.orders ?? 0)}
               />
               <AboutRow
@@ -671,7 +673,7 @@ export default function SellerScreen() {
                     contentFit="contain"
                   />
                 }
-                title="On Hybreed"
+                title={t("sd.on_hybreed")}
                 value={tenure ?? "—"}
               />
               <AboutRow
@@ -682,7 +684,7 @@ export default function SellerScreen() {
                     contentFit="contain"
                   />
                 }
-                title="Product rating"
+                title={t("sd.product_rating")}
                 value={
                   stats?.avg_rating != null ? stats.avg_rating.toFixed(1) : "—"
                 }
@@ -695,13 +697,13 @@ export default function SellerScreen() {
                     contentFit="contain"
                   />
                 }
-                title="Reviews"
+                title={t("sd.reviews")}
                 value={fmtCount(stats?.reviews ?? 0)}
                 last
               />
             </View>
             <Pressable style={styles.sheetClose} onPress={() => setInfoOpen(false)}>
-              <Text style={styles.sheetCloseText}>Got it</Text>
+              <Text style={styles.sheetCloseText}>{t("sd.got_it")}</Text>
             </Pressable>
       </BottomSheet>
 

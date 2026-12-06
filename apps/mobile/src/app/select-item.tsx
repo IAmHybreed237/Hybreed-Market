@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -54,6 +55,7 @@ const fitFrame = (
 };
 
 export default function SelectItemScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const uri = getPendingSelectUri();
 
@@ -278,9 +280,9 @@ export default function SelectItemScreen() {
       <View style={[styles.page, styles.center]}>
         <StatusBar style="light" />
         <MaterialCommunityIcons name="image-off-outline" size={44} color="#8A8A96" />
-        <Text style={styles.missText}>No photo selected</Text>
+        <Text style={styles.missText}>{t("si.no_photo_selected")}</Text>
         <Pressable style={styles.cta} onPress={() => router.replace("/image-search")}>
-          <Text style={styles.ctaText}>Choose photo</Text>
+          <Text style={styles.ctaText}>{t("si.choose_photo")}</Text>
         </Pressable>
       </View>
     );
@@ -346,10 +348,10 @@ export default function SelectItemScreen() {
 
         {/* translucent header over the photo */}
         <View style={[styles.header, { paddingTop: insets.top + 4 }]}>
-          <Pressable onPress={back} hitSlop={8} style={styles.headerBtn} accessibilityLabel="Back">
+          <Pressable onPress={back} hitSlop={8} style={styles.headerBtn} accessibilityLabel={t("si.back")}>
             <MaterialCommunityIcons name="chevron-left" size={30} color={theme.colors.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>Select area</Text>
+          <Text style={styles.headerTitle}>{t("si.select_area")}</Text>
           <View style={styles.headerBtn} />
         </View>
       </View>
@@ -359,7 +361,7 @@ export default function SelectItemScreen() {
         {detecting ? (
           <View style={styles.scanning}>
             <ActivityIndicator size="small" color={theme.colors.primary} />
-            <Text style={styles.scanText}>Scanning for items…</Text>
+            <Text style={styles.scanText}>{t("si.scanning_for_items")}</Text>
           </View>
         ) : components.length ? (
           <ScrollView
@@ -384,7 +386,7 @@ export default function SelectItemScreen() {
           </ScrollView>
         ) : (
           <Text style={styles.hint}>
-            Drag the box over the item you want to find
+            {t("si.drag_the_box_over_the_item")}
           </Text>
         )}
 
@@ -396,7 +398,7 @@ export default function SelectItemScreen() {
           {busy ? (
             <ActivityIndicator size="small" color="#fff" />
           ) : (
-            <Text style={styles.findText}>Find item</Text>
+            <Text style={styles.findText}>{t("si.find_item")}</Text>
           )}
         </Pressable>
       </View>

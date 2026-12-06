@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   CameraView,
@@ -59,6 +60,7 @@ const ZOOM_STEPS = [
 const SPRING = { damping: 36, stiffness: 240 };
 
 export default function ImageSearchScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
 
@@ -309,13 +311,13 @@ export default function ImageSearchScreen() {
     <View style={styles.permBox}>
       <MaterialCommunityIcons name="image-multiple-outline" size={40} color="#B4B4BE" />
       <Text style={styles.permText}>
-        Allow photo access to pick from your gallery
+        {t("is.allow_photo_access_to_pick")}
       </Text>
       <Pressable style={styles.permBtn} onPress={requestLibPerm}>
-        <Text style={styles.permBtnText}>Allow access</Text>
+        <Text style={styles.permBtnText}>{t("is.allow_access")}</Text>
       </Pressable>
       <Pressable onPress={browseSystemPicker} hitSlop={8}>
-        <Text style={styles.permLink}>Browse with the system picker</Text>
+        <Text style={styles.permLink}>{t("is.browse_with_the_system_pic")}</Text>
       </Pressable>
     </View>
   );
@@ -343,22 +345,22 @@ export default function ImageSearchScreen() {
               !camPerm?.granted && styles.idleNoCam,
             ]}
             onPress={openCamera}
-            accessibilityLabel="Open camera"
+            accessibilityLabel={t("is.open_camera")}
           >
             <View style={styles.idleCircle}>
               <MaterialCommunityIcons name="camera-outline" size={34} color="#fff" />
             </View>
-            <Text style={styles.idleText}>Camera</Text>
+            <Text style={styles.idleText}>{t("is.camera")}</Text>
           </Pressable>
         ) : !camPerm?.granted ? (
           <View style={styles.camPerm}>
             <MaterialCommunityIcons name="camera-off-outline" size={44} color="#8A8A96" />
             <Text style={styles.camPermText}>
-              Allow camera access to search with a photo
+              {t("is.allow_camera_access_to_sea")}
             </Text>
             {camPerm ? (
               <Pressable style={styles.permBtn} onPress={requestCamPerm}>
-                <Text style={styles.permBtnText}>Allow camera</Text>
+                <Text style={styles.permBtnText}>{t("is.allow_camera")}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -375,7 +377,7 @@ export default function ImageSearchScreen() {
             <Pressable
               onPress={showGallery}
               style={styles.roundBtn}
-              accessibilityLabel="Gallery"
+              accessibilityLabel={t("is.gallery")}
               hitSlop={6}
             >
               <MaterialCommunityIcons name="image-multiple-outline" size={22} color="#fff" />
@@ -383,7 +385,7 @@ export default function ImageSearchScreen() {
             <Pressable
               onPress={cycleZoom}
               style={styles.roundBtn}
-              accessibilityLabel="Zoom"
+              accessibilityLabel={t("is.zoom")}
               hitSlop={6}
             >
               <Text style={styles.zoomText}>{ZOOM_STEPS[zoomIdx].label}</Text>
@@ -393,7 +395,7 @@ export default function ImageSearchScreen() {
           <Pressable
             onPress={capture}
             style={styles.shutterOuter}
-            accessibilityLabel="Take photo"
+            accessibilityLabel={t("is.take_photo")}
           >
             <View style={styles.shutterInner} />
           </Pressable>
@@ -410,7 +412,7 @@ export default function ImageSearchScreen() {
             <Pressable
               onPress={() => setFacing(f => (f === "back" ? "front" : "back"))}
               style={styles.roundBtn}
-              accessibilityLabel="Flip camera"
+              accessibilityLabel={t("is.flip_camera")}
               hitSlop={6}
             >
               <MaterialCommunityIcons name="camera-flip-outline" size={22} color="#fff" />
@@ -424,7 +426,7 @@ export default function ImageSearchScreen() {
         <AnimatedView style={[styles.sheet, sheetStyle]}>
           <View style={styles.handle} />
           <Pressable onPress={camOpen && !expanded ? showGallery : undefined}>
-            <Text style={styles.sheetTitle}>Choose photo from gallery</Text>
+            <Text style={styles.sheetTitle}>{t("is.choose_photo_from_gallery")}</Text>
           </Pressable>
           {libPerm?.granted ? (
             <Animated.FlatList
@@ -461,7 +463,7 @@ export default function ImageSearchScreen() {
                 paddingHorizontal: SIDE,
               }}
               ListEmptyComponent={
-                <Text style={styles.emptyText}>No photos found</Text>
+                <Text style={styles.emptyText}>{t("is.no_photos_found")}</Text>
               }
             />
           ) : (
@@ -476,11 +478,11 @@ export default function ImageSearchScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
           hitSlop={8}
           style={styles.headerBtn}
-          accessibilityLabel="Close"
+          accessibilityLabel={t("is.close")}
         >
           <MaterialCommunityIcons name="close" size={28} color={theme.colors.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Image search</Text>
+        <Text style={styles.headerTitle}>{t("is.image_search")}</Text>
         <View style={styles.headerBtn} />
       </View>
 
