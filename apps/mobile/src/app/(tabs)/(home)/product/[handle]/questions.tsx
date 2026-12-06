@@ -1,3 +1,4 @@
+import { useT, languageTag } from "../../../../../lib/i18n";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -112,13 +113,13 @@ const ChatIcon = () => (
 const when = (iso?: string | null) => {
   if (!iso) return "";
   const d = new Date(iso);
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yy = String(d.getFullYear()).slice(-2);
-  const hh = d.getHours();
-  const min = String(d.getMinutes()).padStart(2, "0");
-  const ampm = hh >= 12 ? "pm" : "am";
-  return `${dd}.${mm}.${yy} · ${hh % 12 || 12}:${min}${ampm}`;
+  return new Intl.DateTimeFormat(languageTag(), {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
 };
 
 const { height: SCREEN_H } = Dimensions.get("window");
@@ -154,6 +155,7 @@ const TranslatableText = ({
   text: string;
   style: object;
 }) => {
+  const t = useT();
   const [translated, setTranslated] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const toggle = async () => {
@@ -172,7 +174,7 @@ const TranslatableText = ({
       <Pressable style={styles.translateRow} onPress={toggle} disabled={busy}>
         <TranslateIcon />
         <Text style={styles.translateText}>
-          {busy ? "Translating…" : translated != null ? "Original" : "Translate"}
+          {busy ? t("pq.translating") : translated != null ? t("pq.original") : t("pq.translate")}
         </Text>
       </Pressable>
     </View>
@@ -187,7 +189,9 @@ const QuestionCard = ({
   q: ProductQuestion;
   authed: boolean;
   onVote: (id: string, vote: "up" | "down") => void;
-}) => (
+}) => {
+  const t = useT();
+  return (
   <View style={styles.qCard}>
     <View style={styles.qHead}>
       <View style={styles.avatar}>
@@ -197,23 +201,23 @@ const QuestionCard = ({
       </View>
       <View style={styles.qHeadText}>
         <Text style={styles.qName} numberOfLines={1}>
-          {q.author_name || "Customer"}
+          {q.author_name || t("pq.customer")}
         </Text>
         <Text style={styles.qWhen}>{when(q.created_at)}</Text>
       </View>
       {q.status === "pending" && (
         <View style={styles.pendingPill}>
-          <Text style={styles.pendingPillText}>Awaiting reply</Text>
+          <Text style={styles.pendingPillText}>{t("pq.pending")}</Text>
         </View>
       )}
     </View>
     <TranslatableText text={q.body} style={styles.qBody} />
     {q.answer ? (
       <View style={styles.answerCard}>
-        <Text style={styles.answerLabel}>Seller’s answer</Text>
+        <Text style={styles.answerLabel}>{t("pq.seller_answer")}</Text>
         <TranslatableText text={q.answer} style={styles.answerBody} />
         <View style={styles.helpfulRow}>
-          <Text style={styles.helpfulLabel}>Was this helpful?</Text>
+          <Text style={styles.helpfulLabel}>{t("pq.helpful")}</Text>
           <Pressable
             style={styles.thumbBtn}
             onPress={() => authed && onVote(q.id, "up")}
@@ -236,9 +240,11 @@ const QuestionCard = ({
       </View>
     ) : null}
   </View>
-);
+  );
+};
 
 export default function ProductQuestions() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const { addItem, loading: cartLoading } = useCart();
@@ -324,7 +330,7 @@ export default function ProductQuestions() {
       setDraft("");
       void loadQuestions(product.id);
     } else {
-      setAskError(res.message ?? "Could not send question");
+      setAskError(res.message ?? t("pq.error_send"));
     }
   };
 
@@ -351,16 +357,16 @@ export default function ProductQuestions() {
             <BackIcon />
           </Pressable>
           <Text style={styles.headerTitle} numberOfLines={1}>
-            Questions About This Item
+            {t("pq.title")}
           </Text>
           <View style={styles.headerBtn} />
         </View>
         <View style={styles.headerRow2}>
           <Text style={styles.qCount}>
-            {count} {count === 1 ? "question" : "questions"}
+            {count} {count === 1 ? t("pq.count_one") : t("pq.count_other")}
           </Text>
           <Pressable style={styles.askBtn} onPress={openAsk}>
-            <Text style={styles.askBtnText}>Ask Question</Text>
+            <Text style={styles.askBtnText}>{t("pq.ask")}</Text>
           </Pressable>
         </View>
       </View>
@@ -392,12 +398,12 @@ export default function ProductQuestions() {
       ) : questions.length === 0 ? (
         <View style={styles.empty}>
           <ChatIcon />
-          <Text style={styles.emptyTitle}>No questions yet</Text>
+          <Text style={styles.emptyTitle}>{t("pq.empty")}</Text>
           <Text style={styles.emptySub}>
-            Ask the seller anything about this item — they usually reply fast.
+            {t("pq.empty_sub")}
           </Text>
           <Pressable style={styles.askBtn} onPress={openAsk}>
-            <Text style={styles.askBtnText}>Ask Question</Text>
+            <Text style={styles.askBtnText}>{t("pq.ask")}</Text>
           </Pressable>
         </View>
       ) : (
@@ -440,14 +446,14 @@ export default function ProductQuestions() {
           onPress={() => buy(true)}
           disabled={cartLoading || !offer}
         >
-          <Text style={styles.buyNowText}>Buy Now</Text>
+          <Text style={styles.buyNowText}>{t("pdp.buy_now")}</Text>
         </Pressable>
         {added ? (
           <Pressable
             style={styles.addBtn}
             onPress={() => router.push("/(tabs)/cart" as never)}
           >
-            <Text style={styles.addBtnText}>Go to cart</Text>
+            <Text style={styles.addBtnText}>{t("pq.go_cart")}</Text>
           </Pressable>
         ) : (
           <Pressable
@@ -455,7 +461,7 @@ export default function ProductQuestions() {
             onPress={() => buy(false)}
             disabled={cartLoading || !offer}
           >
-            <Text style={styles.addBtnText}>Add to cart</Text>
+            <Text style={styles.addBtnText}>{t("pdp.add_to_cart")}</Text>
           </Pressable>
         )}
       </View>
@@ -480,12 +486,12 @@ export default function ProductQuestions() {
           <AskSheetPanel
             style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}
           >
-            <Text style={styles.sheetTitle}>Ask the seller</Text>
+            <Text style={styles.sheetTitle}>{t("pq.ask_seller")}</Text>
             <TextInput
               style={styles.sheetInput}
               value={draft}
               onChangeText={setDraft}
-              placeholder="Type your question…"
+              placeholder={t("pq.placeholder")}
               placeholderTextColor={C.muted}
               multiline
               maxLength={1000}
@@ -503,7 +509,7 @@ export default function ProductQuestions() {
               disabled={draft.trim().length < 5 || busy}
             >
               <Text style={styles.sendBtnText}>
-                {busy ? "Sending…" : "Send question"}
+                {busy ? t("pq.sending") : t("pq.send")}
               </Text>
             </Pressable>
           </AskSheetPanel>
@@ -512,7 +518,7 @@ export default function ProductQuestions() {
 
       <WhatsAppGate
         visible={gateOpen}
-        reason="So the seller knows who to reply to - and so we can tell you when they answer."
+        reason={t("pq.gate_reason")}
         onClose={() => setGateOpen(false)}
         onDone={() => {
           setGateOpen(false);

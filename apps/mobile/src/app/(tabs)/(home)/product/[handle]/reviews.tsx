@@ -1,3 +1,4 @@
+import { gt, useT, languageTag, type TranslationKey } from "../../../../../lib/i18n";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -83,10 +84,10 @@ const SortIcon = () => (
 
 type ReviewSort = "new" | "appreciated" | "low";
 
-const SORT_OPTIONS: { key: ReviewSort; label: string }[] = [
-  { key: "new", label: "New and useful" },
-  { key: "appreciated", label: "Highly appreciated" },
-  { key: "low", label: "With low score" },
+const SORT_OPTIONS: { key: ReviewSort; label: TranslationKey }[] = [
+  { key: "new", label: "rv.sort_new" },
+  { key: "appreciated", label: "rv.sort_appreciated" },
+  { key: "low", label: "rv.sort_low" },
 ];
 
 const CheckIcon = ({ color = BLUE }: { color?: string }) => (
@@ -281,17 +282,18 @@ const Laurel = ({ size = 60 }: { size?: number }) => {
   );
 };
 
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
 
 const fmtDate = (r: ProductReview) => {
   const d = new Date(r.edited_at ?? r.created_at);
+  const date = new Intl.DateTimeFormat(languageTag(), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(d);
   if (r.edited_at) {
-    return `Amended ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    return gt("rv.amended", { date });
   }
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  return date;
 };
 
 const REACTIONS: { type: ReviewReactionType; Icon: (p: { c: string }) => React.ReactNode; color: string }[] = [
@@ -311,6 +313,7 @@ const ReviewCard = ({
   onToast: (msg: string) => void;
   onOpenMedia?: (mediaId: string) => void;
 }) => {
+  const t = useT();
   const [translating, setTranslating] = useState(false);
   const [translated, setTranslated] = useState<{ on: boolean; text: string } | null>(null);
   const { width: winW } = useWindowDimensions();
@@ -342,7 +345,7 @@ const ReviewCard = ({
         ),
       });
     } catch {
-      onToast("Couldn't save reaction, try again");
+      onToast(t("rv.err_reaction"));
     }
   };
 
@@ -352,7 +355,7 @@ const ReviewCard = ({
       const res = await followReviewAuthor(r.author.id);
       onUpdate({ ...r, following: res.following });
     } catch {
-      onToast("Sign in to subscribe to authors");
+      onToast(t("rv.err_follow"));
     }
   };
 
@@ -367,10 +370,10 @@ const ReviewCard = ({
     }
     setTranslating(true);
     try {
-      const res = await translateReview(r.id, "en");
+      const res = await translateReview(r.id, languageTag().startsWith("fr") ? "fr" : "en");
       setTranslated({ on: true, text: res.text });
     } catch {
-      onToast("Translation unavailable, try again");
+      onToast(t("rv.err_translate"));
     } finally {
       setTranslating(false);
     }
@@ -385,17 +388,17 @@ const ReviewCard = ({
   };
 
   const report = () => {
-    Alert.alert("Report review", "Report this review for breaking our rules?", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("rv.report_title"), t("rv.report_msg"), [
+      { text: t("shared.cancel"), style: "cancel" },
       {
-        text: "Report",
+        text: t("rv.report_confirm"),
         style: "destructive",
         onPress: async () => {
           try {
             await reportReview(r.id);
-            onToast("Thanks, we'll take a look");
+            onToast(t("rv.report_thanks"));
           } catch {
-            onToast("Couldn't submit report");
+            onToast(t("rv.report_err"));
           }
         },
       },
@@ -453,7 +456,7 @@ const ReviewCard = ({
                 r.following ? styles.subscribeTextOn : { color: BLUE },
               ]}
             >
-              {r.following ? "Subscribed" : "Subscribe"}
+              {r.following ? t("rv.subscribed") : t("rv.subscribe")}
             </Text>
           </Pressable>
         )}
@@ -461,7 +464,7 @@ const ReviewCard = ({
 
       {r.variant_label && (
         <Text style={styles.variantLine}>
-          Product variant <Text style={{ color: BLUE }}>{r.variant_label}</Text>
+          {t("rv.variant")} <Text style={{ color: BLUE }}>{r.variant_label}</Text>
         </Text>
       )}
 
@@ -474,17 +477,17 @@ const ReviewCard = ({
           <TranslateIcon />
           <Text style={styles.translateText}>
             {translating
-              ? "Translating…"
+              ? t("pq.translating")
               : translated?.on
-                ? "Show original"
-                : "Translate"}
+                ? t("rv.show_original")
+                : t("pq.translate")}
           </Text>
         </Pressable>
       )}
 
       {r.text && (
         <>
-          <Text style={styles.commentLabel}>Comment</Text>
+          <Text style={styles.commentLabel}>{t("rv.comment")}</Text>
           <Text style={styles.commentText}>
             {translated?.on && translated.text ? translated.text : r.text}
           </Text>
@@ -493,7 +496,7 @@ const ReviewCard = ({
 
       {r.seller_note && (
         <View style={styles.sellerNote}>
-          <Text style={styles.sellerNoteTitle}>{"Seller's response"}</Text>
+          <Text style={styles.sellerNoteTitle}>{t("rv.seller_response")}</Text>
           <Text style={styles.sellerNoteText}>{r.seller_note}</Text>
         </View>
       )}
@@ -530,7 +533,7 @@ const ReviewCard = ({
         </ScrollView>
       )}
 
-      <Text style={styles.reactionsLabel}>How do you like the review?</Text>
+      <Text style={styles.reactionsLabel}>{t("rv.reaction_prompt")}</Text>
       <View style={styles.reactionsRow}>
         {REACTIONS.map(({ type, Icon, color }) => {
           const on = r.mine.includes(type);
@@ -553,10 +556,10 @@ const ReviewCard = ({
           );
         })}
         <View style={{ flex: 1 }} />
-        <Pressable onPress={report} style={styles.iconBtn} accessibilityLabel="Report review">
+        <Pressable onPress={report} style={styles.iconBtn} accessibilityLabel={t("rv.report_title")}>
           <WarnIcon />
         </Pressable>
-        <Pressable onPress={share} style={styles.iconBtn} accessibilityLabel="Share review">
+        <Pressable onPress={share} style={styles.iconBtn} accessibilityLabel={t("rv.share")}>
           <ShareIcon />
         </Pressable>
       </View>
@@ -580,6 +583,7 @@ const RatingSheet = ({
   distribution: Record<string, number>;
   bottomPad: number;
 }) => {
+  const t = useT();
   const [anim] = useState(() => new Animated.Value(0));
   const [h, setH] = useState(320);
 
@@ -637,7 +641,7 @@ const RatingSheet = ({
           onLayout={e => setH(e.nativeEvent.layout.height)}
         >
           <View style={styles.rateHead}>
-            <Text style={styles.sheetTitle}>Overall rating</Text>
+            <Text style={styles.sheetTitle}>{t("rv.overall")}</Text>
             <Pressable onPress={close} hitSlop={10} style={styles.rateClose}>
               <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
                 <Path
@@ -728,6 +732,7 @@ const ReviewsSkeleton = () => (
 );
 
 export default function ProductReviewsScreen() {
+  const t = useT();
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const insets = useSafeAreaInsets();
   const [product, setProduct] = useState<Product | null>(null);
@@ -862,7 +867,7 @@ export default function ProductReviewsScreen() {
             onPress={openSort}
             hitSlop={8}
             style={styles.headerBtn}
-            accessibilityLabel="Sort reviews"
+            accessibilityLabel={t("rv.sort_title")}
           >
             <SortIcon />
           </Pressable>
@@ -896,7 +901,7 @@ export default function ProductReviewsScreen() {
           </Text>
           <View style={styles.summaryBody}>
             <Stars value={summary?.average ?? 0} size={26} />
-            <Text style={styles.summaryLabel}>Customer opinion</Text>
+            <Text style={styles.summaryLabel}>{t("rv.opinion")}</Text>
           </View>
           <ChevronIcon />
         </Pressable>
@@ -922,7 +927,7 @@ export default function ProductReviewsScreen() {
                       active && styles.segmentTextActive,
                     ]}
                   >
-                    {k === "all" ? "All reviews" : "This option"}
+                    {k === "all" ? t("rv.all_reviews") : t("rv.this_option")}
                   </Text>
                 </Pressable>
               );
@@ -972,11 +977,11 @@ export default function ProductReviewsScreen() {
         {/* review cards */}
         {data && sortedReviews.length === 0 && (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>No reviews yet</Text>
+            <Text style={styles.emptyTitle}>{t("rv.empty")}</Text>
             <Text style={styles.emptySub}>
               {tab === "option"
-                ? "Nobody has reviewed this option yet."
-                : "Reviews from buyers will appear here."}
+                ? t("rv.empty_option")
+                : t("rv.empty_all")}
             </Text>
           </View>
         )}
@@ -1062,7 +1067,7 @@ export default function ProductReviewsScreen() {
             onLayout={e => setSheetH(e.nativeEvent.layout.height)}
           >
             <Text style={styles.sheetTitle}>
-              Which reviews should I show first?
+              {t("rv.sort_prompt")}
             </Text>
             <View style={styles.sheetCard}>
               {SORT_OPTIONS.map((o, i) => (
@@ -1078,7 +1083,7 @@ export default function ProductReviewsScreen() {
                         sortDraft === o.key && styles.sheetOptionTextActive,
                       ]}
                     >
-                      {o.label}
+                      {t(o.label)}
                     </Text>
                     {sortDraft === o.key && <CheckIcon />}
                   </Pressable>
@@ -1092,7 +1097,7 @@ export default function ProductReviewsScreen() {
                 closeSort();
               }}
             >
-              <Text style={styles.sheetBtnText}>See reviews</Text>
+              <Text style={styles.sheetBtnText}>{t("rv.see")}</Text>
             </Pressable>
           </Animated.View>
         </View>
