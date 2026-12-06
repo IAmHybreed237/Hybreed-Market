@@ -1107,6 +1107,27 @@ export const en = {
   "gc.add_to_cart": "Add to cart",
   "gc.one_item": "1 item: {{price}}",
   "gc.terms": "By tapping this button, you accept the Gift certificate Terms of purchase and use",
+  // ── kids mode ──
+  "km.hero_sub": "A safer way for your child to explore Hybreed",
+  "km.feat1_t": "Only parents can switch to Kids Mode",
+  "km.feat1_s": "Your child won't be able to switch back without you either",
+  "km.feat2_t": "A separate account won't be needed",
+  "km.feat2_s": "All you need to do is turn on Kids Mode in your account on any device",
+  "km.feat3_t": "Only safe categories",
+  "km.feat3_s": "Items for kids only: clothing, toys, stationery and more",
+  "km.got_it": "Got it",
+  "km.toggle_sub": "Removes all adult content",
+  "km.faq": "FAQ",
+  "km.faq1_q": "What is Kids Mode?",
+  "km.faq1_a": "Kids Mode hides all adult-rated products, categories and sellers so children can browse Hybreed safely.",
+  "km.faq2_q": "What exactly gets hidden?",
+  "km.faq2_a": "Adult content is removed from the home feed, search results, categories, recommendations and similar items.",
+  "km.faq3_q": "Does it affect my account?",
+  "km.faq3_a": "No. Your cart, favorites, orders and wallet stay exactly the same — only what is visible changes.",
+  "km.faq4_q": "Can a child turn it off?",
+  "km.faq4_a": "Kids Mode can only be toggled from the profile menu, which you control. For extra safety, keep your device PIN-protected.",
+  "km.faq5_q": "Does it work on all devices?",
+  "km.faq5_a": "The setting is saved on this device. Turn it on separately on each device your child uses.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -24,6 +24,7 @@ import {
 import Svg, { Circle, Path, Polyline } from "react-native-svg";
 import { CssGradient } from "../components/CssGradient";
 import { StackTabBar } from "../components/WebTabBar";
+import { gt, useT } from "../lib/i18n";
 
 const SheetPanel = createAnimatedComponent(View as any);
 
@@ -102,24 +103,24 @@ const TeddyIcon = ({ size = 44 }: { size?: number }) => (
 
 const FAQS: { q: string; a: string }[] = [
   {
-    q: "What is Kids Mode?",
-    a: "Kids Mode hides all adult-rated products, categories and sellers so children can browse Hybreed safely.",
+    q: "km.faq1_q",
+    a: "km.faq1_a",
   },
   {
-    q: "What exactly gets hidden?",
-    a: "Adult content is removed from the home feed, search results, categories, recommendations and similar items.",
+    q: "km.faq2_q",
+    a: "km.faq2_a",
   },
   {
-    q: "Does it affect my account?",
-    a: "No. Your cart, favorites, orders and wallet stay exactly the same — only what is visible changes.",
+    q: "km.faq3_q",
+    a: "km.faq3_a",
   },
   {
-    q: "Can a child turn it off?",
-    a: "Kids Mode can only be toggled from the profile menu, which you control. For extra safety, keep your device PIN-protected.",
+    q: "km.faq4_q",
+    a: "km.faq4_a",
   },
   {
-    q: "Does it work on all devices?",
-    a: "The setting is saved on this device. Turn it on separately on each device your child uses.",
+    q: "km.faq5_q",
+    a: "km.faq5_a",
   },
 ];
 
@@ -133,22 +134,22 @@ const FEATURES: {
   icon: () => React.ReactElement;
 }[] = [
   {
-    title: "Only parents can switch to Kids Mode",
-    sub: "Your child won't be able to switch back without you either",
+    title: "km.feat1_t",
+    sub: "km.feat1_s",
     icon: () => (
       <FeatureImg source={require("../../assets/img/kids/blue_user_info.png")} />
     ),
   },
   {
-    title: "A separate account won't be needed",
-    sub: "All you need to do is turn on Kids Mode in your account on any device",
+    title: "km.feat2_t",
+    sub: "km.feat2_s",
     icon: () => (
       <FeatureImg source={require("../../assets/img/kids/blue_phone_check.png")} />
     ),
   },
   {
-    title: "Only safe categories",
-    sub: "Items for kids only: clothing, toys, stationery and more",
+    title: "km.feat3_t",
+    sub: "km.feat3_s",
     icon: () => (
       <FeatureImg source={require("../../assets/img/kids/blue_shield_bag.png")} />
     ),
@@ -235,7 +236,7 @@ const IntroSheet = ({ onClose }: { onClose: () => void }) => {
           <View style={styles.introHeroInner}>
             <Text style={styles.introHeroTitle}>Kids Mode</Text>
             <Text style={styles.introHeroSub}>
-              A safer way for your child to explore Hybreed
+              {gt("km.hero_sub")}
             </Text>
             <Image
               source={require("../../assets/img/kids-mode-hero.png")}
@@ -249,15 +250,15 @@ const IntroSheet = ({ onClose }: { onClose: () => void }) => {
           {FEATURES.map(f => (
             <View key={f.title} style={styles.featRow}>
               {f.icon()}              <View style={styles.featTextWrap}>
-                <Text style={styles.featTitle}>{f.title}</Text>
-                <Text style={styles.featSub}>{f.sub}</Text>
+                <Text style={styles.featTitle}>{gt(f.title as never)}</Text>
+                <Text style={styles.featSub}>{gt(f.sub as never)}</Text>
               </View>
             </View>
           ))}
         </View>
 
         <Pressable style={styles.introBtn} onPress={close}>
-          <Text style={styles.introBtnText}>Got it</Text>
+          <Text style={styles.introBtnText}>{gt("km.got_it")}</Text>
         </Pressable>
       </SheetPanel>
     </View>
@@ -265,6 +266,7 @@ const IntroSheet = ({ onClose }: { onClose: () => void }) => {
 };
 
 export default function KidsModeScreen() {
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [enabled, setEnabled] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -332,7 +334,7 @@ export default function KidsModeScreen() {
           <TeddyIcon />
           <View style={styles.toggleBody}>
             <Text style={styles.toggleTitle}>Kids Mode</Text>
-            <Text style={styles.toggleSub}>Removes all adult content</Text>
+            <Text style={styles.toggleSub}>{t("km.toggle_sub")}</Text>
           </View>
           <Switch
             value={enabled}
@@ -343,7 +345,7 @@ export default function KidsModeScreen() {
           />
         </View>
 
-        <Text style={styles.faqHeading}>FAQ</Text>
+        <Text style={styles.faqHeading}>{t("km.faq")}</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -351,8 +353,8 @@ export default function KidsModeScreen() {
         >
           {FAQS.map(f => (
             <View key={f.q} style={styles.faqCard}>
-              <Text style={styles.faqQ}>{f.q}</Text>
-              <Text style={styles.faqA}>{f.a}</Text>
+              <Text style={styles.faqQ}>{t(f.q as never)}</Text>
+              <Text style={styles.faqA}>{t(f.a as never)}</Text>
             </View>
           ))}
         </ScrollView>
