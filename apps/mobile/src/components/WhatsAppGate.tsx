@@ -278,7 +278,7 @@ export const WhatsAppGate = ({
                 style={styles.input}
                 value={name}
                 onChangeText={setName}
-                placeholder="e.g. Amina Njoya"
+                placeholder={t("gate.ph_name")}
                 placeholderTextColor={colors.textTertiary}
                 autoCapitalize="words"
                 autoFocus

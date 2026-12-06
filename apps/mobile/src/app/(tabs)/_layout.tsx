@@ -1,3 +1,4 @@
+import { useT } from "../../lib/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import React from "react";
@@ -6,6 +7,7 @@ import { WebTabBar } from "../../components/WebTabBar";
 import { theme } from "../../theme";
 
 export default function TabsLayout() {
+  const t = useT();
   const { itemCount } = useCart();
 
   return (
@@ -44,7 +46,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="catalog"
         options={{
-          title: "Catalog",
+          title: t("tab.catalog"),
           headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
@@ -58,7 +60,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="favorites"
         options={{
-          title: "Favorites",
+          title: t("tab.favorites"),
           headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
@@ -72,7 +74,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="wallet"
         options={{
-          title: "Wallet",
+          title: t("tab.wallet"),
           headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
@@ -101,7 +103,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t("tab.profile"),
           headerShown: false,
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons

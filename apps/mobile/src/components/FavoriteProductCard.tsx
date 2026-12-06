@@ -150,7 +150,7 @@ const SimilarRow = ({ product }: { product: Product }) => {
           ]}
           onPress={openAll}
         >
-          <Text style={favStyles.simAllText}>All</Text>
+          <Text style={favStyles.simAllText}>{t("shared.all")}</Text>
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
             <Polyline
               points="9 6 15 12 9 18"

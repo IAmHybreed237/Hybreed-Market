@@ -543,7 +543,7 @@ export default function WalletScreen() {
                   <View style={styles.cardCtaFrame}>
                     <Pressable style={styles.cardCta}>
                       <Text style={styles.cardCtaText} numberOfLines={1}>
-                        Get a card with up to 5% cashback
+                        {t("wallet.card_promo")}
                       </Text>
                       <CardIcon />
                     </Pressable>
@@ -568,7 +568,7 @@ export default function WalletScreen() {
                     </Text>
                     <Text style={styles.balanceLabel}>{t("wallet.in_escrow")}</Text>
                     <Text style={styles.escrowHint} numberOfLines={2}>
-                      Releases when you collect
+                      {t("wallet.releases")}
                     </Text>
                   </Pressable>
                 )}

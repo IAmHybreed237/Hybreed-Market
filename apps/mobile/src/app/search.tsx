@@ -1137,7 +1137,7 @@ function SearchScreenInner({
             onPress={goBack}
             hitSlop={8}
             style={styles.headerBtn}
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
           >
             <BackGlyph />
           </Pressable>
@@ -1148,7 +1148,7 @@ function SearchScreenInner({
             <Pressable
               onPress={() => setSortSheet(true)}
               style={styles.headerBtn}
-              accessibilityLabel="Sort"
+              accessibilityLabel={t("srch.sort")}
             >
               <SortGlyph />
               {sort !== "popular" && <View style={styles.sortDot} />}
@@ -1156,7 +1156,7 @@ function SearchScreenInner({
             <Pressable
               onPress={() => setFilterSheet(true)}
               style={styles.headerBtn}
-              accessibilityLabel="Filters"
+              accessibilityLabel={t("srch.filters")}
             >
               <FilterGlyph />
               {filterCount > 0 && (

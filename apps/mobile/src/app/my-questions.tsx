@@ -382,7 +382,7 @@ export default function MyQuestions() {
 
               {selected.status === "answered" ? (
                 <View style={styles.aCard}>
-                  <Text style={styles.aLabel}>Your answer</Text>
+                  <Text style={styles.aLabel}>{t("mq.your_answer")}</Text>
                   <Text style={styles.aBody}>{selected.answer}</Text>
                 </View>
               ) : (

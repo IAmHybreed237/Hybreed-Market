@@ -16,7 +16,7 @@ type Item = {
 
 const ITEMS: Item[] = [
   { key: "home", label: "Home", route: "/(tabs)" },
-  { key: "auctions", label: "Auctions", route: "/auctions", icon: "gavel" },
+  { key: "auctions", label: "tab.auctions" as const, route: "/auctions", icon: "gavel" },
   {
     key: "feed",
     label: "Feed",
@@ -29,7 +29,7 @@ const ITEMS: Item[] = [
     route: "/my-bids",
     icon: "hand-coin-outline",
   },
-  { key: "profile", label: "Profile", route: "/(tabs)/profile" },
+  { key: "profile", label: "tab.profile" as const, route: "/(tabs)/profile" },
 ];
 
 /**

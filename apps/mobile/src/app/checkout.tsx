@@ -233,7 +233,7 @@ const AddressSheet = ({
             <Text style={styles.sheetTitle}>
               {mode === "list" ? t("checkout.delivery_address") : t("checkout.new_address")}
             </Text>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close">
+            <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t("shared.close")}>
               <Ionicons name="close" size={22} color={C.muted} />
             </Pressable>
           </View>
@@ -702,7 +702,7 @@ export default function CheckoutScreen() {
     return (
       <View style={styles.page}>
         <View style={[styles.header, { paddingTop: insets.top + 2 }]}>
-          <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel="Back" style={styles.backBtn}>
+          <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel={t("shared.back")} style={styles.backBtn}>
             <Ionicons name="chevron-back" size={26} color={C.blue} />
           </Pressable>
           <View style={{ flex: 1, alignItems: "center" }}>
@@ -768,7 +768,7 @@ export default function CheckoutScreen() {
     <View style={styles.page}>
       {/* header */}
       <View style={[styles.header, { paddingTop: insets.top + 2 }]}>
-        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel="Back" style={styles.backBtn}>
+        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel={t("shared.back")} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={26} color={C.blue} />
         </Pressable>
         <View style={{ flex: 1, alignItems: "center" }}>
@@ -1177,7 +1177,7 @@ export default function CheckoutScreen() {
           <SheetPanel style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 8) }, promoPanelAnim]}>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{t("checkout.enter_promo")}</Text>
-              <Pressable onPress={() => setPromoOpen(false)} hitSlop={10} accessibilityLabel="Close">
+              <Pressable onPress={() => setPromoOpen(false)} hitSlop={10} accessibilityLabel={t("shared.close")}>
                 <Ionicons name="close" size={22} color={C.muted} />
               </Pressable>
             </View>

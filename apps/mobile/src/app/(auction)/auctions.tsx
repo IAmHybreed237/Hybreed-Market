@@ -176,7 +176,7 @@ const FeaturedPostCard = ({
             {auction.status === "live" && (
               <View style={styles.livePill}>
                 <PulseDot />
-                <Text style={styles.livePillText}>Live</Text>
+                <Text style={styles.livePillText}>{t("auc.live")}</Text>
               </View>
             )}
             <Text style={styles.postTime} numberOfLines={1}>
@@ -577,7 +577,7 @@ export default function AuctionsScreen() {
                     {status === "live" && (
                       <View style={styles.statusPill}>
                         <PulseDot />
-                        <Text style={styles.statusText}>Live</Text>
+                        <Text style={styles.statusText}>{t("auc.live")}</Text>
                       </View>
                     )}
                     <Text style={styles.recentName} numberOfLines={2}>

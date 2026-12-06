@@ -375,7 +375,7 @@ export default function AuctionCommentsSheet({
                       styles.sendBtn,
                       (!draft.trim() || sending) && styles.sendBtnOff,
                     ]}
-                    accessibilityLabel="Send comment"
+                    accessibilityLabel={t("cmt.send")}
                   >
                     {sending ? (
                       <ActivityIndicator size={16} color="#fff" />

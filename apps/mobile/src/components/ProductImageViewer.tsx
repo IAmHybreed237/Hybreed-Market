@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { Image } from "expo-image";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -229,6 +230,7 @@ export const ProductImageViewer = ({
   index?: number;
   onClose: () => void;
 }) => {
+  const tr = useT();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [idx, setIdx] = useState(index);
@@ -363,7 +365,7 @@ export const ProductImageViewer = ({
               </Text>
               <Pressable
                 onPress={close}
-                accessibilityLabel="Close photos"
+                accessibilityLabel={tr("iv.close_photos")}
                 style={styles.closeBtn}
               >
                 <XIcon />

@@ -489,7 +489,7 @@ export default function ImageSearchScreen() {
       {busy ? (
         <View style={styles.busy} pointerEvents="auto">
           <ActivityIndicator size="large" color="#fff" />
-          <Text style={styles.busyText}>Preparing photo…</Text>
+          <Text style={styles.busyText}>{t("is.preparing")}</Text>
         </View>
       ) : null}
     </View>

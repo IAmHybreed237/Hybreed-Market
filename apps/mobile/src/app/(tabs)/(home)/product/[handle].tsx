@@ -603,8 +603,8 @@ export default function ProductScreen() {
     (md.color as string) || "Black",
     (md.gender as string) || "Men",
     "calf suede",
-    "All-season",
-    "Made in Italy",
+    "pdp.season",
+    "pdp.origin",
   ].join(" · ");
   const READMORE_LEN = 2 + t("pdp.read_more").length; // "… " + label
   const combinedLen = specText.length + READMORE_LEN;

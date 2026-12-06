@@ -184,7 +184,7 @@ export const AppHeader = ({
               <Pressable
                 style={styles.locationBtn}
                 onPress={() => setPickerOpen(true)}
-                accessibilityLabel="Choose my location"
+                accessibilityLabel={t("hdr.choose_loc")}
               >
                 <MapPinIcon />
                 <Text style={styles.locationText}>
@@ -197,7 +197,7 @@ export const AppHeader = ({
                 <Pressable
                   style={styles.bellWrap}
                   onPress={() => router.push("/notifications")}
-                  accessibilityLabel="Notifications"
+                  accessibilityLabel={t("hdr.notifs")}
                 >
                   <BellIcon />
                   {unread > 0 && (
@@ -217,7 +217,7 @@ export const AppHeader = ({
             <Pressable
               style={styles.searchBox}
               onPress={() => router.push("/search-input")}
-              accessibilityLabel="Search"
+              accessibilityLabel={t("hdr.search")}
             >
               <View style={styles.searchIconWrap} pointerEvents="none">
                 <SearchIcon />
@@ -226,7 +226,7 @@ export const AppHeader = ({
               <Pressable
                 style={styles.cameraBtn}
                 onPress={startImageSearch}
-                accessibilityLabel="Search by image"
+                accessibilityLabel={t("hdr.search_img")}
                 hitSlop={8}
               >
                 <Image
@@ -243,7 +243,7 @@ export const AppHeader = ({
             <View style={styles.rowInner}>
               <Pressable
                 onPress={() => router.push("/black-friday")}
-                accessibilityLabel="Black Friday offers"
+                accessibilityLabel={t("hdr.bf")}
               >
                 <Image
                   source={

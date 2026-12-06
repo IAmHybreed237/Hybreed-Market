@@ -174,7 +174,7 @@ export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
             <Pressable
               style={styles.cameraBtn}
               onPress={startImageSearch}
-              accessibilityLabel="Search by image"
+              accessibilityLabel={t("hdr.search_img")}
               hitSlop={6}
             >
               <Image source={cameraImg} style={styles.cameraImg} contentFit="contain" />

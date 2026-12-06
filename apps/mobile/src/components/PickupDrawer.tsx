@@ -370,7 +370,7 @@ export const PickupDrawerHost = () => {
                   disabled={!pickupCode}
                   onPress={() =>
                     Share.share({
-                      message: `My Hybreed pickup code for today: ${pickupCode}`,
+                      message: t("pkd.share", { code: pickupCode ?? "" }),
                     })
                   }
                   hitSlop={6}

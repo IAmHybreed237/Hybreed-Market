@@ -237,7 +237,7 @@ const ReturnPickerSheet = ({
             <View style={sheetStyles.grabber} />
             <View style={sheetStyles.headerRow}>
               <Text style={sheetStyles.headerTitle}>{t("returns.picker_title")}</Text>
-              <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close">
+              <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t("shared.close")}>
                 <SheetClose />
               </Pressable>
             </View>
@@ -361,7 +361,7 @@ export default function ReturnsScreen() {
               router.canGoBack() ? router.back() : router.push("/(tabs)" as never)
             }
             hitSlop={10}
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
             style={styles.backBtn}
           >
             <BackIcon />
@@ -387,7 +387,7 @@ export default function ReturnsScreen() {
           <Pressable
             onPress={dismissBanner}
             hitSlop={10}
-            accessibilityLabel="Dismiss"
+            accessibilityLabel={t("shared.dismiss")}
             style={styles.bannerClose}
           >
             <CloseIcon />

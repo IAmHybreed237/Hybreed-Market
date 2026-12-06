@@ -654,7 +654,7 @@ export default function FavoritesScreen() {
                 <View style={styles.listText}>
                   <Text style={styles.listName}>{t("fav.create_list")}</Text>
                   <Text style={styles.listSub}>
-                    To keep your favorites organised
+                    {t("fav.gate_title")}
                   </Text>
                 </View>
                 <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
@@ -728,7 +728,7 @@ export default function FavoritesScreen() {
             <EmptyHeart />
             <Text style={styles.emptyTitle}>{t("fav.signin_title")}</Text>
             <Text style={styles.emptySub}>
-              Your liked items are saved to your account.
+              {t("fav.gate_sub")}
             </Text>
             <Pressable style={styles.ctaBtn} onPress={() => setGateOpen(true)}>
               <Text style={styles.ctaText}>{t("fav.signin_cta")}</Text>
@@ -912,7 +912,7 @@ export default function FavoritesScreen() {
                 >
                   <TrashIcon />
                   <Text style={[styles.cardSheetRowText, { color: "#EF4444" }]}>
-                    Remove
+                    {t("fav.remove")}
                   </Text>
                 </Pressable>
               </>

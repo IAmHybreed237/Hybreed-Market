@@ -440,7 +440,7 @@ export const MobileProductCard = ({
                   params: { similar: p.id },
                 })
               }
-              accessibilityLabel="Find similar items"
+              accessibilityLabel={t("card.similar")}
               hitSlop={4}
             >
               <Image
@@ -506,7 +506,7 @@ export const MobileProductCard = ({
             <Pressable
               style={styles.cartBtn}
               onPress={addToCart}
-              accessibilityLabel="Add to cart"
+              accessibilityLabel={t("pdp.add_to_cart")}
             >
               {checked ? (
                 <CheckIcon />

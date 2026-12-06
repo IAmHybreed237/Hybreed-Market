@@ -385,7 +385,7 @@ export const TopUpSheet = ({
                       keyboardType="numeric"
                       value={amount}
                       onChangeText={setAmount}
-                      placeholder="e.g. 20 000"
+                      placeholder={t("topup.ph_amount")}
                       placeholderTextColor="#8A8A96"
                     />
                     <Pressable
@@ -464,7 +464,7 @@ export const TopUpSheet = ({
                       keyboardType="phone-pad"
                       value={phone}
                       onChangeText={setPhone}
-                      placeholder="e.g. 6XX XX XX XX"
+                      placeholder={t("gate.ph_phone")}
                       placeholderTextColor="#8A8A96"
                     />
                     <Text style={styles.fieldLabel}>

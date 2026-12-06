@@ -709,7 +709,7 @@ export default function AuctionFeedScreen() {
               onPress={() => router.push(`/auction/${current.id}`)}
               accessibilityLabel={t("auc.place_bid")}
             >
-              <Text style={styles.bidBtnText}>Bid</Text>
+              <Text style={styles.bidBtnText}>{t("auc.place_bid")}</Text>
             </Pressable>
           </Pressable>
         </View>

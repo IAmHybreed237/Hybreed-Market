@@ -113,7 +113,7 @@ export default function ReturnReasonScreen() {
               router.canGoBack() ? router.back() : router.push("/returns" as never)
             }
             hitSlop={10}
-            accessibilityLabel="Back"
+            accessibilityLabel={t("shared.back")}
             style={styles.backBtn}
           >
             <BackIcon />

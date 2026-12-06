@@ -989,7 +989,7 @@ export default function ProfileScreen() {
           <Pressable style={styles.logoutSheet} onPress={() => {}}>
             <Text style={styles.logoutTitle}>{t("profile.logout_title")}</Text>
             <Text style={styles.logoutBody}>
-              You will need your WhatsApp number to sign back in.
+              {t("prof.logout_hint")}
             </Text>
             <Pressable style={styles.logoutConfirm} onPress={logout}>
               <Text style={styles.logoutConfirmText}>{t("profile.logout")}</Text>

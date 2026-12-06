@@ -152,9 +152,7 @@ const SECTION_META: Record<
 const buyerWaLink = (o: SellerOrder) => {
   const digits = (o.buyer.phone ?? "").replace(/[^\d]/g, "");
   if (!digits) return null;
-  const msg = `Hi ${o.buyer.name}, this is about your Hybreed order #${o.display_id ?? ""} (${o.items
-    .map(i => i.title)
-    .join(", ")}).`;
+  const msg = gt("mo.wa_msg", { name: o.buyer.name, ref: o.display_id ?? "", items: o.items.map(i => i.title).join(", ") });
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 };
 

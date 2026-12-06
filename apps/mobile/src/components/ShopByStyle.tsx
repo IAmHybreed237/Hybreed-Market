@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from "react";
@@ -12,9 +13,11 @@ const styles_list = [
   { id: 5, name: "Y2K" },
 ];
 
-export const ShopByStyle = () => (
+export const ShopByStyle = () => {
+  const t = useT();
+  return (
   <View style={wrap.container}>
-    <Text style={wrap.heading}>SHOP BY STYLE</Text>
+    <Text style={wrap.heading}>{t("style.title")}</Text>
     <View style={wrap.box}>
       {styles_list.map(s => (
         <Pressable
@@ -28,7 +31,8 @@ export const ShopByStyle = () => (
       ))}
     </View>
   </View>
-);
+  );
+};
 
 const wrap = StyleSheet.create({
   container: { paddingHorizontal: 12, marginTop: 24 },
