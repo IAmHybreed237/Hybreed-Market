@@ -26,7 +26,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import QRCode from "react-native-qrcode-svg";
 import Svg, { Path } from "react-native-svg";
 import { apiFetch } from "../lib/api";
-import { formatXaf, getPickupCode } from "../lib/data";
+import {
+  formatXaf,
+  getPersonalizedFeed,
+  getPickupCode,
+  getRegion,
+  getSimilarItemsById,
+  getVariantPrice,
+  listProductsByIds,
+  type Product,
+} from "../lib/data";
+import { useRouter } from "expo-router";
 import { shortProductName } from "../lib/product-name";
 import { CssGradient } from "./CssGradient";
 import { gt, useT } from "../lib/i18n";
@@ -162,6 +172,7 @@ const HERO_GRADIENT = {
 
 export const PickupDrawerHost = () => {
   const t = useT();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: W } = useWindowDimensions();
 
@@ -169,7 +180,7 @@ export const PickupDrawerHost = () => {
   const [visible, setVisible] = useState(false);
   const [full, setFull] = useState(false);
   const [items, setItems] = useState<any[]>([]);
-  const [questions, setQuestions] = useState<any[]>([]);
+  const [suggestions, setSuggestions] = useState<Product[]>([]);
   const [qr, setQr] = useState<string | null>(null);
   const [pickupCode, setPickupCode] = useState<string | null>(null);
 
@@ -192,28 +203,30 @@ export const PickupDrawerHost = () => {
       );
       setItems(active.flatMap(o => o.items ?? []));
 
-      // product Q&A for what they bought — surfaced while they wait
-      const productIds = [
-        ...new Set(
-          active
-            .flatMap(o => o.items ?? [])
-            .map(i => i.product_id)
-            .filter(Boolean),
-        ),
-      ].slice(0, 3);
-      const qs: any[] = [];
-      for (const pid of productIds) {
-        const res = await apiFetch<{ questions?: any[] }>(
-          "/store/product-questions",
-          { query: { product_id: pid, status: "answered" } },
-        ).catch(() => null);
-        for (const q of res?.questions ?? []) {
-          if (qs.length >= 4) break;
-          qs.push(q);
-        }
-        if (qs.length >= 4) break;
+      // suggested products: similar to what they bought, else the
+      // personalized feed — browsable while they wait for pickup
+      const region = await getRegion();
+      const firstPid = active
+        .flatMap(o => o.items ?? [])
+        .map(i => i.product_id)
+        .find(Boolean);
+      let products: Product[] = [];
+      if (firstPid) {
+        products = await getSimilarItemsById(firstPid, region?.id ?? "", 6);
       }
-      setQuestions(qs);
+      if (!products.length) {
+        const feed = await getPersonalizedFeed({
+          limit: 6,
+          regionId: region?.id,
+        });
+        if (feed?.ids?.length) {
+          products = await listProductsByIds({
+            ids: feed.ids,
+            regionId: region?.id,
+          });
+        }
+      }
+      setSuggestions(products.slice(0, 6));
 
       // one QR + spoken code per customer per day — covers every package
       const cred = await getPickupCode();
@@ -407,22 +420,41 @@ export const PickupDrawerHost = () => {
               <Text style={styles.heroNote}>{t("pck.code_note")}</Text>
             </View>
 
-            {/* product questions */}
-            <View style={styles.card}>
-              <Text style={styles.cardHead}>{t("pck.questions")}</Text>
-              {questions.length === 0 ? (
-                <Text style={styles.cardSub}>{t("pq.empty")}</Text>
-              ) : (
-                questions.map((q, idx) => (
-                  <View key={q.id ?? idx} style={idx > 0 && styles.qRow}>
-                    <Text style={styles.qBody}>{q.body}</Text>
-                    {q.answer ? (
-                      <Text style={styles.qAnswer}>{q.answer}</Text>
-                    ) : null}
-                  </View>
-                ))
-              )}
-            </View>
+            {/* suggested products */}
+            {suggestions.length > 0 && (
+              <View style={styles.card}>
+                <Text style={styles.cardHead}>{t("pck.suggested")}</Text>
+                <View style={styles.grid}>
+                  {suggestions.map(p => {
+                    const price = getVariantPrice(p.variants?.[0]).amount;
+                    return (
+                      <Pressable
+                        key={p.id}
+                        style={styles.gridItem}
+                        onPress={() => {
+                          closePickupDrawer();
+                          router.push(`/product/${p.handle}` as never);
+                        }}
+                      >
+                        <Image
+                          source={{ uri: p.thumbnail ?? undefined }}
+                          style={styles.gridThumb}
+                          contentFit="cover"
+                        />
+                        <Text numberOfLines={2} style={styles.gridTitle}>
+                          {shortProductName(p.title)}
+                        </Text>
+                        {price != null && (
+                          <Text style={styles.gridPrice}>
+                            {formatXaf(price)}
+                          </Text>
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
 
             {/* products */}
             {items.length > 0 && (
@@ -559,9 +591,16 @@ const styles = StyleSheet.create({
   },
   itemText: { flex: 1, minWidth: 0, justifyContent: "center" },
   itemTitle: { fontSize: 14, fontWeight: "600", color: "#1F1F23" },
-  qRow: { borderTopWidth: 1, borderTopColor: "#E4E4EB", marginTop: 8, paddingTop: 8 },
-  qBody: { fontSize: 14, fontWeight: "600", color: "#1F1F23", marginTop: 6 },
-  qAnswer: { fontSize: 13, color: "#4B4B55", marginTop: 4 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+  gridItem: { width: "48.5%" },
+  gridThumb: {
+    width: "100%",
+    aspectRatio: 1,
+    borderRadius: 10,
+    backgroundColor: "#E4E4EB",
+  },
+  gridTitle: { fontSize: 13, fontWeight: "600", color: "#1F1F23", marginTop: 6 },
+  gridPrice: { fontSize: 13, fontWeight: "700", color: "#1F1F23", marginTop: 2 },
   itemVariant: { fontSize: 12, color: "#8A8A96", marginTop: 2 },
   itemMeta: { fontSize: 13, color: "#1F1F23", marginTop: 3 },
 });

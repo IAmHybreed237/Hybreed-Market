@@ -975,7 +975,7 @@ export const fr: Record<TranslationKey, string> = {
   "pck.preparing": "En préparation",
   "pck.ready_sub": "Montrez le code pour récupérer votre colis",
   "pck.preparing_sub": "Vous serez notifié à son arrivée au point",
-  "pck.questions": "Questions sur les produits",
+  "pck.suggested": "Suggéré pour vous",
   // ── auction comments ──
   "auc.post_fail": "Impossible de publier le commentaire",
   "auc.reply_ph": "Écrire une réponse…",
