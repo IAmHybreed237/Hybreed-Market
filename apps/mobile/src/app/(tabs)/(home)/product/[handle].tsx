@@ -1390,7 +1390,7 @@ export default function ProductScreen() {
                   <RecCard
                     key={p.id}
                     p={p}
-                    width={(SCREEN_W - 26) / 2}
+                    width={(SCREEN_W - 12) / 2}
                   />
                 ))}
               </View>
@@ -2526,9 +2526,9 @@ const styles = StyleSheet.create({
   recGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    columnGap: 6,
+    columnGap: 4,
     rowGap: 12,
-    paddingHorizontal: 10,
+    paddingHorizontal: 4,
     marginTop: 16,
   },
   recItem: {},
