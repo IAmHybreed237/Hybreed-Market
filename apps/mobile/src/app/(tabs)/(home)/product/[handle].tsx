@@ -192,6 +192,9 @@ const fetchRecs = (prod: Product, region: Region): Promise<Product[]> =>
 
 const RecCard = ({ p, width }: { p: Product; width: number }) => {
   const [slide, setSlide] = useState(0);
+  const t = useT();
+  const { addItem } = useCart();
+  const [adding, setAdding] = useState(false);
   const img = getProductImage(p);
   const imgs = (p.images ?? [])
     .map(i => i.url)
@@ -199,6 +202,10 @@ const RecCard = ({ p, width }: { p: Product; width: number }) => {
   const slides = imgs.length ? imgs : img ? [img] : [];
   const price = getProductPrice(p);
   const imgH = width / 0.75;
+  const rating = p.metadata?.rating ?? null;
+  const reviewCount = p.metadata?.reviews ?? null;
+  const walletEligible = !!p.metadata?.pay_in_parts?.enabled;
+  const offerId = p.variants?.[0]?.offer_id;
 
   return (
     <View style={{ width }}>
@@ -250,15 +257,49 @@ const RecCard = ({ p, width }: { p: Product; width: number }) => {
           ))}
         </View>
       )}
+      {price.amount != null && (
+        <Pressable
+          style={styles.recPriceRow}
+          onPress={() => router.push(`/product/${p.handle}`)}
+        >
+          <Text style={styles.recPrice}>{num(price.amount)} XAF</Text>
+          {walletEligible && (
+            <Image source={walletIcon} style={styles.recWallet} />
+          )}
+        </Pressable>
+      )}
       <Pressable onPress={() => router.push(`/product/${p.handle}`)}>
         <Text style={styles.recTitle} numberOfLines={2}>
           {shortProductName(p.title)}
         </Text>
-        {price.amount != null && (
-          <Text style={styles.recPrice}>
-            {num(price.amount)} XAF
+      </Pressable>
+      {rating != null && (
+        <View style={styles.recRatingRow}>
+          <Ionicons name="star" size={12} color="#F5A623" />
+          <Text style={styles.recRating}>
+            {rating}
+            {reviewCount != null ? ` (${reviewCount})` : ""}
           </Text>
-        )}
+        </View>
+      )}
+      <Pressable
+        style={[styles.recCta, adding && { opacity: 0.6 }]}
+        disabled={adding}
+        onPress={async () => {
+          if (!offerId) {
+            router.push(`/product/${p.handle}`);
+            return;
+          }
+          setAdding(true);
+          try {
+            await addItem(offerId);
+          } finally {
+            setAdding(false);
+          }
+        }}
+      >
+        <Ionicons name="car-outline" size={14} color="#fff" />
+        <Text style={styles.recCtaText}>{t("cart.delivery_tomorrow")}</Text>
       </Pressable>
     </View>
   );
@@ -2510,15 +2551,39 @@ const styles = StyleSheet.create({
   recTitle: {
     fontSize: 14,
     color: "#1F1F23",
-    marginTop: 8,
+    marginTop: 2,
     lineHeight: 21,
+  },
+  recPriceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 6,
   },
   recPrice: {
     fontSize: 13,
     fontWeight: "600",
     color: "#FA1F4B",
+  },
+  recWallet: { width: 14, height: 14 },
+  recRatingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
     marginTop: 2,
   },
+  recRating: { fontSize: 12, color: "#6b7280" },
+  recCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    marginTop: 8,
+    backgroundColor: "#1F1F23",
+    borderRadius: 10,
+    paddingVertical: 9,
+  },
+  recCtaText: { fontSize: 12, fontWeight: "600", color: "#fff" },
   legacyBody: { paddingHorizontal: 16, paddingTop: 8, gap: 4 },
   category: {
     fontSize: 11,

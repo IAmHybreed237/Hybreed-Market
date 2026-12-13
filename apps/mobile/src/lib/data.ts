@@ -69,6 +69,7 @@ export type Product = {
     reviews?: string | number;
     condition?: string;
     secondhand?: boolean;
+    pay_in_parts?: { enabled?: boolean };
   } | null;
 };
 
