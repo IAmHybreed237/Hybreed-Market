@@ -530,6 +530,7 @@ export const MobileProductCard = ({
       </View>
 
       {/* dots below image */}
+      {images.length <= 1 && <View style={styles.dotsSpacer} />}
       {images.length > 1 && (
         <View style={styles.dots}>
           {images.slice(0, 5).map((_, i) => (
@@ -578,7 +579,7 @@ export const MobileProductCard = ({
         <Text style={styles.title} numberOfLines={1}>
           {shortProductName(p.title)}
         </Text>
-        {rating != null && (
+        {rating != null ? (
           <View style={styles.ratingRow}>
             <StarIcon />
             <Text style={styles.ratingValue}>{rating}</Text>
@@ -587,6 +588,8 @@ export const MobileProductCard = ({
               {reviews} reviews
             </Text>
           </View>
+        ) : (
+          <View style={styles.ratingRow} />
         )}
       </Pressable>
 
@@ -817,6 +820,7 @@ const styles = StyleSheet.create({
     gap: 5,
     marginTop: 2,
   },
+  dotsSpacer: { height: 4, marginTop: 2 },
   dot: {
     height: 4,
     borderRadius: 999,
@@ -865,6 +869,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    minHeight: 18,
   },
   ratingValue: {
     fontSize: 14,
