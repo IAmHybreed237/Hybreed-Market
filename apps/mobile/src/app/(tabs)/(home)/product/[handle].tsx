@@ -2431,7 +2431,11 @@ const styles = StyleSheet.create({
     lineHeight: 25,
     marginTop: 10,
   },
-  infoDescWrap: { position: "relative", marginTop: 4 },
+  infoDescWrap: {
+    position: "relative",
+    marginTop: 4,
+    paddingHorizontal: 8,
+  },
   infoDesc: {
     fontSize: 15,
     lineHeight: 20,
@@ -2534,7 +2538,7 @@ const styles = StyleSheet.create({
   recItem: {},
   recImgWrap: {
     aspectRatio: 0.75,
-    borderRadius: 16,
+    borderRadius: 22,
     overflow: "hidden",
     backgroundColor: "#F6F6F9",
   },
