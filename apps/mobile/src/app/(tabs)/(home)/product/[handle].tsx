@@ -283,7 +283,7 @@ const RecCard = ({ p, width }: { p: Product; width: number }) => {
               )}
             </View>
           </View>
-          <Text style={styles.recTitle} numberOfLines={1}>
+          <Text style={styles.recTitle} numberOfLines={2}>
             {shortProductName(p.title)}
           </Text>
           {rating != null && (
