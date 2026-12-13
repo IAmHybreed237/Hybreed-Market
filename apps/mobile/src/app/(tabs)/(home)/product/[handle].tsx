@@ -298,8 +298,7 @@ const RecCard = ({ p, width }: { p: Product; width: number }) => {
           }
         }}
       >
-        <Ionicons name="car-outline" size={14} color="#fff" />
-        <Text style={styles.recCtaText}>{t("cart.delivery_tomorrow")}</Text>
+        <Text style={styles.recCtaText}>{t("mpc.tomorrow")}</Text>
       </Pressable>
     </View>
   );
@@ -1391,7 +1390,7 @@ export default function ProductScreen() {
                   <RecCard
                     key={p.id}
                     p={p}
-                    width={(SCREEN_W - 40) / 2}
+                    width={(SCREEN_W - 26) / 2}
                   />
                 ))}
               </View>
@@ -2527,9 +2526,9 @@ const styles = StyleSheet.create({
   recGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    columnGap: 8,
-    rowGap: 16,
-    paddingHorizontal: 16,
+    columnGap: 6,
+    rowGap: 12,
+    paddingHorizontal: 10,
     marginTop: 16,
   },
   recItem: {},
@@ -2574,14 +2573,12 @@ const styles = StyleSheet.create({
   },
   recRating: { fontSize: 12, color: "#6b7280" },
   recCta: {
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
     marginTop: 8,
-    backgroundColor: "#1F1F23",
+    backgroundColor: "#2563EB",
     borderRadius: 10,
-    paddingVertical: 9,
+    paddingVertical: 8,
   },
   recCtaText: { fontSize: 12, fontWeight: "600", color: "#fff" },
   legacyBody: { paddingHorizontal: 16, paddingTop: 8, gap: 4 },
