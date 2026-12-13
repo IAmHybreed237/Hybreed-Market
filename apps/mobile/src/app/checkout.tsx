@@ -33,12 +33,15 @@ import {
   createPaymentSession,
   ensurePaymentCollection,
   isNotchPayProvider,
+  isPriorityItem,
   isWalletProvider,
   listCartShippingOptions,
   listPaymentProviders,
   pendingSession,
+  PRIORITY_FEE,
   removePromo,
   setCartAddress,
+  setCartPriority,
   setShippingMethod,
   WALLET_PROMO_CODE,
   WALLET_PROVIDER_ID,
@@ -366,13 +369,14 @@ export default function CheckoutScreen() {
   const [gatePhone, setGatePhone] = useState("");
   const [deliveryMode, setDeliveryMode] = useState<"delivery" | "pickup">("pickup");
   const [priority, setPriority] = useState(false);
+  const [priorityBusy, setPriorityBusy] = useState(false);
   const [payInParts, setPayInParts] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shipApplied = useRef<string | null>(null);
 
   const currency = (cart?.region?.currency_code ?? cart?.currency_code ?? "xaf").toUpperCase();
-  const items = cart?.items ?? [];
+  const items = (cart?.items ?? []).filter(i => !isPriorityItem(i));
   const qty = items.reduce((a, i) => a + (i.quantity ?? 1), 0);
   const pipItems = items.filter(i => i.product?.metadata?.pay_in_parts?.enabled);
   const hasPayInParts = pipItems.length > 0;
@@ -390,6 +394,40 @@ export default function CheckoutScreen() {
     void refresh();
   }, [refresh]);
 
+  // the fee item itself is the source of truth — keeps the toggle correct
+  // across refreshes and re-entries
+  useEffect(() => {
+    setPriority((cart?.items ?? []).some(isPriorityItem));
+  }, [cart?.items]);
+
+  // applies the first shipping option of every uncovered seller group;
+  // refetches the cart so toggling priority mid-session is covered too
+  const ensureShippingCoverage = useCallback(
+    async (cartId: string) => {
+      const groups = await listCartShippingOptions(cartId).catch(() => ({}));
+      setShipGroups(groups);
+      const fresh = await apiFetch<{ cart?: Cart }>(
+        `/store/carts/${cartId}`,
+      ).catch(() => null);
+      const covered = new Set(
+        (fresh?.cart?.shipping_methods ?? [])
+          .map((m: any) => m.shipping_option_id)
+          .filter(Boolean),
+      );
+      let applied = false;
+      for (const opts of Object.values(groups)) {
+        if (opts.length > 0 && !opts.some(o => covered.has(o.id))) {
+          try {
+            await setShippingMethod(cartId, opts[0].id);
+            applied = true;
+          } catch {}
+        }
+      }
+      if (applied) await refresh();
+    },
+    [refresh],
+  );
+
   useEffect(() => {
     if (!cart?.id) return;
     let cancelled = false;
@@ -403,28 +441,30 @@ export default function CheckoutScreen() {
       setProviders(provs);
       setProvidersReady(true);
 
-      // auto-apply the first option for any seller not yet covered
       if (shipApplied.current !== cart.id) {
-        const covered = new Set(
-          (cart.shipping_methods ?? []).map(m => m.shipping_option_id).filter(Boolean),
-        );
-        const missing = Object.values(groups).find(opts =>
-          opts.length > 0 && !opts.some(o => covered.has(o.id)),
-        );
-        if (missing?.[0]) {
-          shipApplied.current = cart.id;
-          try {
-            await setShippingMethod(cart.id, missing[0].id);
-            await refresh();
-          } catch {}
-        } else {
-          shipApplied.current = cart.id;
-        }
+        shipApplied.current = cart.id;
+        await ensureShippingCoverage(cart.id);
       }
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart?.id]);
+
+  const onTogglePriority = async (v: boolean) => {
+    if (!cart?.id || priorityBusy) return;
+    setPriority(v);
+    setPriorityBusy(true);
+    try {
+      await setCartPriority(cart.id, v, cart.items ?? []);
+      // the fee item adds a "Hybreed Services" seller group needing a method
+      await ensureShippingCoverage(cart.id);
+      await refresh();
+    } catch {
+      setPriority(!v);
+    } finally {
+      setPriorityBusy(false);
+    }
+  };
 
   // ---- shipping selection state ----
   const selectedMethodFor = useCallback(
@@ -579,7 +619,7 @@ export default function CheckoutScreen() {
     setOrderRef(res.orderGroupId ?? res.orderId ?? null);
     // strongest behavioral signal there is — actual money spent
     trackPurchase(
-      (cart.items ?? []).map(item => ({
+      items.map(item => ({
         id: item.product_id ?? "",
         price: item.unit_price ?? null,
       })).filter(item => item.id),
@@ -883,7 +923,8 @@ export default function CheckoutScreen() {
               </View>
               <Switch
                 value={priority}
-                onValueChange={setPriority}
+                onValueChange={onTogglePriority}
+                disabled={priorityBusy}
                 trackColor={{ false: "#D8D8DE", true: C.green }}
                 thumbColor="#fff"
               />
@@ -1071,6 +1112,12 @@ export default function CheckoutScreen() {
                 <Text style={styles.totalLabel}>{qty} {qty === 1 ? t("checkout.item") : t("checkout.items")}</Text>
                 <Text style={styles.totalValue}>{formatPrice(undiscountedTotal, currency)}</Text>
               </View>
+              {priority ? (
+                <View style={styles.totalLine}>
+                  <Text style={styles.totalLabel}>{t("checkout.priority_order")}</Text>
+                  <Text style={styles.totalValue}>{formatPrice(PRIORITY_FEE, currency)}</Text>
+                </View>
+              ) : null}
               {totalDiscount > 0 ? (
                 <View>
                   <Pressable style={styles.totalLine} onPress={() => setDiscountOpen(v => !v)}>

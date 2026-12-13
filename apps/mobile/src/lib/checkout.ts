@@ -4,6 +4,10 @@ import type { Cart, CartAddress } from "./data";
 export const WALLET_PROVIDER_ID = "pp_wallet_wallet";
 export const WALLET_PROMO_CODE = "WALLET3";
 
+export const PRIORITY_OFFER_ID =
+  process.env.EXPO_PUBLIC_PRIORITY_OFFER_ID ?? "";
+export const PRIORITY_FEE = 500;
+
 export const isWalletProvider = (id?: string) => id === WALLET_PROVIDER_ID;
 export const isNotchPayProvider = (id?: string) => !!id?.startsWith("pp_notchpay");
 
@@ -173,3 +177,38 @@ export const pendingSession = (cart: Cart | null) =>
   cart?.payment_collection?.payment_sessions?.find(
     s => s.status === "pending" || s.status === "pending_authorization",
   );
+
+// ---- Priority handling ----
+
+/** The 500 F platform-fee offer is a real cart line item — its presence is
+ *  the flag, so totals and payment sessions cover it automatically. */
+export const isPriorityItem = (item: any): boolean =>
+  !!item &&
+  (item.metadata?.offer_id === PRIORITY_OFFER_ID ||
+    item.variant_sku === "HYBREED-PRIORITY" ||
+    item.product?.metadata?.service_fee === true ||
+    (typeof item.title === "string" &&
+      item.title.startsWith("Hybreed Priority")));
+
+export const cartHasPriority = (cart: Cart | null): boolean =>
+  (cart?.items ?? []).some(isPriorityItem);
+
+/** Adds/removes the priority fee item; callers should refresh afterwards. */
+export const setCartPriority = async (
+  cartId: string,
+  on: boolean,
+  items: any[],
+): Promise<void> => {
+  if (!PRIORITY_OFFER_ID) return;
+  const existing = items.find(isPriorityItem);
+  if (on && !existing) {
+    await apiFetch(`/store/carts/${cartId}/line-items`, {
+      method: "POST",
+      body: { offer_id: PRIORITY_OFFER_ID, quantity: 1 },
+    });
+  } else if (!on && existing) {
+    await apiFetch(`/store/carts/${cartId}/line-items/${existing.id}`, {
+      method: "DELETE",
+    });
+  }
+};

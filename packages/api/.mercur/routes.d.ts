@@ -515,6 +515,7 @@ export type Routes = {
             handover: typeof import("../src/api/admin/pickup/handover/route");
             scan: typeof import("../src/api/admin/pickup/scan/route");
         };
+        priorityOrders: typeof import("../src/api/admin/priority-orders/route");
         productQuestions: typeof import("../src/api/admin/product-questions/route") & {
             $id: {
                 answer: typeof import("../src/api/admin/product-questions/[id]/answer/route");
