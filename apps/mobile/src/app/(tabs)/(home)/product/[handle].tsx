@@ -204,8 +204,13 @@ const RecCard = ({ p, width }: { p: Product; width: number }) => {
   const imgH = width / 0.75;
   const rating = p.metadata?.rating ?? null;
   const reviewCount = p.metadata?.reviews ?? null;
-  const walletEligible = !!p.metadata?.pay_in_parts?.enabled;
   const offerId = p.variants?.[0]?.offer_id;
+  // same price/wallet rules as homepage MobileProductCard
+  const discounted = price.compare != null;
+  const onSale =
+    p.metadata?.sale === true ||
+    String(p.metadata?.badge ?? "").trim().toUpperCase() === "SALE";
+  const priceColor = onSale || discounted ? "#E11D48" : "#2563EB";
 
   return (
     <View style={{ width }}>
@@ -257,49 +262,60 @@ const RecCard = ({ p, width }: { p: Product; width: number }) => {
           ))}
         </View>
       )}
-      {price.amount != null && (
-        <Pressable
-          style={styles.recPriceRow}
-          onPress={() => router.push(`/product/${p.handle}`)}
-        >
-          <Text style={styles.recPrice}>{num(price.amount)} XAF</Text>
-          {walletEligible && (
-            <Image source={walletIcon} style={styles.recWallet} />
+      {/* text block — same inset/structure as homepage MobileProductCard */}
+      <View style={styles.recInfo}>
+        <Pressable onPress={() => router.push(`/product/${p.handle}`)}>
+          <View style={styles.recPriceRow}>
+            <Image
+              source={walletIcon}
+              style={styles.recWallet}
+              tintColor={priceColor}
+              contentFit="contain"
+            />
+            <View>
+              <Text style={[styles.recPrice, { color: priceColor }]}>
+                {price.amount != null ? `${num(price.amount)} XAF` : "-"}
+              </Text>
+              {discounted && price.compare != null && (
+                <Text style={styles.recCompare}>
+                  {num(price.compare)} XAF
+                </Text>
+              )}
+            </View>
+          </View>
+          <Text style={styles.recTitle} numberOfLines={1}>
+            {shortProductName(p.title)}
+          </Text>
+          {rating != null && (
+            <View style={styles.recRatingRow}>
+              <Ionicons name="star" size={14} color="#F5A623" />
+              <Text style={styles.recRatingValue}>{rating}</Text>
+              <Text style={styles.recRatingSep}>·</Text>
+              <Text style={styles.recRating} numberOfLines={1}>
+                {t("pdp.review_count", { count: reviewCount ?? 0 })}
+              </Text>
+            </View>
           )}
         </Pressable>
-      )}
-      <Pressable onPress={() => router.push(`/product/${p.handle}`)}>
-        <Text style={styles.recTitle} numberOfLines={2}>
-          {shortProductName(p.title)}
-        </Text>
-      </Pressable>
-      {rating != null && (
-        <View style={styles.recRatingRow}>
-          <Ionicons name="star" size={12} color="#F5A623" />
-          <Text style={styles.recRating}>
-            {rating}
-            {reviewCount != null ? ` (${reviewCount})` : ""}
-          </Text>
-        </View>
-      )}
-      <Pressable
-        style={[styles.recCta, adding && { opacity: 0.6 }]}
-        disabled={adding}
-        onPress={async () => {
-          if (!offerId) {
-            router.push(`/product/${p.handle}`);
-            return;
-          }
-          setAdding(true);
-          try {
-            await addItem(offerId);
-          } finally {
-            setAdding(false);
-          }
-        }}
-      >
-        <Text style={styles.recCtaText}>{t("mpc.tomorrow")}</Text>
-      </Pressable>
+        <Pressable
+          style={[styles.recCta, adding && { opacity: 0.6 }]}
+          disabled={adding}
+          onPress={async () => {
+            if (!offerId) {
+              router.push(`/product/${p.handle}`);
+              return;
+            }
+            setAdding(true);
+            try {
+              await addItem(offerId);
+            } finally {
+              setAdding(false);
+            }
+          }}
+        >
+          <Text style={styles.recCtaText}>{t("mpc.tomorrow")}</Text>
+        </Pressable>
+      </View>
     </View>
   );
 };
@@ -2551,35 +2567,44 @@ const styles = StyleSheet.create({
   recDot: { height: 4, borderRadius: 999 },
   recDotActive: { width: 10, backgroundColor: "#2563EB" },
   recDotInactive: { width: 4, backgroundColor: "#d1d5db" },
+  recInfo: {
+    paddingHorizontal: 10,
+    paddingTop: 8,
+    paddingBottom: 4,
+    gap: 3,
+  },
   recTitle: {
-    fontSize: 14,
-    color: "#1F1F23",
-    marginTop: 2,
-    lineHeight: 21,
+    fontSize: 15,
+    color: "#374151",
   },
   recPriceRow: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginTop: 6,
+    alignItems: "flex-start",
+    gap: 6,
   },
   recPrice: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#FA1F4B",
+    fontSize: 17,
+    fontWeight: "500",
+    lineHeight: 22,
   },
-  recWallet: { width: 14, height: 14 },
+  recCompare: {
+    fontSize: 14,
+    color: "#9ca3af",
+    textDecorationLine: "line-through",
+  },
+  recWallet: { width: 18, height: 18, marginTop: 2 },
   recRatingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
-    marginTop: 2,
+    gap: 4,
   },
-  recRating: { fontSize: 12, color: "#6b7280" },
+  recRatingValue: { fontSize: 14, fontWeight: "500", color: "#1f2937" },
+  recRatingSep: { fontSize: 14, color: "#6B7280" },
+  recRating: { flexShrink: 1, fontSize: 14, color: "#6B7280" },
   recCta: {
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 8,
+    marginTop: 5,
     backgroundColor: "#2563EB",
     borderRadius: 10,
     paddingVertical: 8,
