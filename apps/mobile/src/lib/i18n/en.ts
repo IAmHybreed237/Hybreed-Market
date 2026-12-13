@@ -977,6 +977,7 @@ export const en = {
   "pck.preparing": "Getting ready",
   "pck.ready_sub": "Show the code to collect your package",
   "pck.preparing_sub": "You'll be notified when it reaches the point",
+  "pck.questions": "Product questions",
   // ── auction comments ──
   "auc.post_fail": "Could not post comment",
   "auc.reply_ph": "Write a reply…",

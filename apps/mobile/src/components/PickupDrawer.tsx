@@ -82,14 +82,6 @@ const TERMINAL = new Set([
   "partially_returned",
   "canceled",
 ]);
-const READY = new Set([
-  "fulfilled",
-  "shipped",
-  "partially_shipped",
-  "out_for_delivery",
-  "partially_delivered",
-]);
-
 const ShareIcon = () => (
   <Svg width={29} height={29} viewBox="0 0 24 24">
     <Path
@@ -177,7 +169,7 @@ export const PickupDrawerHost = () => {
   const [visible, setVisible] = useState(false);
   const [full, setFull] = useState(false);
   const [items, setItems] = useState<any[]>([]);
-  const [anyReady, setAnyReady] = useState(false);
+  const [questions, setQuestions] = useState<any[]>([]);
   const [qr, setQr] = useState<string | null>(null);
   const [pickupCode, setPickupCode] = useState<string | null>(null);
 
@@ -199,7 +191,29 @@ export const PickupDrawerHost = () => {
           !TERMINAL.has(o.fulfillment_status ?? ""),
       );
       setItems(active.flatMap(o => o.items ?? []));
-      setAnyReady(active.some(o => READY.has(o.fulfillment_status ?? "")));
+
+      // product Q&A for what they bought — surfaced while they wait
+      const productIds = [
+        ...new Set(
+          active
+            .flatMap(o => o.items ?? [])
+            .map(i => i.product_id)
+            .filter(Boolean),
+        ),
+      ].slice(0, 3);
+      const qs: any[] = [];
+      for (const pid of productIds) {
+        const res = await apiFetch<{ questions?: any[] }>(
+          "/store/product-questions",
+          { query: { product_id: pid, status: "answered" } },
+        ).catch(() => null);
+        for (const q of res?.questions ?? []) {
+          if (qs.length >= 4) break;
+          qs.push(q);
+        }
+        if (qs.length >= 4) break;
+      }
+      setQuestions(qs);
 
       // one QR + spoken code per customer per day — covers every package
       const cred = await getPickupCode();
@@ -393,16 +407,21 @@ export const PickupDrawerHost = () => {
               <Text style={styles.heroNote}>{t("pck.code_note")}</Text>
             </View>
 
-            {/* package status */}
+            {/* product questions */}
             <View style={styles.card}>
-              <Text style={styles.cardHead}>
-                {anyReady ? t("pck.ready") : t("pck.preparing")}
-              </Text>
-              <Text style={styles.cardSub}>
-                {anyReady
-                  ? t("pck.ready_sub")
-                  : t("pck.preparing_sub")}
-              </Text>
+              <Text style={styles.cardHead}>{t("pck.questions")}</Text>
+              {questions.length === 0 ? (
+                <Text style={styles.cardSub}>{t("pq.empty")}</Text>
+              ) : (
+                questions.map((q, idx) => (
+                  <View key={q.id ?? idx} style={idx > 0 && styles.qRow}>
+                    <Text style={styles.qBody}>{q.body}</Text>
+                    {q.answer ? (
+                      <Text style={styles.qAnswer}>{q.answer}</Text>
+                    ) : null}
+                  </View>
+                ))
+              )}
             </View>
 
             {/* products */}
@@ -540,6 +559,9 @@ const styles = StyleSheet.create({
   },
   itemText: { flex: 1, minWidth: 0, justifyContent: "center" },
   itemTitle: { fontSize: 14, fontWeight: "600", color: "#1F1F23" },
+  qRow: { borderTopWidth: 1, borderTopColor: "#E4E4EB", marginTop: 8, paddingTop: 8 },
+  qBody: { fontSize: 14, fontWeight: "600", color: "#1F1F23", marginTop: 6 },
+  qAnswer: { fontSize: 13, color: "#4B4B55", marginTop: 4 },
   itemVariant: { fontSize: 12, color: "#8A8A96", marginTop: 2 },
   itemMeta: { fontSize: 13, color: "#1F1F23", marginTop: 3 },
 });
