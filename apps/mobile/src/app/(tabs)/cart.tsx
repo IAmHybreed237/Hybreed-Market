@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: theme.colors.border,
-    borderRadius: 10,
+    borderRadius: 14,
     overflow: "hidden",
   },
   qtyBtn: { paddingHorizontal: 10, paddingVertical: 11 },
