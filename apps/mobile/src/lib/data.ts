@@ -162,6 +162,7 @@ export type CartItem = {
   variant?: { title?: string };
   product?: {
     id?: string;
+    handle?: string;
     metadata?: {
       sale?: boolean;
       badge?: string;

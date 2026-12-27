@@ -356,7 +356,6 @@ export default function CartScreen() {
                 onRemove={removeItem}
               />
             ))}
-            {suggestSection}
           </>
         )}
       </ScrollView>
@@ -426,9 +425,13 @@ const CartRow = ({
     item.product?.metadata?.sale === true ||
     String(item.product?.metadata?.badge ?? "").trim().toUpperCase() === "SALE";
   const priceColor = onSale || discounted ? "#E11D48" : "#2563EB";
+  const openProduct = () => {
+    const h = item.product?.handle;
+    if (h) router.push(`/product/${h}` as never);
+  };
 
   return (
-    <View style={styles.row}>
+    <Pressable style={styles.row} onPress={openProduct}>
       <View style={styles.thumbWrap}>
         {item.thumbnail ? (
           <Image source={{ uri: mediaAsset(item.thumbnail, "thumb") }} style={styles.thumb} contentFit="cover" />
@@ -494,7 +497,7 @@ const CartRow = ({
           <Ionicons name="trash-outline" size={20} color={theme.colors.danger} />
         </Pressable>
       </View>
-    </View>
+    </Pressable>
   );
 };
 
