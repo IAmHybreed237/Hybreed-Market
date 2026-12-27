@@ -606,6 +606,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: 14,
+    backgroundColor: "#F5F5F7",
     overflow: "hidden",
   },
   qtyBtn: { paddingHorizontal: 10, paddingVertical: 11 },
