@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
   info: { flex: 1, gap: 3 },
   priceTopRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   walletIcon: { width: 18, height: 18 },
-  title: { fontSize: 15, fontWeight: "600", color: theme.colors.text },
+  title: { fontSize: 15, fontWeight: "400", color: theme.colors.text },
   variant: { fontSize: 13, color: theme.colors.textSecondary },
   price: { fontSize: 17, fontWeight: "600", color: theme.colors.text },
   comparePrice: {
