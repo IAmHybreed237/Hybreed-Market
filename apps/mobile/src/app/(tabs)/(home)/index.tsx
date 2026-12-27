@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     columnGap: 4,
-    rowGap: 28,
+    rowGap: 16,
   },
   skelLine: {
     backgroundColor: theme.colors.neutral[100],
