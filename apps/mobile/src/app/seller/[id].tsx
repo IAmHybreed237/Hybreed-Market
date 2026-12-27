@@ -1,4 +1,4 @@
-import { useT } from "../../../../lib/i18n";
+import { useT } from "../../lib/i18n";
 import { Image } from "expo-image";
 import { useLocalSearchParams, router } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -24,7 +24,7 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Path, Polyline, Rect } from "react-native-svg";
-import { apiFetch } from "../../../../lib/api";
+import { apiFetch } from "../../lib/api";
 import {
   getRegion,
   getSellerProfile,
@@ -35,17 +35,17 @@ import {
   type Offer,
   type SellerProfile,
   type SellerStats,
-} from "../../../../lib/data";
-import { trackSellerFollow } from "../../../../lib/analytics";
-import { getCategoryAffinity } from "../../../../lib/behavior";
-import VerifiedBadge from "../../../../components/VerifiedBadge";
-import { SellerProductCard } from "../../../../components/SellerProductCard";
-import { SkeletonBox } from "../../../../components/Skeleton";
+} from "../../lib/data";
+import { trackSellerFollow } from "../../lib/analytics";
+import { getCategoryAffinity } from "../../lib/behavior";
+import VerifiedBadge from "../../components/VerifiedBadge";
+import { SellerProductCard } from "../../components/SellerProductCard";
+import { SkeletonBox } from "../../components/Skeleton";
 
-const aboutOrdersIcon = require("../../../../../assets/img/about-orders.png");
-const aboutRatingIcon = require("../../../../../assets/img/about-rating.png");
-const aboutReviewsIcon = require("../../../../../assets/img/about-reviews.png");
-const aboutCalendarIcon = require("../../../../../assets/img/about-calendar.png");
+const aboutOrdersIcon = require("../../../assets/img/about-orders.png");
+const aboutRatingIcon = require("../../../assets/img/about-rating.png");
+const aboutReviewsIcon = require("../../../assets/img/about-reviews.png");
+const aboutCalendarIcon = require("../../../assets/img/about-calendar.png");
 
 const stroke = {
   fill: "none",

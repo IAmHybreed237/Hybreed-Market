@@ -1,4 +1,4 @@
-import { gt, useT, languageTag, type TranslationKey } from "../../../../../lib/i18n";
+import { gt, useT, languageTag, type TranslationKey } from "../../../lib/i18n";
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -39,9 +39,9 @@ import {
   type ProductReview,
   type ProductReviewsResponse,
   type ReviewReactionType,
-} from "../../../../../lib/data";
-import { reviewMediaNav } from "../../../../../lib/review-media-nav";
-import { SkeletonBox } from "../../../../../components/Skeleton";
+} from "../../../lib/data";
+import { reviewMediaNav } from "../../../lib/review-media-nav";
+import { SkeletonBox } from "../../../components/Skeleton";
 
 const STAR = "#FFA800";
 const STAR_EMPTY = "#DCDCE2";

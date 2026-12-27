@@ -28,11 +28,11 @@ import {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { useCart } from "../../../../lib/cart";
-import { ProductImageViewer } from "../../../../components/ProductImageViewer";
-import { CssGradient } from "../../../../components/CssGradient";
-import { SellPromoCard } from "../../../../components/SellPromoCard";
-import { SkeletonBox } from "../../../../components/Skeleton";
+import { useCart } from "../../lib/cart";
+import { ProductImageViewer } from "../../components/ProductImageViewer";
+import { CssGradient } from "../../components/CssGradient";
+import { SellPromoCard } from "../../components/SellPromoCard";
+import { SkeletonBox } from "../../components/Skeleton";
 import {
   colorSwatchHex,
   getBuyboxWinner,
@@ -53,22 +53,22 @@ import {
   type ProductVariant,
   type Region,
   offerCompareAt,
-} from "../../../../lib/data";
-import { apiFetch } from "../../../../lib/api";
+} from "../../lib/data";
+import { apiFetch } from "../../lib/api";
 import {
   getSecondhandDigest,
   markSecondhandTap,
   matchSecondhand,
   trackPromo,
-} from "../../../../lib/promo";
-import { trackView } from "../../../../lib/behavior";
-import { trackProductView, trackSellerFollow } from "../../../../lib/analytics";
-import { shortProductName } from "../../../../lib/product-name";
-import { setTabBarHidden } from "../../../../lib/tab-bar";
-import { colors, theme } from "../../../../theme";
-import { useT } from "../../../../lib/i18n";
-import type { TranslationKey } from "../../../../lib/i18n/en";
-import VerifiedBadge from "../../../../components/VerifiedBadge";
+} from "../../lib/promo";
+import { trackView } from "../../lib/behavior";
+import { trackProductView, trackSellerFollow } from "../../lib/analytics";
+import { shortProductName } from "../../lib/product-name";
+import { setTabBarHidden } from "../../lib/tab-bar";
+import { colors, theme } from "../../theme";
+import { useT } from "../../lib/i18n";
+import type { TranslationKey } from "../../lib/i18n/en";
+import VerifiedBadge from "../../components/VerifiedBadge";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 
@@ -105,7 +105,7 @@ const HeartIcon = ({
   </Svg>
 );
 
-const walletIcon = require("../../../../../assets/img/wallet-icon.png");
+const walletIcon = require("../../../assets/img/wallet-icon.png");
 
 const FloatBtns = createAnimatedComponent(View as any);
 const MiniHdr = createAnimatedComponent(View as any);
@@ -968,7 +968,7 @@ export default function ProductScreen() {
           {pipParts > 0 && (
             <Pressable style={styles.pipPill} onPress={() => setSheet("parts")}>
               <Image
-                source={require("../../../../../assets/img/profile/pay-small-small.png")}
+                source={require("../../../assets/img/profile/pay-small-small.png")}
                 style={styles.pipIcon}
               />
               <Text style={styles.pipText}>{t("checkout.pay_small_small")}</Text>
@@ -1152,7 +1152,7 @@ export default function ProductScreen() {
         {pipParts > 0 && (
           <Pressable style={styles.pipCard} onPress={() => setSheet("parts")}>
             <Image
-              source={require("../../../../../assets/img/profile/pay-small-small.png")}
+              source={require("../../../assets/img/profile/pay-small-small.png")}
               style={styles.pipCardIcon}
             />
             <View style={styles.pipCardText}>

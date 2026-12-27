@@ -74,6 +74,26 @@ export default function RootLayout() {
               animation: "slide_from_right",
             }}
           />
+          <Stack.Screen
+            name="product/[handle]"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+          <Stack.Screen
+            name="product/[handle]/questions"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+          <Stack.Screen
+            name="product/[handle]/reviews"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+          <Stack.Screen
+            name="seller/[id]"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+          <Stack.Screen
+            name="seller/catalog"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
           <Stack.Screen name="my-product/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="my-questions" options={{ headerShown: false }} />
           <Stack.Screen name="returns" options={{ headerShown: false }} />

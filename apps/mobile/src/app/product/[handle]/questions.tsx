@@ -1,4 +1,4 @@
-import { useT, languageTag } from "../../../../../lib/i18n";
+import { useT, languageTag } from "../../../lib/i18n";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -23,10 +23,10 @@ import {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { SkeletonBox } from "../../../../../components/Skeleton";
-import { WhatsAppGate } from "../../../../../components/WhatsAppGate";
-import { getAuthToken } from "../../../../../lib/api";
-import { useCart } from "../../../../../lib/cart";
+import { SkeletonBox } from "../../../components/Skeleton";
+import { WhatsAppGate } from "../../../components/WhatsAppGate";
+import { getAuthToken } from "../../../lib/api";
+import { useCart } from "../../../lib/cart";
 import {
   askProductQuestion,
   formatXaf,
@@ -42,7 +42,7 @@ import {
   type Offer,
   type Product,
   type ProductQuestion,
-} from "../../../../../lib/data";
+} from "../../../lib/data";
 
 const C = {
   bg: "#F5F5F7",

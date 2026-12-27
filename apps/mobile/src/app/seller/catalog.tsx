@@ -1,4 +1,4 @@
-import { useT } from "../../../../lib/i18n";
+import { useT } from "../../lib/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -13,8 +13,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Polyline, Rect } from "react-native-svg";
-import { SellerProductCard } from "../../../../components/SellerProductCard";
-import { SkeletonBox } from "../../../../components/Skeleton";
+import { SellerProductCard } from "../../components/SellerProductCard";
+import { SkeletonBox } from "../../components/Skeleton";
 import {
   categorySubtreeIds,
   getRegion,
@@ -22,8 +22,8 @@ import {
   listSellerProducts,
   type Category,
   type Offer,
-} from "../../../../lib/data";
-import { HEADER_COLORS, HEADER_DEFAULT } from "../../../category/[handle]";
+} from "../../lib/data";
+import { HEADER_COLORS, HEADER_DEFAULT } from "../category/[handle]";
 
 const BackIcon = () => (
   <Svg width={28} height={28} viewBox="0 0 24 24" stroke="#1F1F23">
