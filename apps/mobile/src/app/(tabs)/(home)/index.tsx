@@ -80,7 +80,7 @@ const ProductShelf = ({
   if (!products.length) return null;
   const city = getLocationState().city;
   const { width } = useWindowDimensions();
-  const cardW = (width - 12) / 2;
+  const cardW = (width - 8) / 2;
   return (
     <View style={[styles.shelf, overlapBanner && styles.shelfOverlap]}>
       <Text style={[styles.shelfHeading, { paddingLeft: 8 }]}>
@@ -102,7 +102,7 @@ const ProductShelf = ({
 
 const ShelfSkeleton = ({ count = 4 }: { count?: number }) => {
   const { width } = useWindowDimensions();
-  const cardW = (width - 12) / 2;
+  const cardW = (width - 8) / 2;
   return (
     <View style={styles.shelf}>
       <View style={[styles.skelLine, { width: 120, height: 20, marginBottom: 16 }]} />
@@ -397,7 +397,7 @@ export default function HomeScreen() {
   const feedPromo = homePromo ? (
     homePromo.mode === "buyer" ? (
       <SellPromoCard
-        width={(width - 12) / 2}
+        width={(width - 8) / 2}
         title={t("home.promo_deals_title")}
         subtitle={
           homePromo.digest.medianPrice != null
@@ -413,7 +413,7 @@ export default function HomeScreen() {
       />
     ) : (
       <SellPromoCard
-        width={(width - 12) / 2}
+        width={(width - 8) / 2}
         title={t("home.promo_sell_title")}
         subtitle={t("home.promo_sell_sub")}
         onPress={() => {
@@ -485,7 +485,7 @@ export default function HomeScreen() {
                       {i === 3 ? feedPromo : null}
                       <MobileProductCard
                         product={p}
-                        cardWidth={(width - 12) / 2}
+                        cardWidth={(width - 8) / 2}
                       />
                     </React.Fragment>
                   ))}
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 32 },
   // web: 32px section gap + hidden HomeCategories wrapper (0 height) = 64,
   // then -mt-14 (-56px) => net +8px before the first shelf
-  shelf: { paddingHorizontal: 4, marginTop: 8 },
+  shelf: { paddingHorizontal: 2, marginTop: 8 },
   // follows the banner with a normal section gap (no overlap on mobile)
   shelfOverlap: { marginTop: 24 },
   shelfHeading: {
