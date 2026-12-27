@@ -63,6 +63,14 @@ const CheckIcon = () => (
   </Svg>
 );
 
+const MinusIcon = ({ color }: { color: string }) => (
+  <I d="M5 12h14" s={19} sw={2.8} color={color} />
+);
+
+const PlusIcon = ({ color }: { color: string }) => (
+  <I d="M12 5v14M5 12h14" s={19} sw={2.8} color={color} />
+);
+
 const walletIcon = require("../../../assets/img/wallet-icon.png");
 const emptyCartArt = require("../../../assets/img/cart-empty.webp");
 
@@ -470,11 +478,7 @@ const CartRow = ({
               disabled={item.quantity <= 1}
               hitSlop={8}
             >
-              <Ionicons
-                name="remove"
-                size={19}
-                color={item.quantity > 1 ? "#2563EB" : "#9ca3af"}
-              />
+              <MinusIcon color={item.quantity > 1 ? "#2563EB" : "#9ca3af"} />
             </Pressable>
             <Text style={styles.qtyText}>{item.quantity}</Text>
             <Pressable
@@ -482,7 +486,7 @@ const CartRow = ({
               onPress={() => onUpdate(item.id, item.quantity + 1)}
               hitSlop={8}
             >
-              <Ionicons name="add" size={19} color="#2563EB" />
+              <PlusIcon color="#2563EB" />
             </Pressable>
           </View>
           <Pressable onPress={() => onRemove(item.id)} hitSlop={8} style={styles.removeBtn}>
