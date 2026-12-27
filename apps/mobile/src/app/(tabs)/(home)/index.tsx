@@ -22,6 +22,7 @@ import { ForYouShelf } from "../../../components/ForYouShelf";
 import { HeroCarousel } from "../../../components/HeroCarousel";
 import { HomeBanner } from "../../../components/HomeBanner";
 import { MobileProductCard } from "../../../components/MobileProductCard";
+import { prefetchAll, productCardUrls } from "../../../lib/prefetch";
 import { SellPromoCard } from "../../../components/SellPromoCard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -226,6 +227,7 @@ export default function HomeScreen() {
           const fresh = withBest.filter(p => !seenIds.current.has(p.id));
           if (fresh.length) {
             fresh.forEach(p => seenIds.current.add(p.id));
+            await prefetchAll(productCardUrls(fresh), 1500);
             setFeed(prev => [...prev, ...fresh]);
           }
           // page boundary is the ranked ids, not what survived hydration
@@ -246,6 +248,7 @@ export default function HomeScreen() {
       const fresh = withBest.filter(p => !seenIds.current.has(p.id));
       if (fresh.length) {
         fresh.forEach(p => seenIds.current.add(p.id));
+        await prefetchAll(productCardUrls(fresh), 1500);
         setFeed(prev => [...prev, ...fresh]);
       }
       fallbackOffset.current += res.products.length;
@@ -352,6 +355,9 @@ export default function HomeScreen() {
       first = dedup.slice(0, SHELF_LIMIT);
       rest = dedup.slice(SHELF_LIMIT);
       seenIds.current = seen;
+
+      // reveal together: warm the visible cards' photos in parallel first
+      await prefetchAll(productCardUrls([...first, ...rest.slice(0, 4)]));
 
       setTrending(first);
       setFeed(rest);

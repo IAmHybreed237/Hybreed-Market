@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 import { startImageSearch } from "../../../lib/imageSearch";
+import { GatedImage, RevealGate } from "../../../components/RevealGate";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import HeroFinds from "../../../../assets/img/catalog/hero-finds.svg";
 import MascotGift from "../../../../assets/img/catalog/mascot-gift.svg";
@@ -245,7 +246,7 @@ const CatArt = ({ img, size = 59 }: { img: string; size?: number }) => {
   if (img.endsWith(".png")) {
     const cat = CATEGORIES.find((c) => c.img === img);
     return (
-      <Image
+      <GatedImage
         source={CAT_IMGS[img]}
         style={{ height: size, aspectRatio: cat?.aspect ?? 1 }}
         resizeMode="contain"
@@ -304,7 +305,7 @@ const TileIcon = ({
     ]}
   >
     {icon.img ? (
-      <Image source={icon.img} style={styles.tileIconImg} />
+      <GatedImage source={icon.img} style={styles.tileIconImg} />
     ) : icon.glyph === "swap" ? (
       <SwapGlyph />
     ) : icon.glyph === "cross" ? (
@@ -330,6 +331,7 @@ export default function CatalogScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <RevealGate>
       {/* A. sticky top block */}
       <View style={styles.topBlock}>
         <View style={styles.topRow}>
@@ -469,6 +471,7 @@ export default function CatalogScreen() {
           ))}
         </View>
       </ScrollView>
+      </RevealGate>
     </SafeAreaView>
   );
 }

@@ -13,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
+import { prefetchAll } from "../../lib/prefetch";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Polyline, Rect } from "react-native-svg";
 import { ICONS as TAB_ICONS } from "../../components/WebTabBar";
@@ -213,7 +214,8 @@ export default function AccountScreen() {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([getCustomer(), getReviewQueue()]).then(([c, q]) => {
+    Promise.all([getCustomer(), getReviewQueue()]).then(async ([c, q]) => {
+      await prefetchAll(q.map(i => mediaAsset(i.thumbnail, "thumb")), 1500);
       if (!alive) return;
       setCustomer(c);
       setItems(q);
