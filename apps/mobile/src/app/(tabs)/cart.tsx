@@ -489,10 +489,10 @@ const CartRow = ({
               <PlusIcon color="#2563EB" />
             </Pressable>
           </View>
-          <Pressable onPress={() => onRemove(item.id)} hitSlop={8} style={styles.removeBtn}>
-            <Ionicons name="trash-outline" size={17} color={theme.colors.danger} />
-          </Pressable>
         </View>
+        <Pressable onPress={() => onRemove(item.id)} hitSlop={8} style={styles.removeBtn}>
+          <Ionicons name="trash-outline" size={20} color={theme.colors.danger} />
+        </Pressable>
       </View>
     </View>
   );
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
   },
   qtyBtn: { paddingHorizontal: 10, paddingVertical: 11 },
   qtyText: { fontSize: 15, fontWeight: "700", color: theme.colors.text, minWidth: 22, textAlign: "center" },
-  removeBtn: { padding: 4 },
+  removeBtn: { position: "absolute", bottom: 0, right: 0, padding: 4 },
   emptyCard: {
     flexDirection: "row",
     alignItems: "center",
