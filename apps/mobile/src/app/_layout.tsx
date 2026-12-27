@@ -5,6 +5,7 @@ import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PickupDrawerHost } from "../components/PickupDrawer";
 import { CartProvider } from "../lib/cart";
+import { WarmAssets } from "../lib/warm-assets";
 import { LanguageProvider } from "../lib/i18n";
 import { theme } from "../theme";
 
@@ -82,6 +83,7 @@ export default function RootLayout() {
           <Stack.Screen name="account/settings" options={{ headerShown: false }} />
         </Stack>
         <PickupDrawerHost />
+        <WarmAssets />
         </CartProvider>
         </LanguageProvider>
       </SafeAreaProvider>

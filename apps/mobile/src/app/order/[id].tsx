@@ -31,6 +31,7 @@ import {
   formatXaf,
   listOffers,
   listOrderGroups,
+  mediaAsset,
 } from "../../lib/data";
 
 /**
@@ -543,7 +544,7 @@ export default function OrderHubScreen() {
                           <Image
                             key={it.id}
                             source={{
-                              uri: it.thumbnail ?? it.product?.thumbnail,
+                              uri: mediaAsset(it.thumbnail ?? it.product?.thumbnail, "thumb"),
                             }}
                             style={styles.thumbImg}
                             contentFit="cover"

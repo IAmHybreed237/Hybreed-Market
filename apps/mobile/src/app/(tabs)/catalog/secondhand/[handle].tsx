@@ -26,6 +26,7 @@ import {
   getRegion,
   listSecondhandProducts,
   type Product,
+  mediaAsset,
 } from "../../../../lib/data";
 import { demoSecondhand } from "../../../../lib/demo";
 import { theme } from "../../../../theme";
@@ -92,6 +93,7 @@ const StarIcon = ({ size = 14 }: { size?: number }) => (
 const MiniCard = ({ p, width }: { p: Product; width: number }) => {
   const t = useT();
   const img = getProductImage(p);
+  const cardImg = img ? mediaAsset(img, "card") : null;
   const price = getProductPrice(p);
   return (
     <Pressable
@@ -99,9 +101,9 @@ const MiniCard = ({ p, width }: { p: Product; width: number }) => {
       onPress={() => router.push(`/catalog/secondhand/${p.handle}` as never)}
     >
       <View style={[styles.miniImgWrap, { height: (width * 4) / 3 }]}>
-        {img ? (
+        {cardImg ? (
           <Image
-            source={{ uri: img }}
+            source={{ uri: cardImg }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
             transition={150}
@@ -198,7 +200,7 @@ export default function SecondhandProductScreen() {
             <SkeletonBox color="#E7E7EA" style={StyleSheet.absoluteFill} />
           ) : img ? (
             <Image
-              source={{ uri: img }}
+              source={{ uri: mediaAsset(img!, "card") }}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               transition={200}
@@ -349,7 +351,7 @@ export default function SecondhandProductScreen() {
               <View style={styles.sellerRow}>
                 {seller?.logo ? (
                   <Image
-                    source={{ uri: seller.logo.replace("/svg", "/png") }}
+                    source={{ uri: mediaAsset(seller.logo.replace("/svg", "/png"), "thumb") }}
                     style={styles.sellerAvatar}
                     contentFit="cover"
                   />

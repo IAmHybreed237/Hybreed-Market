@@ -1,3 +1,4 @@
+import { mediaAsset } from "../lib/data";
 import { useT } from "../lib/i18n";
 import { Image } from "expo-image";
 import React, { useEffect, useRef, useState } from "react";
@@ -177,7 +178,7 @@ const ZoomablePhoto = ({
         }}
       >
         <Image
-          source={{ uri }}
+          source={{ uri: mediaAsset(uri, "full") }}
           style={{ width: "100%", height: "100%" }}
           contentFit="contain"
           transition={200}

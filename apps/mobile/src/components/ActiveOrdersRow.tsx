@@ -24,6 +24,7 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { apiFetch } from "../lib/api";
+import { mediaAsset } from "../lib/data";
 import { getCustomer } from "../lib/data";
 import {
   openPickupDrawer,
@@ -277,7 +278,7 @@ export const ActiveOrdersRow = () => {
           >
             {it.thumb ? (
               <Image
-                source={{ uri: it.thumb }}
+                source={{ uri: mediaAsset(it.thumb, "thumb") }}
                 style={styles.thumb}
                 contentFit="cover"
                 transition={150}

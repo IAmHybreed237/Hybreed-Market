@@ -199,7 +199,7 @@ export default function BuyerOrders() {
               >
                 {it.thumb ? (
                   <Image
-                    source={{ uri: it.thumb }}
+                    source={{ uri: mediaAsset(it.thumb, "thumb") }}
                     style={styles.activeThumb}
                     contentFit="cover"
                     transition={150}

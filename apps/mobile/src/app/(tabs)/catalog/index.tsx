@@ -1,7 +1,6 @@
 import { useRouter } from "expo-router";
 import React from "react";
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,15 +13,11 @@ import Svg, { Circle, Line, Path } from "react-native-svg";
 import { startImageSearch } from "../../../lib/imageSearch";
 import { GatedImage, RevealGate } from "../../../components/RevealGate";
 import { useT, type TranslationKey } from "../../../lib/i18n";
-import HeroFinds from "../../../../assets/img/catalog/hero-finds.svg";
-import MascotGift from "../../../../assets/img/catalog/mascot-gift.svg";
-import BottlePouch from "../../../../assets/img/catalog/bottle-pouch.svg";
-import Parcel from "../../../../assets/img/catalog/parcel.svg";
-import Sweater from "../../../../assets/img/catalog/sweater.svg";
-import Coat from "../../../../assets/img/catalog/coat.svg";
-import MiniBlocks from "../../../../assets/img/catalog/mini-blocks.svg";
-import MiniBackpack from "../../../../assets/img/catalog/mini-backpack.svg";
-import MiniRoller from "../../../../assets/img/catalog/mini-roller.svg";
+const heroFindsImg = require("../../../../assets/img/catalog/hero-finds.png");
+const mascotGiftImg = require("../../../../assets/img/catalog/mascot-gift.png");
+const miniBlocksImg = require("../../../../assets/img/catalog/mini-blocks.png");
+const miniBackpackImg = require("../../../../assets/img/catalog/mini-backpack.png");
+const miniRollerImg = require("../../../../assets/img/catalog/mini-roller.png");
 
 const stroke = {
   fill: "none",
@@ -68,7 +63,7 @@ type FeatureTile = {
   id: string;
   label: TranslationKey;
   subtitle?: TranslationKey;
-  img: "second-hand.png" | "mascot-gift" | "deals.png" | "my-hybreed.png";
+  img: "second-hand.png" | "mascot-gift.png" | "deals.png" | "my-hybreed.png";
   art: { width: `${number}%`; right?: `${number}%`; bottom?: `${number}%` };
   aspect: number;
   icon?: {
@@ -84,6 +79,7 @@ const FEATURE_IMGS: Record<string, number> = {
   "second-hand.png": require("../../../../assets/img/catalog/second-hand.png"),
   "deals.png": require("../../../../assets/img/catalog/deals.png"),
   "my-hybreed.png": require("../../../../assets/img/catalog/my-hybreed.png"),
+  "mascot-gift.png": mascotGiftImg,
 };
 
 const FEATURES: FeatureTile[] = [
@@ -102,7 +98,7 @@ const FEATURES: FeatureTile[] = [
   {
     id: "sell",
     label: "catalog.feat_sell",
-    img: "mascot-gift",
+    img: "mascot-gift.png",
     art: { width: "66%", right: "-4%", bottom: "-22%" },
     aspect: 1,
   },
@@ -182,13 +178,10 @@ const CAT_IMGS: Record<string, number> = {
   "accessories.png": require("../../../../assets/img/catalog/accessories.png"),
   "wishlist.png": require("../../../../assets/img/catalog/wishlist.png"),
   "job.png": require("../../../../assets/img/catalog/job.png"),
-};
-
-const CAT_SVGS: Record<string, React.ComponentType<{ width?: number | string; height?: number | string }>> = {
-  "bottle-pouch": BottlePouch,
-  parcel: Parcel,
-  sweater: Sweater,
-  coat: Coat,
+  "bottle-pouch.png": require("../../../../assets/img/catalog/bottle-pouch.png"),
+  "parcel.png": require("../../../../assets/img/catalog/parcel.png"),
+  "sweater.png": require("../../../../assets/img/catalog/sweater.png"),
+  "coat.png": require("../../../../assets/img/catalog/coat.png"),
 };
 
 const REMAINING_CATEGORIES = 20;
@@ -225,12 +218,12 @@ const CATEGORIES: CatItem[] = [
   { id: "phones", label: "cat.phones", img: "phones.png", aspect: 354 / 371 },
   { id: "electronics", label: "cat.electronics", img: "electronics.png", aspect: 446 / 358 },
   { id: "business", label: "catalog.c.business", img: "business.png", aspect: 430 / 378 },
-  { id: "express", label: "catalog.c.brands", img: "bottle-pouch", aspect: 1 },
+  { id: "express", label: "catalog.c.brands", img: "bottle-pouch.png", aspect: 1 },
   { id: "sneakers", label: "cat.sneakers", img: "sneakers.png", aspect: 417 / 302 },
-  { id: "track", label: "catalog.c.track", img: "parcel", aspect: 1 },
+  { id: "track", label: "catalog.c.track", img: "parcel.png", aspect: 1 },
   { id: "men", label: "catalog.c.men", img: "men.png", aspect: 1 },
   { id: "sport", label: "catalog.c.sport", img: "sports.png", aspect: 1 },
-  { id: "brands", label: "catalog.c.brands", img: "sweater", aspect: 1 },
+  { id: "brands", label: "catalog.c.brands", img: "sweater.png", aspect: 1 },
   { id: "home", label: "cat.home_living", img: "home-living.png", aspect: 452 / 378 },
   { id: "services", label: "catalog.c.services", img: "services.png", aspect: 1 },
   { id: "protection", label: "catalog.c.protection", img: "protection.png", aspect: 1 },
@@ -238,30 +231,30 @@ const CATEGORIES: CatItem[] = [
   { id: "hairbeauty", label: "cat.hair_beauty", img: "hair-beauty.png", aspect: 419 / 369 },
   { id: "accessories", label: "cat.accessories", img: "accessories.png", aspect: 452 / 387 },
   { id: "wishlists", label: "catalog.c.wishlists", img: "wishlist.png", aspect: 372 / 373 },
-  { id: "fashion", label: "cat.fashion", img: "coat", aspect: 1 },
+  { id: "fashion", label: "cat.fashion", img: "coat.png", aspect: 1 },
   { id: "jobs", label: "catalog.c.jobs", img: "job.png", aspect: 1 },
 ];
 
 const CatArt = ({ img, size = 59 }: { img: string; size?: number }) => {
-  if (img.endsWith(".png")) {
-    const cat = CATEGORIES.find((c) => c.img === img);
-    return (
-      <GatedImage
-        source={CAT_IMGS[img]}
-        style={{ height: size, aspectRatio: cat?.aspect ?? 1 }}
-        resizeMode="contain"
-      />
-    );
-  }
-  const SvgComp = CAT_SVGS[img];
-  return SvgComp ? <SvgComp width={size} height={size} /> : null;
+  const cat = CATEGORIES.find((c) => c.img === img);
+  return (
+    <GatedImage
+      source={CAT_IMGS[img]}
+      style={{ height: size, aspectRatio: cat?.aspect ?? 1 }}
+      resizeMode="contain"
+    />
+  );
 };
 
 const CatalogMiniGrid = () => (
   <View style={styles.miniGrid}>
-    {[MiniBlocks, MiniBackpack, MiniRoller].map((Mini, i) => (
+    {[miniBlocksImg, miniBackpackImg, miniRollerImg].map((src, i) => (
       <View key={i} style={styles.miniCell}>
-        <Mini width={24} height={24} />
+        <GatedImage
+          source={src}
+          style={{ width: 24, height: 24 }}
+          resizeMode="contain"
+        />
       </View>
     ))}
     <View style={styles.miniCell}>
@@ -360,7 +353,7 @@ export default function CatalogScreen() {
             hitSlop={8}
             accessibilityLabel={tr("catalog.search_by_image")}
           >
-            <Image
+            <GatedImage
               source={require("../../../../assets/img/icons/camera-search.png")}
               style={styles.cameraIcon}
             />
@@ -379,7 +372,11 @@ export default function CatalogScreen() {
             {tr("catalog.hero_fresh")}
           </Text>
           <View style={styles.heroArt}>
-            <HeroFinds width="100%" height="100%" />
+            <GatedImage
+              source={heroFindsImg}
+              style={{ width: "100%", height: "100%" }}
+              resizeMode="contain"
+            />
           </View>
         </Pressable>
 
@@ -407,15 +404,11 @@ export default function CatalogScreen() {
               </View>
               {t.icon ? <TileIcon icon={t.icon} /> : null}
               <View style={[styles.featureArt, t.art, { aspectRatio: t.aspect }]}>
-                {t.img === "mascot-gift" ? (
-                  <MascotGift width="100%" height="100%" />
-                ) : (
-                  <Image
-                    source={FEATURE_IMGS[t.img]}
-                    style={styles.featureArtImg}
-                    resizeMode="contain"
-                  />
-                )}
+                <GatedImage
+                  source={FEATURE_IMGS[t.img]}
+                  style={styles.featureArtImg}
+                  resizeMode="contain"
+                />
               </View>
             </Pressable>
           ))}
@@ -433,7 +426,7 @@ export default function CatalogScreen() {
               </View>
               {t.icon ? <TileIcon icon={t.icon} /> : null}
               <View style={[styles.featureArt, t.art, { aspectRatio: t.aspect }]}>
-                <Image
+                <GatedImage
                   source={PARTNER_IMGS[t.img]}
                   style={styles.featureArtImg}
                   resizeMode="contain"

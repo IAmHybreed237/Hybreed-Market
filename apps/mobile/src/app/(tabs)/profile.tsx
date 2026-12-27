@@ -45,6 +45,7 @@ import {
   type Customer,
   type SellerState,
   type WalletStatement,
+  mediaAsset,
 } from "../../lib/data";
 
 const Chevron = ({ size = 16 }: { size?: number }) => (
@@ -386,7 +387,7 @@ export default function ProfileScreen() {
                   >
                     {liveSeller.logo ? (
                       <Image
-                        source={{ uri: liveSeller.logo.replace("/svg", "/png") }}
+                        source={{ uri: mediaAsset(liveSeller.logo.replace("/svg", "/png"), "thumb") }}
                         style={styles.heroPhoto}
                       />
                     ) : (
@@ -730,7 +731,7 @@ export default function ProfileScreen() {
                     >
                       {it.thumb ? (
                         <Image
-                          source={{ uri: it.thumb }}
+                          source={{ uri: mediaAsset(it.thumb, "thumb") }}
                           style={styles.activeThumb}
                           resizeMode="cover"
                         />
@@ -910,7 +911,7 @@ export default function ProfileScreen() {
                 <View style={[styles.sellerIconBox, live && styles.sellerIconLive]}>
                   {shop?.logo ? (
                     <Image
-                      source={{ uri: shop.logo.replace("/svg", "/png") }}
+                      source={{ uri: mediaAsset(shop.logo.replace("/svg", "/png"), "thumb") }}
                       style={styles.sellerLogo}
                     />
                   ) : (

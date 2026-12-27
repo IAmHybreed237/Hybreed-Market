@@ -16,6 +16,7 @@ import {
   getProductImage,
   getProductPrice,
   type Product,
+  mediaAsset,
 } from "../lib/data";
 import { shortProductName } from "../lib/product-name";
 
@@ -36,7 +37,7 @@ export const ProductCard = ({
         <View style={styles.imageWrap}>
           {image ? (
             <Image
-              source={{ uri: image }}
+              source={{ uri: mediaAsset(image, "card") }}
               style={styles.image}
               contentFit="cover"
               transition={150}
@@ -83,7 +84,7 @@ export const ProductRow = ({ product }: { product: Product }) => {
         <View style={styles.rowImageWrap}>
           {image ? (
             <Image
-              source={{ uri: image }}
+              source={{ uri: mediaAsset(image, "thumb") }}
               style={styles.rowImage}
               contentFit="cover"
               transition={150}

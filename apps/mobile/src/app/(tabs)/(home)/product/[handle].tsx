@@ -198,8 +198,13 @@ const RecCard = ({ p, width }: { p: Product; width: number }) => {
   const img = getProductImage(p);
   const imgs = (p.images ?? [])
     .map(i => i.url)
-    .filter((u): u is string => Boolean(u));
-  const slides = imgs.length ? imgs : img ? [img] : [];
+    .filter((u): u is string => Boolean(u))
+    .map(u => mediaAsset(u, "card") as string);
+  const slides = imgs.length
+    ? imgs
+    : img
+      ? [mediaAsset(img, "card") as string]
+      : [];
   const price = getProductPrice(p);
   const imgH = width / 0.75;
   const rating = p.metadata?.rating ?? null;
@@ -1094,7 +1099,7 @@ export default function ProductScreen() {
                           ]}
                         >
                           <Image
-                            source={{ uri: optionImg(val)! }}
+                            source={{ uri: mediaAsset(optionImg(val)!, "thumb") }}
                             style={styles.variantCardImg}
                             contentFit="cover"
                           />
@@ -1301,7 +1306,7 @@ export default function ProductScreen() {
               <Image
                 // seed sellers use dicebear /svg urls; expo-image needs a
                 // raster format so swap the format segment to /png
-                source={{ uri: seller.logo.replace("/svg", "/png") }}
+                source={{ uri: mediaAsset(seller.logo.replace("/svg", "/png"), "thumb") }}
                 style={styles.sellerAvatar}
                 contentFit="cover"
               />
@@ -1814,7 +1819,7 @@ const SheetModal = ({
                 <View style={styles.planCard}>
                   {firstImage ? (
                     <Image
-                      source={{ uri: firstImage }}
+                      source={{ uri: mediaAsset(firstImage, "thumb") }}
                       style={styles.planImg}
                       contentFit="cover"
                     />

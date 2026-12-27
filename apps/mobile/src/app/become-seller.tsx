@@ -29,6 +29,7 @@ import {
   type Customer,
   type SellerApplication,
   type SellerState,
+  mediaAsset,
 } from "../lib/data";
 
 const C = {
@@ -306,7 +307,7 @@ export default function BecomeSellerScreen() {
             <View style={styles.shopRow}>
               {seller.logo ? (
                 <Image
-                  source={{ uri: seller.logo.replace("/svg", "/png") }}
+                  source={{ uri: mediaAsset(seller.logo.replace("/svg", "/png"), "thumb") }}
                   style={styles.shopLogo}
                   contentFit="cover"
                 />

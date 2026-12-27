@@ -28,7 +28,7 @@ import {
   trackSearch,
   type ViewInfo,
 } from "../lib/behavior";
-import { searchSuggest, type SearchSuggestion } from "../lib/data";
+import { mediaAsset, searchSuggest, type SearchSuggestion } from "../lib/data";
 import { startImageSearch } from "../lib/imageSearch";
 import { shortProductName } from "../lib/product-name";
 
@@ -211,7 +211,7 @@ export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
                   >
                     {s.image ? (
                       <Image
-                        source={{ uri: s.image }}
+                        source={{ uri: mediaAsset(s.image, "thumb") }}
                         style={styles.suggestionThumb}
                         contentFit="cover"
                       />
@@ -277,7 +277,7 @@ export const SearchOverlay = ({ onClose }: { onClose: () => void }) => {
                         >
                           {p.image ? (
                             <Image
-                              source={{ uri: p.image }}
+                              source={{ uri: mediaAsset(p.image, "card") }}
                               style={styles.recentImage}
                               contentFit="cover"
                             />

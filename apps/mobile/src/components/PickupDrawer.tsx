@@ -35,6 +35,7 @@ import {
   getVariantPrice,
   listProductsByIds,
   type Product,
+  mediaAsset,
 } from "../lib/data";
 import { useRouter } from "expo-router";
 import { shortProductName } from "../lib/product-name";
@@ -437,7 +438,7 @@ export const PickupDrawerHost = () => {
                         }}
                       >
                         <Image
-                          source={{ uri: p.thumbnail ?? undefined }}
+                          source={{ uri: mediaAsset(p.thumbnail, "thumb") }}
                           style={styles.gridThumb}
                           contentFit="cover"
                         />
@@ -465,7 +466,7 @@ export const PickupDrawerHost = () => {
                     style={[styles.itemRow, idx > 0 && styles.itemRowBorder]}
                   >
                     <Image
-                      source={{ uri: it.thumbnail ?? it.product?.thumbnail }}
+                      source={{ uri: mediaAsset(it.thumbnail ?? it.product?.thumbnail, "thumb") }}
                       style={styles.itemThumb}
                       contentFit="cover"
                       transition={150}
