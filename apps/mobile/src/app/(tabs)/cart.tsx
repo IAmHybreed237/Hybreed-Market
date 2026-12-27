@@ -501,7 +501,7 @@ const CartRow = ({
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: "#F5F5F7" },
   scroll: { flex: 1 },
-  scrollContent: { paddingBottom: 110, flexGrow: 1 },
+  scrollContent: { paddingTop: 6, paddingBottom: 110, flexGrow: 1 },
   headerBlock: {
     backgroundColor: "#FFFFFF",
     borderBottomLeftRadius: 24,
