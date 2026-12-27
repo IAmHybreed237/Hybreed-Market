@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
     overflow: "hidden",
   },
-  qtyBtn: { paddingHorizontal: 10, paddingVertical: 6 },
+  qtyBtn: { paddingHorizontal: 10, paddingVertical: 11 },
   qtyText: { fontSize: 13, fontWeight: "700", color: theme.colors.text, minWidth: 20, textAlign: "center" },
   removeBtn: { padding: 4 },
   emptyCard: {
