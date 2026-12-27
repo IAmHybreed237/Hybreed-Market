@@ -467,9 +467,14 @@ const CartRow = ({
             <Pressable
               style={styles.qtyBtn}
               onPress={() => onUpdate(item.id, item.quantity - 1)}
+              disabled={item.quantity <= 1}
               hitSlop={8}
             >
-              <Ionicons name="remove" size={19} color={theme.colors.text} />
+              <Ionicons
+                name="remove"
+                size={19}
+                color={item.quantity > 1 ? "#2563EB" : "#9ca3af"}
+              />
             </Pressable>
             <Text style={styles.qtyText}>{item.quantity}</Text>
             <Pressable
@@ -477,7 +482,7 @@ const CartRow = ({
               onPress={() => onUpdate(item.id, item.quantity + 1)}
               hitSlop={8}
             >
-              <Ionicons name="add" size={19} color={theme.colors.text} />
+              <Ionicons name="add" size={19} color="#2563EB" />
             </Pressable>
           </View>
           <Pressable onPress={() => onRemove(item.id)} hitSlop={8} style={styles.removeBtn}>
