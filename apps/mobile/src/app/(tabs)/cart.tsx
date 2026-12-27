@@ -603,8 +603,6 @@ const styles = StyleSheet.create({
   qtyWrap: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: theme.colors.border,
     borderRadius: 14,
     backgroundColor: "#FAFAFB",
     overflow: "hidden",
