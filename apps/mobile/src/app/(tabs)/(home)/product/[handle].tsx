@@ -1992,7 +1992,12 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", gap: 10 },
   missingTitle: { fontSize: 17, fontWeight: "700", color: theme.colors.text },
   missingSubtitle: { fontSize: 13, color: theme.colors.textSecondary },
-  galleryWrap: { position: "relative", backgroundColor: "#E7E7EA" },
+  galleryWrap: {
+    position: "relative",
+    backgroundColor: "#E7E7EA",
+    borderRadius: 24,
+    overflow: "hidden",
+  },
   videoSlidePlaceholder: {
     position: "absolute",
     top: 0,
