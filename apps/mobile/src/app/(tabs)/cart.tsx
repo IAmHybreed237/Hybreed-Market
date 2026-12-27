@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 14,
-    backgroundColor: "#FAFAFB",
+    backgroundColor: "#F1F1F4",
     overflow: "hidden",
   },
   qtyBtn: { paddingHorizontal: 10, paddingVertical: 11 },
