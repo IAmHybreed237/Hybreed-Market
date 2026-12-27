@@ -469,7 +469,7 @@ const CartRow = ({
               onPress={() => onUpdate(item.id, item.quantity - 1)}
               hitSlop={8}
             >
-              <Ionicons name="remove" size={16} color={theme.colors.text} />
+              <Ionicons name="remove" size={19} color={theme.colors.text} />
             </Pressable>
             <Text style={styles.qtyText}>{item.quantity}</Text>
             <Pressable
@@ -477,7 +477,7 @@ const CartRow = ({
               onPress={() => onUpdate(item.id, item.quantity + 1)}
               hitSlop={8}
             >
-              <Ionicons name="add" size={16} color={theme.colors.text} />
+              <Ionicons name="add" size={19} color={theme.colors.text} />
             </Pressable>
           </View>
           <Pressable onPress={() => onRemove(item.id)} hitSlop={8} style={styles.removeBtn}>
@@ -596,11 +596,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: theme.colors.border,
-    borderRadius: theme.radius.full,
+    borderRadius: 10,
     overflow: "hidden",
   },
   qtyBtn: { paddingHorizontal: 10, paddingVertical: 11 },
-  qtyText: { fontSize: 13, fontWeight: "700", color: theme.colors.text, minWidth: 20, textAlign: "center" },
+  qtyText: { fontSize: 15, fontWeight: "700", color: theme.colors.text, minWidth: 22, textAlign: "center" },
   removeBtn: { padding: 4 },
   emptyCard: {
     flexDirection: "row",
