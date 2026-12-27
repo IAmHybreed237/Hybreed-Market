@@ -1995,7 +1995,7 @@ const styles = StyleSheet.create({
   galleryWrap: {
     position: "relative",
     backgroundColor: "#E7E7EA",
-    borderRadius: 24,
+    borderRadius: 16,
     overflow: "hidden",
   },
   videoSlidePlaceholder: {
