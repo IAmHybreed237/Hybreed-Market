@@ -366,7 +366,9 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* quick cards live in a white panel at the top of the scroll content:
-            they scroll away with the page while the top bar stays pinned */}
+            they scroll away with the page while the top bar stays pinned.
+            Sellers don't get them — their entries live in the hub card below. */}
+        {!liveSeller && (
         <View style={[styles.cardsPanel, { paddingTop: insets.top + 52 }]}>
           {loading ? (
             <View style={styles.headerCards}>
@@ -440,8 +442,14 @@ export default function ProfileScreen() {
             </View>
           )}
         </View>
+        )}
         {/* sections */}
-        <View style={styles.sections}>
+        <View
+          style={[
+            styles.sections,
+            liveSeller && { paddingTop: insets.top + 52 },
+          ]}
+        >
           {loading ? (
             <ProfileSkeleton cardW={cardW} />
           ) : (
@@ -836,46 +844,81 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          {/* 6b) ORDERS HUB */}
+          {/* 6b) ORDERS HUB — sellers also get the quick-card entries here
+              since the header cards are hidden for them */}
           <View style={[card, styles.hubCard]}>
             {(
-              [
-                {
-                  id: "history",
-                  label: t("profile.hub.history"),
-                  sub: t("profile.hub.history_sub"),
-                },
-                {
-                  id: "wishlist",
-                  label: t("profile.hub.wishlist"),
-                  sub: loading
-                    ? "…"
-                    : hub.wishlistCount > 0
-                      ? t(hub.wishlistCount === 1 ? "profile.saved_one" : "profile.saved_many", { count: hub.wishlistCount })
-                      : t("profile.hub.wishlist_sub"),
-                },
-                {
-                  id: "returns",
-                  label: t("profile.hub.returns"),
-                  sub: t("profile.hub.returns_sub"),
-                },
-                {
-                  id: "reviews",
-                  label: t("profile.hub.reviews"),
-                  sub: t("profile.hub.reviews_sub"),
-                },
-              ] as const
+              (liveSeller
+                ? [
+                    {
+                      id: "favorites",
+                      label: t("profile.mini.favorites"),
+                      sub: hub.wishlistCount > 0
+                        ? t(hub.wishlistCount === 1 ? "profile.saved_one" : "profile.saved_many", { count: hub.wishlistCount })
+                        : t("profile.hub.wishlist_sub"),
+                      route: "/(tabs)/favorites",
+                    },
+                    {
+                      id: "history",
+                      label: t("profile.hub.history"),
+                      sub: t("profile.hub.history_sub"),
+                      route: "/history",
+                    },
+                    {
+                      id: "pss",
+                      label: "Pay Small Small",
+                      sub: t("profile.mini.installments"),
+                      route: "/installments",
+                    },
+                    {
+                      id: "returns",
+                      label: t("profile.hub.returns"),
+                      sub: t("profile.hub.returns_sub"),
+                      route: "/returns",
+                    },
+                    {
+                      id: "reviews",
+                      label: t("profile.hub.reviews"),
+                      sub: t("profile.hub.reviews_sub"),
+                    },
+                  ]
+                : [
+                    {
+                      id: "history",
+                      label: t("profile.hub.history"),
+                      sub: t("profile.hub.history_sub"),
+                      route: "/history",
+                    },
+                    {
+                      id: "wishlist",
+                      label: t("profile.hub.wishlist"),
+                      sub: loading
+                        ? "…"
+                        : hub.wishlistCount > 0
+                          ? t(hub.wishlistCount === 1 ? "profile.saved_one" : "profile.saved_many", { count: hub.wishlistCount })
+                          : t("profile.hub.wishlist_sub"),
+                    },
+                    {
+                      id: "returns",
+                      label: t("profile.hub.returns"),
+                      sub: t("profile.hub.returns_sub"),
+                      route: "/returns",
+                    },
+                    {
+                      id: "reviews",
+                      label: t("profile.hub.reviews"),
+                      sub: t("profile.hub.reviews_sub"),
+                    },
+                  ])
             ).map((row, i) => (
               <View key={row.id}>
                 {i > 0 && <View style={styles.hubDivider} />}
                 <Pressable
                   style={styles.hubRow}
                   onPress={
-                    row.id === "history"
-                      ? () => router.push("/history")
-                      : row.id === "returns"
-                        ? () => router.push("/returns")
-                        : undefined
+                    "route" in row && row.route
+                      ? () => router.push(row.route as never)
+                      : undefined
                   }
                 >
                   <View style={styles.hubRowText}>
