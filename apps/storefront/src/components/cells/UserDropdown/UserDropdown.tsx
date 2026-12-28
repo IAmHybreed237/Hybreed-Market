@@ -25,9 +25,9 @@ export const UserDropdown = ({
   return (
     <div
       className="relative"
-      onMouseOver={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
+      onMouseOver={isLoggedIn ? () => setOpen(true) : undefined}
+      onMouseLeave={isLoggedIn ? () => setOpen(false) : undefined}
+      onFocus={isLoggedIn ? () => setOpen(true) : undefined}
     >
       <LocalizedClientLink
         href={isLoggedIn ? "/user" : "/login"}
@@ -46,10 +46,9 @@ export const UserDropdown = ({
           {isLoggedIn ? "Profile" : "Sign in"}
         </span>
       </LocalizedClientLink>
-      {open && (
+      {isLoggedIn && open && (
         <div className="absolute right-0 top-full pt-2 z-50" data-testid="user-dropdown">
         <div className="bg-white text-primary border rounded-md shadow-xl w-[280px]">
-          {isLoggedIn ? (
             <div className="py-2">
               <div className="px-4 pb-2 border-b">
                 <h3 className="text-base font-bold text-[#242424]">
@@ -108,16 +107,6 @@ export const UserDropdown = ({
                 <LogoutButton />
               </div>
             </div>
-          ) : (
-            <div className="py-2">
-              <NavigationItem href="/login" className={itemCls}>
-                Login
-              </NavigationItem>
-              <NavigationItem href="/register" className={itemCls}>
-                Register
-              </NavigationItem>
-            </div>
-          )}
         </div>
         </div>
       )}
