@@ -1983,7 +1983,14 @@ const SheetModal = ({
                         })}
                       </Text>
                     </View>
-                    <Text style={styles.cheaperCount}>{cheaper.count}</Text>
+                    <View style={styles.cheaperCountPill}>
+                      <Text style={styles.cheaperCount}>{cheaper.count}</Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color="#8A8A96"
+                    />
                   </Pressable>
                 )}
                 <Text style={styles.priceNote}>
@@ -3071,11 +3078,19 @@ const styles = StyleSheet.create({
     color: "#8A8A96",
     marginTop: 2,
   },
+  cheaperCountPill: {
+    backgroundColor: "#E9EAEF",
+    borderRadius: 10,
+    minWidth: 30,
+    height: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
   cheaperCount: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#8A8A96",
-    marginRight: 4,
+    color: "#6B6B76",
   },
   priceCardLabelWallet: {
     fontSize: 12,
