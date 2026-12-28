@@ -344,6 +344,7 @@ export const en = {
   "pdp.price_incl_discount": "Prices are shown including\nyour personal discount",
   "pdp.with_wallet": "With HB Wallet",
   "pdp.without_wallet": "Without HB Wallet",
+  "pdp.cheaper_options": "Cheaper options available",
   "pdp.wallet_note":
     "Paying with Hybreed Wallet gives you an extra 3% off your order.",
   "pdp.characteristics": "Characteristics",

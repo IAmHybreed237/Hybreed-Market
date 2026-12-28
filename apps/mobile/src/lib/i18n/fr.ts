@@ -342,6 +342,7 @@ export const fr: Record<TranslationKey, string> = {
   "pdp.price_incl_discount": "Les prix affichés incluent\nvotre réduction personnelle",
   "pdp.with_wallet": "Avec HB Wallet",
   "pdp.without_wallet": "Sans HB Wallet",
+  "pdp.cheaper_options": "Options moins chères disponibles",
   "pdp.wallet_note":
     "Payer avec le portefeuille Hybreed vous donne 3 % de réduction supplémentaire.",
   "pdp.characteristics": "Caractéristiques",

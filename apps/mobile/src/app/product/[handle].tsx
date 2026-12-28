@@ -106,6 +106,7 @@ const HeartIcon = ({
 );
 
 const walletIcon = require("../../../assets/img/wallet-icon.png");
+const cheaperArt = require("../../../assets/img/sell-hero.png");
 
 const FloatBtns = createAnimatedComponent(View as any);
 const MiniHdr = createAnimatedComponent(View as any);
@@ -1909,28 +1910,47 @@ const SheetModal = ({
                 <Text style={styles.sheetSub}>
                   {t("pdp.price_incl_discount")}
                 </Text>
-                <View style={styles.priceGrid}>
-                  <View style={styles.priceCardWallet}>
-                    <Text style={styles.priceCardAmount}>
-                      {walletAmount != null ? `${num(walletAmount)} XAF` : "-"}
-                    </Text>
-                    <Text style={styles.priceCardLabelWallet}>
-                      {t("pdp.with_wallet")}
-                    </Text>
-                  </View>
-                  <View style={styles.priceCardPlain}>
-                    <Text style={styles.priceCardAmount}>
-                      {amount != null ? `${num(amount)} XAF` : "-"}
-                    </Text>
-                    {oldAmount ? (
-                      <Text style={styles.priceCardOld}>
-                        {num(oldAmount)} XAF
+                <View style={styles.priceCardOuter}>
+                  <View style={styles.priceCardWalletRow}>
+                    <View style={styles.priceCardWalletInner}>
+                      <Text style={styles.priceCardAmount}>
+                        {walletAmount != null ? `${num(walletAmount)} XAF` : "-"}
                       </Text>
-                    ) : null}
+                      <Text style={styles.priceCardLabelWallet}>
+                        {t("pdp.with_wallet")}
+                      </Text>
+                    </View>
+                    <Image
+                      source={walletIcon}
+                      style={styles.priceWalletIcon}
+                      contentFit="contain"
+                    />
+                  </View>
+                  <View style={styles.priceCardPlainRow}>
+                    <View style={styles.pricePlainAmounts}>
+                      <Text style={styles.priceCardAmount}>
+                        {amount != null ? `${num(amount)} XAF` : "-"}
+                      </Text>
+                      {oldAmount ? (
+                        <Text style={styles.priceCardOld}>
+                          {num(oldAmount)} XAF
+                        </Text>
+                      ) : null}
+                    </View>
                     <Text style={styles.priceCardLabel}>
                       {t("pdp.without_wallet")}
                     </Text>
                   </View>
+                </View>
+                <View style={styles.cheaperCard}>
+                  <Text style={styles.cheaperTitle}>
+                    {t("pdp.cheaper_options")}
+                  </Text>
+                  <Image
+                    source={cheaperArt}
+                    style={styles.cheaperArt}
+                    contentFit="contain"
+                  />
                 </View>
                 <Text style={styles.priceNote}>
                   {t("pdp.wallet_note")}
@@ -2958,22 +2978,31 @@ const styles = StyleSheet.create({
   partsCtaText: { color: "#fff", fontSize: 18, fontWeight: "600" },
 
   /* price sheet */
-  priceGrid: { flexDirection: "row", gap: 10, marginTop: 0 },
-  priceCardWallet: {
-    flex: 1,
-    backgroundColor: "#F4F8FF",
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 2,
-  },
-  priceCardPlain: {
-    flex: 1,
+  priceCardOuter: {
     backgroundColor: "#fff",
     borderRadius: 20,
+    padding: 10,
+    marginTop: 10,
+  },
+  priceCardWalletRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  priceCardWalletInner: {
+    flex: 1,
+    backgroundColor: "#F4F8FF",
+    borderRadius: 16,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     gap: 2,
+  },
+  priceWalletIcon: { width: 40, height: 40 },
+  priceCardPlainRow: { paddingHorizontal: 6, paddingTop: 12 },
+  pricePlainAmounts: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 8,
   },
   priceCardAmount: {
     fontSize: 17,
@@ -2981,11 +3010,26 @@ const styles = StyleSheet.create({
     color: "#1F1F23",
   },
   priceCardOld: {
-    fontSize: 11,
+    fontSize: 13,
     color: "#8A8A96",
     textDecorationLine: "line-through",
-    marginTop: 2,
   },
+  cheaperCard: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    marginTop: 10,
+    paddingLeft: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    overflow: "hidden",
+  },
+  cheaperTitle: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#1F1F23",
+  },
+  cheaperArt: { width: 72, height: 72 },
   priceCardLabelWallet: {
     fontSize: 12,
     fontWeight: "500",
