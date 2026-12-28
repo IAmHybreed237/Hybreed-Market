@@ -147,6 +147,19 @@ const SheetModal = ({
   );
 };
 
+// variant label for display: the Condition axis is seeded on every variant;
+// "New" is the default and adds noise, so only non-new values stay visible
+const variantLabel = (v: SellerVariant) => {
+  const isNew = (s: string) => /^new/i.test(s.trim());
+  const keep = v.options.filter((o) => !isNew(o));
+  if (keep.length) return keep.join(" · ");
+  const title = v.title
+    .split(/\s*(?:·|\/)\s*/)
+    .filter((s) => !isNew(s))
+    .join(" · ");
+  return title || "—";
+};
+
 export default function MyProductDetail() {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -350,7 +363,7 @@ export default function MyProductDetail() {
                 >
                   <View style={styles.variantText}>
                     <Text style={styles.variantName} numberOfLines={1}>
-                      {v.options.length ? v.options.join(" · ") : v.title}
+                      {variantLabel(v)}
                     </Text>
                     <Pressable
                       style={styles.priceRow}
@@ -479,7 +492,7 @@ export default function MyProductDetail() {
       >
             <Text style={styles.sheetTitle}>{t("mp.edit_price")}</Text>
             <Text style={styles.sheetSub} numberOfLines={1}>
-              {priceVariant?.options.join(" · ") || priceVariant?.title}
+              {priceVariant ? variantLabel(priceVariant) : ""}
             </Text>
             <Text style={styles.fieldLabel}>{t("mp.your_price")}</Text>
             <View style={styles.priceInputRow}>
@@ -540,7 +553,7 @@ export default function MyProductDetail() {
       >
             <Text style={styles.sheetTitle}>{t("mp.stock_q")}</Text>
             <Text style={styles.sheetSub} numberOfLines={1}>
-              {stockVariant?.options.join(" · ") || stockVariant?.title}
+              {stockVariant ? variantLabel(stockVariant) : ""}
             </Text>
             <View style={[styles.priceInputRow, { marginTop: 14 }]}>
               <TextInput
