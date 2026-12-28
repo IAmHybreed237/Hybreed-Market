@@ -6,7 +6,6 @@ import {
   HomeCategories,
   MobileCategories,
   ProductShelf,
-  ShopByStyleSection,
 } from "@/components/sections"
 import { ForYouShelf } from "@/components/sections/ForYouShelf/ForYouShelf"
 import { HomeFeed } from "@/components/sections/HomeFeed/HomeFeed"
@@ -172,7 +171,6 @@ export default async function Home({
         locale={locale}
         rankedIds={rankedIds.slice(10, 20)}
       />
-      <ShopByStyleSection />
       <BlogSection />
       <HomeFeed excludeIds={rankedIds} regionId={region?.id} />
     </main>
