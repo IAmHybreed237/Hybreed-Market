@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { SkeletonBox } from "../components/Skeleton";
 import { StackTabBar } from "../components/WebTabBar";
-import { gt, useT, type TranslationKey } from "../lib/i18n";
+import { gt, languageTag, useT, type TranslationKey } from "../lib/i18n";
 import {
   formatXaf,
   getWalletStatement,
@@ -85,10 +85,14 @@ const dayLabel = (iso: string) => {
   );
   if (dayKey(iso) === today) return gt("txn.today");
   if (dayKey(iso) === yesterday) return gt("txn.yesterday");
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${String(
-    d.getFullYear(),
-  ).slice(-2)}`;
+  // "28 DEC, Monday" — localized month + weekday names
+  const month = new Intl.DateTimeFormat(languageTag(), { month: "short" })
+    .format(d)
+    .replace(/\.$/, "")
+    .toUpperCase();
+  const weekday = new Intl.DateTimeFormat(languageTag(), { weekday: "long" }).format(d);
+  const day = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  return `${d.getDate()} ${month}, ${day}`;
 };
 
 const timeLabel = (iso: string) => {
@@ -232,6 +236,9 @@ export default function TransactionsScreen() {
         </Pressable>
       </View>
 
+      {/* one full-width sheet holds everything below the header; its top
+          corners are rounded and it stretches down into the footer bar */}
+      <View style={styles.sheet}>
       {entries === null ? (
         <View style={[styles.body, { flex: 1, overflow: "hidden" }]}>
           {[0, 1, 2].map(d => (
@@ -292,13 +299,14 @@ export default function TransactionsScreen() {
           )}
           stickySectionHeadersEnabled={false}
           style={{ flex: 1 }}
-          contentContainerStyle={styles.body}
+          contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         />
       )}
+      </View>
       <StackTabBar active="wallet" />
     </View>
   );
@@ -327,10 +335,20 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#111",
   },
+  sheet: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: 8,
+    overflow: "hidden",
+  },
   body: { paddingHorizontal: 16, paddingBottom: 40 },
+  listContent: { paddingBottom: 32 },
   dateHeader: {
-    marginTop: 16,
-    marginBottom: 8,
+    marginTop: 18,
+    marginBottom: 6,
+    paddingHorizontal: 16,
   },
   dateText: {
     fontSize: 13,
@@ -341,11 +359,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     gap: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#EFEFF2",
   },
   iconWrap: {
     width: 40,
