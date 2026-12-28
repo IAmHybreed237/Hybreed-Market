@@ -198,6 +198,74 @@ export async function login(formData: FormData) {
   }
 }
 
+const BACKEND_URL = process.env.MEDUSA_BACKEND_URL || 'http://localhost:9000';
+const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY as string;
+
+const waAuthPost = async (path: string, body: Record<string, unknown>) => {
+  const res = await fetch(`${BACKEND_URL}${path}`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-publishable-api-key': PUBLISHABLE_KEY
+    },
+    body: JSON.stringify(body),
+    cache: 'no-store'
+  }).catch(() => null);
+  const data = res ? ((await res.json().catch(() => ({}))) as Record<string, unknown>) : {};
+  return { ok: res?.ok === true, data };
+};
+
+/** Same flow as the mobile app: POST /store/auth/whatsapp sends a 6-digit OTP. */
+export async function requestWhatsAppCode(whatsapp: string) {
+  const { ok, data } = await waAuthPost('/store/auth/whatsapp', { whatsapp });
+  if (!ok || typeof data?.challenge_id !== 'string') {
+    return {
+      success: false as const,
+      message: (data?.message as string) || 'Could not send the code',
+      retryAfter: data?.retry_after as number | undefined
+    };
+  }
+  return {
+    success: true as const,
+    challengeId: data.challenge_id as string,
+    resendIn: data.resend_in as number | undefined,
+    devOtp: data.dev_otp as string | undefined
+  };
+}
+
+const finishWhatsAppLogin = async (token?: string) => {
+  if (!token) return false;
+  await setAuthToken(token);
+  const customerCacheTag = await getCacheTag('customers');
+  revalidateTag(customerCacheTag);
+  await transferCart().catch(() => {});
+  return true;
+};
+
+/**
+ * POST /store/auth/whatsapp/verify — verifies the code (or completes signup
+ * with `name` for new numbers) and stores the session cookie on success.
+ */
+export async function verifyWhatsAppCode(input: { challengeId: string; code?: string; name?: string }) {
+  const { ok, data } = await waAuthPost('/store/auth/whatsapp/verify', {
+    challenge_id: input.challengeId,
+    ...(input.code ? { code: input.code } : {}),
+    ...(input.name ? { name: input.name } : {})
+  });
+  if (!ok) {
+    return {
+      success: false as const,
+      message: (data?.message as string) || 'Verification failed',
+      attemptsLeft: data?.attempts_left as number | undefined
+    };
+  }
+  if (data?.needs_name) return { success: true as const, needsName: true as const };
+  if (!(await finishWhatsAppLogin(data?.token as string | undefined))) {
+    return { success: false as const, message: 'Verification failed' };
+  }
+  return { success: true as const };
+}
+
 export async function signout() {
   await removeAuthToken();
 
