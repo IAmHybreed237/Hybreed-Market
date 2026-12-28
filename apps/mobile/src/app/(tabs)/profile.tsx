@@ -361,9 +361,9 @@ export default function ProfileScreen() {
         </View>
         {loading ? (
           <View style={styles.headerCards}>
-            <SkeletonBox style={{ width: cardW, height: 88, borderRadius: 24 }} />
-            <SkeletonBox style={{ width: cardW, height: 88, borderRadius: 24 }} />
-            <SkeletonBox style={{ width: cardW, height: 88, borderRadius: 24 }} />
+            <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
+            <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
+            <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
           </View>
         ) : (
           <View style={styles.headerCards}>
@@ -1532,8 +1532,8 @@ const styles = StyleSheet.create({
   headerCards: { flexDirection: "row", gap: 5, paddingHorizontal: 8, paddingBottom: 14 },
   miniCardGrey: { backgroundColor: "#f6f7fb" },
   miniCard: {
-    height: 88,
-    padding: 12,
+    height: 78,
+    padding: 10,
     flexDirection: "column",
   },
   miniTitle: {
@@ -1544,8 +1544,8 @@ const styles = StyleSheet.create({
   },
   miniSub: { fontSize: 12, color: "#8A8A96", marginTop: 2 },
   pssCard: {
-    height: 88,
-    padding: 12,
+    height: 78,
+    padding: 10,
     overflow: "hidden",
   },
   walletTop: {
