@@ -3062,17 +3062,17 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   cheaperTitle: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "600",
     color: "#1F1F23",
   },
   cheaperFrom: {
-    fontSize: 12,
+    fontSize: 13,
     color: "#8A8A96",
     marginTop: 2,
   },
   cheaperCount: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: "700",
     color: "#8A8A96",
     marginRight: 4,
