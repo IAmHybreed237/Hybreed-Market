@@ -1434,6 +1434,7 @@ export const fr: Record<TranslationKey, string> = {
   "mp.err_old_price_too_high": "L'ancien prix est trop élevé — les acheteurs n'y croiront pas",
   "mp.err_old_price_needs_sale": "Une remise aussi grande exige une date de fin — choisissez les jours ci-dessous",
   "mp.err_sale_quota": "Ce produit a déjà eu 3 grosses promos en 3 mois",
+  "mp.err_unknown_error": "Une erreur est survenue — réessayez",
   "mp.save_price": "Enregistrer le prix",
   "mp.saving": "Enregistrement…",
   "mp.stock_q": "Combien en avez-vous ?",

@@ -1436,6 +1436,7 @@ export const en = {
   "mp.err_old_price_too_high": "Old price is too high — buyers will not trust it",
   "mp.err_old_price_needs_sale": "A discount this big needs an end date — pick the sale days below",
   "mp.err_sale_quota": "This product already had 3 big sales in the last 3 months",
+  "mp.err_unknown_error": "Something went wrong — please try again",
   "mp.save_price": "Save price",
   "mp.saving": "Saving…",
   "mp.stock_q": "How many do you have?",
