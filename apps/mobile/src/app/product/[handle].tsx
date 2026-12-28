@@ -3069,8 +3069,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   cheaperTitle: {
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "500",
     color: "#1F1F23",
   },
   cheaperFrom: {
