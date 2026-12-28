@@ -519,6 +519,9 @@ export default function ProductScreen() {
   // strikethrough anchor: the seller-set compare-at wins, falling back to
   // a price-list original — see offerCompareAt in lib/data
   const oldAmount = offer ? offerCompareAt(offer) : null;
+  const saleEndsAt = Number(
+    offer?.product_variant?.metadata?.sale_ends_at ?? 0,
+  );
   const stock = offer?.inventory_quantity ?? null;
   const outOfStock = stock !== null && stock <= 0;
   const bulkTier = getBulkPriceTier(
@@ -1546,6 +1549,7 @@ export default function ProductScreen() {
         pipWeeks={pipWeeks}
         amount={amount}
         oldAmount={oldAmount}
+        saleEndsAt={saleEndsAt}
         similar={likeList}
         firstImage={gallery[0]}
         outOfStock={outOfStock}
@@ -1677,6 +1681,7 @@ const SheetModal = ({
   pipWeeks,
   amount,
   oldAmount,
+  saleEndsAt,
   similar,
   firstImage,
   outOfStock,
@@ -1696,6 +1701,7 @@ const SheetModal = ({
   pipWeeks: number;
   amount: number | null;
   oldAmount: number | null;
+  saleEndsAt: number;
   similar: Product[];
   firstImage?: string;
   outOfStock: boolean;
@@ -1974,6 +1980,18 @@ const SheetModal = ({
                     </Text>
                   </View>
                 </View>
+                {saleEndsAt > Date.now() && oldAmount ? (
+                  <Text style={styles.saleEnds}>
+                    {(() => {
+                      const d = Math.ceil(
+                        (saleEndsAt - Date.now()) / 86400000,
+                      );
+                      return d <= 1
+                        ? t("pdp.sale_ends_today")
+                        : t("pdp.sale_ends_in", { days: d });
+                    })()}
+                  </Text>
+                ) : null}
                 {cheaper.count > 0 && (
                   <Pressable
                     style={styles.cheaperCard}
@@ -3178,6 +3196,12 @@ const styles = StyleSheet.create({
     color: "#8A8A96",
     marginTop: 12,
     lineHeight: 18,
+  },
+  saleEnds: {
+    fontSize: 13,
+    color: "#E11D48",
+    fontWeight: "700",
+    marginTop: 10,
   },
 
   /* about sheet */

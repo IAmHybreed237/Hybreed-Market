@@ -3,6 +3,18 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { SELLER_APPLICATION_MODULE } from "../../../../../modules/seller-application/service"
 import { notify } from "../../../../../lib/notify"
 import { sendPush } from "../../../../../lib/push"
+import {
+  checkCompare,
+  manualCompare,
+  autoCompare,
+  activeSaleEnd,
+  realHigh,
+  withHistory,
+  bigChange,
+  AUTO_TTL_DAYS,
+  type PriceMeta,
+  type GuardError,
+} from "../../../../../lib/price-guard"
 
 /**
  * The seller's own product detail + instant edits for the mobile app.
@@ -201,13 +213,11 @@ async function fetchDetail(req: MedusaRequest, productId: string) {
         v.manage_inventory && rawQty != null && rawQty < 999999
           ? Math.round(rawQty)
           : null
-      const metaCompare = Number(v.metadata?.compare_at_price ?? 0)
-      const autoUntil = Number(v.metadata?.auto_compare_at_until ?? 0)
-      const autoCompare =
-        autoUntil > Date.now()
-          ? Number(v.metadata?.auto_compare_at_price ?? 0)
-          : 0
-      const compareAt = metaCompare > 0 ? metaCompare : autoCompare
+      const now = Date.now()
+      const meta = (v.metadata ?? {}) as PriceMeta
+      const metaCompare = manualCompare(meta, now)
+      const autoCmp = autoCompare(meta, now)
+      const compareAt = metaCompare > 0 ? metaCompare : autoCmp
       return {
         id: v.id,
         title: v.title,
@@ -218,7 +228,14 @@ async function fetchDetail(req: MedusaRequest, productId: string) {
         manage_inventory: !!v.manage_inventory,
         quantity: tracked,
         compare_at: compareAt > 0 ? compareAt : null,
-        compare_at_auto: metaCompare <= 0 && autoCompare > 0,
+        compare_at_auto: metaCompare <= 0 && autoCmp > 0,
+        compare_at_until:
+          metaCompare > 0 && Number(meta.compare_at_until ?? 0) > now
+            ? Number(meta.compare_at_until)
+            : metaCompare <= 0 && autoCmp > 0
+              ? Number(meta.auto_compare_at_until ?? 0)
+              : null,
+        sale_ends_at: activeSaleEnd(meta, now) || null,
       }
     }),
   }
@@ -326,6 +343,8 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
       price?: number
       quantity?: number
       compare_at?: number | null
+      sale_days?: number
+      confirm?: boolean
     }[]
   }
 
@@ -385,6 +404,89 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const priceDrops: { oldPrice: number; newPrice: number }[] = []
+
+  // variant metadata needed for guard decisions + history — fetched once
+  const allVariants = (await productService.listProductVariants(
+    { product_id: productId },
+    { take: 200 }
+  )) as any[]
+  const fullVariantById = new Map<string, any>(
+    allVariants.map((v) => [v.id, v])
+  )
+
+  // --- validate everything BEFORE any write ---
+  // A rejected edit must not leave half-applied state, so the whole
+  // request fails on the first problem.
+  const now = Date.now()
+  type CompareDecision = {
+    compare: number | null
+    until: number | null
+    saleEnds: number | null
+    newSale: boolean
+  }
+  const compareDecisions = new Map<string, CompareDecision>()
+  for (const vu of body.variants ?? []) {
+    if (!vu?.id) continue
+    const variant = fullVariantById.get(vu.id)
+    if (!variant) continue
+    const priceNum =
+      typeof vu.price === "number" && Number.isFinite(vu.price)
+        ? Math.round(vu.price)
+        : null
+    const oldPrice = oldPriceByVariant.get(vu.id)
+    if (vu.price !== undefined && !(priceNum != null && priceNum > 0)) {
+      const err: GuardError = {
+        status: 400,
+        code: "price_invalid",
+        message: "Price must be a positive whole number of XAF.",
+      }
+      res.status(err.status).json({ message: err.message, code: err.code })
+      return
+    }
+    if (priceNum != null && vu.confirm !== true && bigChange(oldPrice, priceNum)) {
+      const err: GuardError = {
+        status: 409,
+        code: "confirm_required",
+        message: `Confirm: change the price from ${Math.round(oldPrice!)} to ${priceNum} XAF?`,
+      }
+      res
+        .status(err.status)
+        .json({
+          message: err.message,
+          code: err.code,
+          old: Math.round(oldPrice!),
+          new: priceNum,
+        })
+      return
+    }
+    if (vu.compare_at !== undefined) {
+      const typed = Math.round(Number(vu.compare_at))
+      const effectivePrice = priceNum ?? oldPrice ?? null
+      if (typed > 0 && effectivePrice != null) {
+        const decision = checkCompare(
+          effectivePrice,
+          typed,
+          (variant.metadata ?? {}) as PriceMeta,
+          vu.sale_days,
+          now
+        )
+        if (!decision.ok) {
+          res
+            .status(decision.error.status)
+            .json({ message: decision.error.message, code: decision.error.code })
+          return
+        }
+        compareDecisions.set(vu.id, decision)
+      } else {
+        compareDecisions.set(vu.id, {
+          compare: null,
+          until: null,
+          saleEnds: null,
+          newSale: false,
+        })
+      }
+    }
+  }
 
   for (const vu of body.variants ?? []) {
     if (!vu?.id) continue
@@ -686,39 +788,56 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
     }
 
     // --- compare-at ("was") price for strikethrough display ---
-    // A seller-typed value dominates. Otherwise a real 5%+ price drop
-    // auto-anchors the previous price for 14 days, so the markdown the
-    // wishlist alert promised is actually visible on the PDP. Any increase
-    // or minor edit clears the auto anchor so it never goes stale.
+    // Guarded decisions were already made in the pre-pass. A seller-typed
+    // value dominates; otherwise a real 5%+ drop vs the highest price that
+    // actually held >= 3 days in the last month auto-anchors for 14 days.
     const priceNum =
       typeof vu.price === "number" && Number.isFinite(vu.price)
         ? Math.round(vu.price)
         : null
     const oldPrice = oldPriceByVariant.get(vu.id)
-    const isDrop =
-      oldPrice != null && priceNum != null && priceNum < oldPrice * 0.95
-    if (vu.compare_at !== undefined || priceNum != null) {
-      const [variant] = await productService.listProductVariants({
-        id: vu.id,
-        product_id: productId,
-      })
-      if (variant) {
-        const metadata = { ...(variant.metadata ?? {}) }
-        if (vu.compare_at !== undefined) {
-          const val = Number(vu.compare_at)
-          if (val > 0) metadata.compare_at_price = Math.round(val)
-          else delete metadata.compare_at_price
+    const fullVariant = fullVariantById.get(vu.id)
+    if ((vu.compare_at !== undefined || priceNum != null) && fullVariant) {
+      const metadata: PriceMeta = { ...(fullVariant.metadata ?? {}) }
+      const decision = compareDecisions.get(vu.id)
+      if (vu.compare_at !== undefined && decision) {
+        if (decision.compare != null) {
+          metadata.compare_at_price = decision.compare
+          if (decision.until != null) metadata.compare_at_until = decision.until
+          else delete metadata.compare_at_until
+          if (decision.saleEnds != null) metadata.sale_ends_at = decision.saleEnds
+          else delete metadata.sale_ends_at
+        } else {
+          delete metadata.compare_at_price
+          delete metadata.compare_at_until
+          delete metadata.sale_ends_at
         }
-        if (priceNum != null) {
-          if (isDrop && !metadata.compare_at_price) {
-            metadata.auto_compare_at_price = oldPrice
-            metadata.auto_compare_at_until = Date.now() + 14 * 24 * 60 * 60 * 1000
-          } else {
-            delete metadata.auto_compare_at_price
-            delete metadata.auto_compare_at_until
-          }
+      }
+      if (priceNum != null) {
+        const seedAt = new Date(fullVariant.created_at ?? now).getTime()
+        metadata.price_history = withHistory(
+          metadata,
+          oldPrice,
+          priceNum,
+          seedAt,
+          now
+        )
+        if (decision?.newSale) {
+          metadata.sale_windows = [...(metadata.sale_windows ?? []), now]
         }
-        await productService.updateProductVariants(variant.id, { metadata })
+        const anchor = realHigh(metadata.price_history, now, 30)
+        const isRealDrop = anchor > 0 && priceNum < anchor * 0.95
+        const manualLive = Number(metadata.compare_at_price ?? 0) > 0
+        if (isRealDrop && !manualLive) {
+          metadata.auto_compare_at_price = anchor
+          metadata.auto_compare_at_until = now + AUTO_TTL_DAYS * DAY
+        } else {
+          delete metadata.auto_compare_at_price
+          delete metadata.auto_compare_at_until
+        }
+        await productService.updateProductVariants(fullVariant.id, { metadata })
+      } else if (vu.compare_at !== undefined) {
+        await productService.updateProductVariants(fullVariant.id, { metadata })
       }
     }
 

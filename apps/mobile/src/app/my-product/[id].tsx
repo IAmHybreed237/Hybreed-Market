@@ -2,6 +2,7 @@ import { useT, type TranslationKey } from "../../lib/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
+  Alert,
   Animated,
   Image,
   KeyboardAvoidingView,
@@ -20,6 +21,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Path, Polyline } from "react-native-svg";
 import { SkeletonBox } from "../../components/Skeleton";
 import { StackTabBar } from "../../components/WebTabBar";
+import { ApiError } from "../../lib/api";
 import {
   formatXaf,
   getSellerProduct,
@@ -173,6 +175,8 @@ export default function MyProductDetail() {
   const [priceVariant, setPriceVariant] = useState<SellerVariant | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
   const [compareDraft, setCompareDraft] = useState("");
+  const [saleDays, setSaleDays] = useState<number | null>(null);
+  const [priceError, setPriceError] = useState<string | null>(null);
   const [priceBusy, setPriceBusy] = useState(false);
 
   // stock editor sheet (for variants without a count yet)
@@ -197,46 +201,64 @@ export default function MyProductDetail() {
   const applyPatch = async (
     patch: Parameters<typeof updateSellerProduct>[1],
     busyKey?: string,
-  ) => {
-    if (!id) return;
+  ): Promise<{ code?: string; message?: string; data?: any } | null> => {
+    if (!id) return null;
     if (busyKey === "hide") setHideBusy(true);
     else if (busyKey) setBusyVariant(busyKey);
-    const updated = await updateSellerProduct(id, patch);
-    if (updated) {
-      // merge fresh data into the existing order — a toggled variant must
-      // not jump around the list; the server order applies on next visit.
-      setProduct(prev => {
-        if (!prev) return updated;
-        const byId = new Map(updated.variants.map(v => [v.id, v]));
-        const ordered = prev.variants
-          .map(v => byId.get(v.id))
-          .filter((v): v is SellerVariant => !!v);
-        const extras = updated.variants.filter(
-          v => !prev.variants.some(p => p.id === v.id),
-        );
-        return { ...updated, variants: [...ordered, ...extras] };
-      });
+    try {
+      const updated = await updateSellerProduct(id, patch);
+      if (updated) {
+        // merge fresh data into the existing order — a toggled variant must
+        // not jump around the list; the server order applies on next visit.
+        setProduct(prev => {
+          if (!prev) return updated;
+          const byId = new Map(updated.variants.map(v => [v.id, v]));
+          const ordered = prev.variants
+            .map(v => byId.get(v.id))
+            .filter((v): v is SellerVariant => !!v);
+          const extras = updated.variants.filter(
+            v => !prev.variants.some(p => p.id === v.id),
+          );
+          return { ...updated, variants: [...ordered, ...extras] };
+        });
+      }
+      return null;
+    } catch (e) {
+      if (e instanceof ApiError && e.data?.code) {
+        return { code: e.data.code, message: e.message, data: e.data };
+      }
+      return null;
+    } finally {
+      if (busyKey === "hide") setHideBusy(false);
+      else if (busyKey) setBusyVariant(null);
     }
-    if (busyKey === "hide") setHideBusy(false);
-    else if (busyKey) setBusyVariant(null);
   };
 
-  const toggleHidden = () =>
-    applyPatch({ hidden: !product?.hidden }, "hide");
+  const toggleHidden = () => {
+    void applyPatch({ hidden: !product?.hidden }, "hide");
+  };
 
   const openPriceEditor = (v: SellerVariant) => {
     setPriceVariant(v);
     setPriceDraft(v.price != null ? String(Math.round(v.price)) : "");
-    setCompareDraft(v.compare_at != null ? String(Math.round(v.compare_at)) : "");
+    // auto anchors stay out of the field — typing locks a value in, so the
+    // field only carries what the seller actually typed
+    setCompareDraft(
+      !v.compare_at_auto && v.compare_at != null
+        ? String(Math.round(v.compare_at))
+        : "",
+    );
+    setSaleDays(null);
+    setPriceError(null);
   };
 
-  const savePrice = async () => {
+  const savePrice = async (confirmed = false) => {
     if (!priceVariant) return;
     const amount = Number(priceDraft.replace(/[^\d]/g, ""));
     if (!Number.isFinite(amount) || amount <= 0) return;
     const compare = Number(compareDraft.replace(/[^\d]/g, ""));
     setPriceBusy(true);
-    await applyPatch(
+    const err = await applyPatch(
       {
         variants: [
           {
@@ -244,12 +266,33 @@ export default function MyProductDetail() {
             price: amount,
             compare_at:
               Number.isFinite(compare) && compare > amount ? compare : null,
+            sale_days: saleDays ?? undefined,
+            confirm: confirmed || undefined,
           },
         ],
       },
       priceVariant.id,
     );
     setPriceBusy(false);
+    if (err?.code === "confirm_required") {
+      Alert.alert(
+        t("mp.confirm_change"),
+        t("mp.confirm_change_msg", {
+          old: formatXaf(Number(err.data?.old ?? 0)),
+          new: formatXaf(Number(err.data?.new ?? amount)),
+        }),
+        [
+          { text: t("mp.cancel"), style: "cancel" },
+          { text: t("mp.confirm"), onPress: () => savePrice(true) },
+        ],
+      );
+      return;
+    }
+    if (err?.code) {
+      setPriceError(err.code);
+      return;
+    }
+    setPriceError(null);
     setPriceVariant(null);
   };
 
@@ -517,27 +560,78 @@ export default function MyProductDetail() {
               />
               <Text style={styles.priceCurrency}>XAF</Text>
             </View>
+            {priceVariant?.compare_at_auto && priceVariant.compare_at != null ? (
+              <Text style={styles.fieldHint}>
+                {t("mp.auto_compare", {
+                  price: formatXaf(priceVariant.compare_at),
+                  date: new Date(
+                    priceVariant.compare_at_until ?? 0,
+                  ).toLocaleDateString(),
+                })}
+              </Text>
+            ) : null}
             {(() => {
               const amount = Number(priceDraft.replace(/[^\d]/g, ""));
               const compare = Number(compareDraft.replace(/[^\d]/g, ""));
-              if (amount > 0 && compare > amount) {
-                const pct = Math.round((1 - amount / compare) * 100);
-                return (
-                  <Text style={styles.discountPreview}>
-                    Buyers will see: {formatXaf(compare)} crossed out, then{" "}
-                    {formatXaf(amount)} (−{pct}%)
-                  </Text>
-                );
-              }
+              const needsSale =
+                priceError === "old_price_needs_sale" ||
+                (amount > 0 && compare > amount * 2);
               return (
-                <Text style={styles.fieldHint}>
-                  {t("mp.old_price_sub")}
-                </Text>
+                <>
+                  {needsSale ? (
+                    <>
+                      <Text style={styles.fieldLabel}>{t("mp.sale_mode")}</Text>
+                      <View style={styles.saleChipRow}>
+                        {[1, 3, 5, 7].map(d => (
+                          <Pressable
+                            key={d}
+                            style={[
+                              styles.saleChip,
+                              saleDays === d && styles.saleChipOn,
+                            ]}
+                            onPress={() =>
+                              setSaleDays(saleDays === d ? null : d)
+                            }
+                          >
+                            <Text
+                              style={[
+                                styles.saleChipText,
+                                saleDays === d && styles.saleChipTextOn,
+                              ]}
+                            >
+                              {d}
+                            </Text>
+                          </Pressable>
+                        ))}
+                        <Text style={styles.saleDaysLabel}>
+                          {t("mp.days")}
+                        </Text>
+                      </View>
+                      <Text style={styles.fieldHint}>{t("mp.sale_hint")}</Text>
+                    </>
+                  ) : null}
+                  {amount > 0 && compare > amount ? (
+                    <Text style={styles.discountPreview}>
+                      Buyers will see: {formatXaf(compare)} crossed out, then{" "}
+                      {formatXaf(amount)} (−
+                      {Math.round((1 - amount / compare) * 100)}%)
+                    </Text>
+                  ) : (
+                    <Text style={styles.fieldHint}>
+                      {t("mp.old_price_sub")}
+                    </Text>
+                  )}
+                </>
               );
             })()}
+            {priceError ? (
+              <Text style={styles.priceError}>
+                {t(("mp.err_" + priceError) as TranslationKey)}
+              </Text>
+            ) : null}
             <Pressable
               style={[styles.sheetSave, priceBusy && { opacity: 0.6 }]}
-              onPress={savePrice}
+              onPress={() => savePrice()}
               disabled={priceBusy}
             >
               <Text style={styles.sheetSaveText}>
@@ -778,4 +872,29 @@ const styles = StyleSheet.create({
     marginTop: 8,
     lineHeight: 16,
   },
+  priceError: {
+    fontSize: 12,
+    color: "#B91C1C",
+    fontWeight: "600",
+    marginTop: 10,
+    lineHeight: 16,
+  },
+  saleChipRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 10,
+  },
+  saleChip: {
+    minWidth: 40,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: C.tile,
+    alignItems: "center",
+  },
+  saleChipOn: { backgroundColor: "#E11D48" },
+  saleChipText: { fontSize: 14, fontWeight: "700", color: C.text },
+  saleChipTextOn: { color: "#FFF" },
+  saleDaysLabel: { fontSize: 12, color: C.muted, fontWeight: "600" },
 });

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { apiFetch, setAuthToken, API_URL } from "./api";
+import { apiFetch, setAuthToken, API_URL, ApiError } from "./api";
 import { languageTag } from "./i18n";
 import { demoCategories, demoMode, demoOffers, demoProducts, demoRegion, demoSecondhand } from "./demo";
 
@@ -32,6 +32,8 @@ export type ProductVariant = {
   inventory_quantity?: number;
   metadata?: {
     compare_at_price?: number;
+    compare_at_until?: number;
+    sale_ends_at?: number;
     auto_compare_at_price?: number;
     auto_compare_at_until?: number;
   } | null;
@@ -101,6 +103,8 @@ export type Offer = {
     id: string;
     metadata?: {
       compare_at_price?: number;
+      compare_at_until?: number;
+      sale_ends_at?: number;
       auto_compare_at_price?: number;
       auto_compare_at_until?: number;
     } | null;
@@ -126,10 +130,25 @@ const autoCompareAt = (
     ? Number(meta?.auto_compare_at_price ?? 0)
     : 0;
 
+/** Seller-typed compare-at — valid until its server-set expiry (30 days
+ *  after it was typed, or the sale end date). Old rows without an expiry
+ *  stay valid. */
+const manualCompareAt = (
+  meta?: {
+    compare_at_price?: number;
+    compare_at_until?: number;
+  } | null,
+): number => {
+  const c = Number(meta?.compare_at_price ?? 0);
+  if (!(c > 0)) return 0;
+  const until = Number(meta?.compare_at_until ?? 0);
+  return until && until <= Date.now() ? 0 : c;
+};
+
 /** The "was" price for strikethrough display — seller-set compare-at wins
  *  over the price-list original since it's the deliberate anchor. */
 export const offerCompareAt = (o: Offer): number | null => {
-  const meta = Number(o.product_variant?.metadata?.compare_at_price ?? 0);
+  const meta = manualCompareAt(o.product_variant?.metadata);
   const orig = o.calculated_price?.original_amount ?? 0;
   const amount = o.calculated_price?.calculated_amount ?? Infinity;
   const candidate =
@@ -1146,7 +1165,7 @@ export const getVariantPrice = (variant?: ProductVariant | null) => {
     )?.currency_code ??
     variant?.prices?.[0]?.currency_code ??
     "xaf";
-  const meta = Number(variant?.metadata?.compare_at_price ?? 0);
+  const meta = manualCompareAt(variant?.metadata);
   const orig = variant?.calculated_price?.original_amount ?? 0;
   const anchor =
     meta > 0
@@ -2968,6 +2987,8 @@ export type SellerVariant = {
   quantity: number | null;
   compare_at: number | null;
   compare_at_auto?: boolean;
+  compare_at_until?: number | null;
+  sale_ends_at?: number | null;
 };
 
 export type SellerProductDetail = SellerProduct & {
@@ -3025,6 +3046,8 @@ export const updateSellerProduct = async (
       price?: number;
       quantity?: number;
       compare_at?: number | null;
+      sale_days?: number;
+      confirm?: boolean;
     }[];
   },
 ): Promise<SellerProductDetail | null> => {
@@ -3034,7 +3057,9 @@ export const updateSellerProduct = async (
       { auth: true, method: "PATCH", body: patch },
     );
     return res?.product ?? null;
-  } catch {
+  } catch (e) {
+    // guard rejections carry { code, message } — let the caller show them
+    if (e instanceof ApiError && e.data?.code) throw e;
     return null;
   }
 };
