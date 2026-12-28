@@ -1907,9 +1907,6 @@ const SheetModal = ({
                 <Text style={[styles.sheetTitle, { marginBottom: 4 }]}>
                   {t("pdp.price_breakdown")}
                 </Text>
-                <Text style={styles.sheetSub}>
-                  {t("pdp.price_incl_discount")}
-                </Text>
                 <View style={styles.priceCardOuter}>
                   <View style={styles.priceCardWalletRow}>
                     <View style={styles.priceCardWalletInner}>
