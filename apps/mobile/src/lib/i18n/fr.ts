@@ -722,8 +722,7 @@ export const fr: Record<TranslationKey, string> = {
   "wallet.prod_points_sub": "Cashback sur vos achats",
   "wallet.prod_certs": "Certificats",
   "wallet.prod_certs_sub": "Pour acheter sur Hybreed",
-  "wallet.cashback": "Votre cashback : {{count}} pts",
-  "wallet.cashback_short": "Cashback : {{count}} pts",
+  "wallet.cashback": "Cashback : {{count}} pts",
   "wallet.prod_pss": "Pay Small Small",
   "wallet.prod_points": "Points bonus Hybreed",
   // ── transactions ──
