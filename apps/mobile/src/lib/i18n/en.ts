@@ -689,7 +689,6 @@ export const en = {
   "fav.gate_reason": "Sign in to save and see your favorite items.",
   // ── wallet ──
   "wallet.title": "Wallet",
-  "wallet.start": "Start",
   "wallet.how_to_earn": "How to earn more",
   "wallet.redeem_pts": "Redeem pts",
   "wallet.get_1000": "Get 1,000",

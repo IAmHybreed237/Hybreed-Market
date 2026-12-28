@@ -78,7 +78,7 @@ const icon = (d: string, s = 20, c = "currentColor", sw = 1.75) => (
 
 const IC = {
   bell: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
-  dots: "M12 5h.01M12 12h.01M12 19h.01",
+  dots: "M5 12h.01M12 12h.01M19 12h.01",
   qr: "M3 7V4h3M17 4h3v3M21 17v3h-3M7 20H4v-3M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z",
   pie: "M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z",
   wallet:
@@ -96,11 +96,6 @@ const IC = {
 
 const BellIcon = () => icon(IC.bell, 28, "#1F1F23");
 const DotsIcon = () => icon(IC.dots, 28, "#1F1F23");
-const StartChevron = () => (
-  <Svg width={12} height={12} viewBox="0 0 24 24" stroke="#1F1F23" {...strokeIcon}>
-    <Polyline points="9 18 15 12 9 6" strokeWidth={2} />
-  </Svg>
-);
 const CardIcon = () => icon(IC.card, 24, "#fff");
 
 const BrandMark = ({ h }: { h: number }) => (
@@ -759,13 +754,6 @@ export default function WalletScreen() {
           <View style={styles.headerLeft}>
             <BrandMark h={24} />
             <Text style={styles.headerTitle}>{t("wallet.title")}</Text>
-            <Pressable
-              style={styles.startPill}
-              onPress={() => router.push("/(tabs)/profile")}
-            >
-              <Text style={styles.startText}>{t("wallet.start")}</Text>
-              <StartChevron />
-            </Pressable>
           </View>
           <View style={styles.headerRight}>
             <Pressable
@@ -1202,25 +1190,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "600",
     color: "#1F1F23",
-    lineHeight: 24,
-  },
-  startPill: {
-    marginLeft: 8,
-    height: 24,
-    paddingHorizontal: 10,
-    borderRadius: 999,
-    backgroundColor: "#fff",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(0,0,0,0.06)",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
-  startText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#1F1F23",
-    textTransform: "uppercase",
   },
   headerRight: { marginLeft: "auto", flexDirection: "row", alignItems: "center" },
   iconBtn: {

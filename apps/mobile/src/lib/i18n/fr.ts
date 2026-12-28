@@ -687,7 +687,6 @@ export const fr: Record<TranslationKey, string> = {
   "fav.gate_reason": "Connectez-vous pour enregistrer et voir vos articles favoris.",
   // ── wallet ──
   "wallet.title": "Portefeuille",
-  "wallet.start": "Démarrer",
   "wallet.how_to_earn": "Comment gagner plus",
   "wallet.redeem_pts": "Échanger les pts",
   "wallet.get_1000": "Obtenir 1 000",
