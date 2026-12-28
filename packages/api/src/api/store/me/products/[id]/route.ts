@@ -12,6 +12,7 @@ import {
   withHistory,
   bigChange,
   AUTO_TTL_DAYS,
+  DAY,
   type PriceMeta,
   type GuardError,
 } from "../../../../../lib/price-guard"
@@ -801,16 +802,15 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
       const metadata: PriceMeta = { ...(fullVariant.metadata ?? {}) }
       const decision = compareDecisions.get(vu.id)
       if (vu.compare_at !== undefined && decision) {
+        // Medusa merges metadata — a key is only dropped when its value is ""
         if (decision.compare != null) {
           metadata.compare_at_price = decision.compare
-          if (decision.until != null) metadata.compare_at_until = decision.until
-          else delete metadata.compare_at_until
-          if (decision.saleEnds != null) metadata.sale_ends_at = decision.saleEnds
-          else delete metadata.sale_ends_at
+          metadata.compare_at_until = decision.until ?? ""
+          metadata.sale_ends_at = decision.saleEnds ?? ""
         } else {
-          delete metadata.compare_at_price
-          delete metadata.compare_at_until
-          delete metadata.sale_ends_at
+          metadata.compare_at_price = ""
+          metadata.compare_at_until = ""
+          metadata.sale_ends_at = ""
         }
       }
       if (priceNum != null) {
@@ -832,8 +832,8 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
           metadata.auto_compare_at_price = anchor
           metadata.auto_compare_at_until = now + AUTO_TTL_DAYS * DAY
         } else {
-          delete metadata.auto_compare_at_price
-          delete metadata.auto_compare_at_until
+          metadata.auto_compare_at_price = ""
+          metadata.auto_compare_at_until = ""
         }
         await productService.updateProductVariants(fullVariant.id, { metadata })
       } else if (vu.compare_at !== undefined) {
