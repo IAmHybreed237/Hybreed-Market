@@ -342,7 +342,7 @@ export const en = {
     "Top up with MoMo or Orange Money at a pace that fits your budget",
   "pdp.pss_step3_title": "No interest, no hidden fees",
   "pdp.pss_step3_sub": "You pay exactly the product price - nothing more",
-  "pdp.price_breakdown": "Price breakdown",
+  "pdp.price_breakdown": "Price details",
   "pdp.price_incl_discount": "Prices are shown including\nyour personal discount",
   "pdp.with_wallet": "With HB Wallet",
   "pdp.without_wallet": "Without HB Wallet",
