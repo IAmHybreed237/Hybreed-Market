@@ -538,7 +538,9 @@ export type Routes = {
         sellerApplications: typeof import("../src/api/admin/seller-applications/route") & {
             $id: typeof import("../src/api/admin/seller-applications/[id]/route");
         };
-        siteFlags: typeof import("../src/api/admin/site-flags/route");
+        siteFlags: typeof import("../src/api/admin/site-flags/route") & {
+            upload: typeof import("../src/api/admin/site-flags/upload/route");
+        };
         wallet: {
             accounts: typeof import("../src/api/admin/wallet/accounts/route");
             adjust: typeof import("../src/api/admin/wallet/adjust/route");

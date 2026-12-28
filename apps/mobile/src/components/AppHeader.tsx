@@ -19,6 +19,7 @@ import {
   mediaAsset,
 } from "../lib/data";
 import { startImageSearch } from "../lib/imageSearch";
+import { activeFlag, defaultFlag, flagGradient } from "../lib/flags";
 import {
   getLocationState,
   subscribeLocation,
@@ -116,8 +117,11 @@ export const AppHeader = ({
   const loc = getLocationState();
   const [unread, setUnread] = useState(0);
   const [promo, setPromo] = useState<{
+    key: string;
     label: string;
-    image: string;
+    image?: string;
+    color1?: string;
+    color2?: string;
   } | null>(null);
 
   useFocusEffect(
@@ -128,10 +132,18 @@ export const AppHeader = ({
       });
       getSiteFlags().then((flags) => {
         if (!alive) return;
-        const bf = flags.find((f) => f.key === "black_friday" && f.enabled);
+        const live = activeFlag(flags);
+        const fallback = defaultFlag(flags);
+        const shown = live ?? fallback;
         setPromo(
-          bf?.image
-            ? { label: bf.label ?? "Black Friday", image: bf.image }
+          shown
+            ? {
+                key: shown.key,
+                label: shown.label ?? "Offers",
+                image: shown.image,
+                color1: shown.color1,
+                color2: shown.color2,
+              }
             : null
         );
       });
@@ -169,7 +181,10 @@ export const AppHeader = ({
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <View style={styles.shell}>
-        <CssGradient angle={HEADER_GRADIENT.angle} stops={HEADER_GRADIENT.stops} />
+        <CssGradient
+          angle={HEADER_GRADIENT.angle}
+          stops={flagGradient(promo?.color1, promo?.color2, HEADER_GRADIENT.stops)}
+        />
         <View style={[styles.blackOverlay, { backgroundColor: "rgba(0,0,0,0.05)" }]} />
         <View
           style={[
@@ -242,12 +257,12 @@ export const AppHeader = ({
           <AnimatedView style={[styles.row3, row3Style]}>
             <View style={styles.rowInner}>
               <Pressable
-                onPress={() => router.push("/black-friday")}
+                onPress={() => router.push(`/campaign/${promo?.key ?? "default"}`)}
                 accessibilityLabel={t("hdr.bf")}
               >
                 <Image
                   source={
-                    promo
+                    promo?.image
                       ? { uri: mediaAsset(promo.image, "card") }
                       : designerImg
                   }
@@ -257,7 +272,7 @@ export const AppHeader = ({
               </Pressable>
               <Pressable
                 style={styles.offersPill}
-                onPress={() => router.push("/black-friday")}
+                onPress={() => router.push(`/campaign/${promo?.key ?? "default"}`)}
               >
                 <Text style={styles.offersText}>{t("header.see_offers")}</Text>
               </Pressable>

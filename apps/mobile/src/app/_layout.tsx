@@ -34,6 +34,7 @@ export default function RootLayout() {
           />
 
           <Stack.Screen name="black-friday" options={{ headerShown: false }} />
+          <Stack.Screen name="campaign/[key]" options={{ headerShown: false }} />
           <Stack.Screen name="(auction)" options={{ headerShown: false }} />
           <Stack.Screen name="auction-feed" options={{ headerShown: false }} />
           <Stack.Screen name="auction/[id]" options={{ headerShown: false }} />

@@ -1860,6 +1860,8 @@ export type SiteFlag = {
   enabled: boolean;
   label?: string;
   image?: string;
+  color1?: string;
+  color2?: string;
 };
 
 export const getSiteFlags = async (): Promise<SiteFlag[]> => {
