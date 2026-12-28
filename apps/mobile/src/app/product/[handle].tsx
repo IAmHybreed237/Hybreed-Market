@@ -1770,7 +1770,7 @@ const SheetModal = ({
     <View style={styles.sheetOverlay}>
       <Pressable style={styles.sheetBackdrop} onPress={onClose} />
         <SheetPanel
-          style={[styles.sheetPanel, sheet === "parts" ? styles.sheetPanelTall : null, panelAnim]}
+          style={[styles.sheetPanel, sheet === "parts" ? styles.sheetPanelTall : null, sheet === "price" ? styles.sheetPanelWhite : null, panelAnim]}
           {...panResponder.panHandlers}
         >
           <SheetHandle />
@@ -2807,6 +2807,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   sheetPanelTall: { maxHeight: "88%" },
+  sheetPanelWhite: { backgroundColor: "#fff" },
   sheetHandleWrap: { alignItems: "center", paddingTop: 12, paddingBottom: 8 },
   sheetHandle: {
     width: 40,
@@ -2979,7 +2980,7 @@ const styles = StyleSheet.create({
 
   /* price sheet */
   priceCardOuter: {
-    backgroundColor: "#fff",
+    backgroundColor: "#F5F5F7",
     borderRadius: 20,
     padding: 10,
     marginTop: 10,
@@ -3015,7 +3016,7 @@ const styles = StyleSheet.create({
     textDecorationLine: "line-through",
   },
   cheaperCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#F5F5F7",
     borderRadius: 20,
     marginTop: 10,
     paddingLeft: 16,
