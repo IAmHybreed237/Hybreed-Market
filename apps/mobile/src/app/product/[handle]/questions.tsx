@@ -24,6 +24,7 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { SkeletonBox } from "../../../components/Skeleton";
+import { StackTabBar } from "../../../components/WebTabBar";
 import { WhatsAppGate } from "../../../components/WhatsAppGate";
 import { getAuthToken } from "../../../lib/api";
 import { useCart } from "../../../lib/cart";
@@ -525,6 +526,7 @@ export default function ProductQuestions() {
           setAskOpen(true);
         }}
       />
+      <StackTabBar />
     </View>
   );
 }

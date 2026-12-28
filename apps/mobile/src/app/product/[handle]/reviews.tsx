@@ -42,6 +42,7 @@ import {
 } from "../../../lib/data";
 import { reviewMediaNav } from "../../../lib/review-media-nav";
 import { SkeletonBox } from "../../../components/Skeleton";
+import { StackTabBar } from "../../../components/WebTabBar";
 
 const STAR = "#FFA800";
 const STAR_EMPTY = "#DCDCE2";
@@ -1102,6 +1103,7 @@ export default function ProductReviewsScreen() {
           </Animated.View>
         </View>
       </Modal>
+      <StackTabBar />
     </View>
   );
 }

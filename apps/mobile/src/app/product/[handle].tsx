@@ -33,6 +33,7 @@ import { ProductImageViewer } from "../../components/ProductImageViewer";
 import { CssGradient } from "../../components/CssGradient";
 import { SellPromoCard } from "../../components/SellPromoCard";
 import { SkeletonBox } from "../../components/Skeleton";
+import { StackTabBar } from "../../components/WebTabBar";
 import {
   colorSwatchHex,
   getBuyboxWinner,
@@ -1521,6 +1522,7 @@ export default function ProductScreen() {
           </>
         )}
       </View>
+      <StackTabBar />
 
       {/* toast — clears the buy bar + tab bar */}
       {toast && (
