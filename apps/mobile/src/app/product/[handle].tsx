@@ -1908,8 +1908,8 @@ const SheetModal = ({
                   {t("pdp.price_breakdown")}
                 </Text>
                 <View style={styles.priceCardOuter}>
-                  <View style={styles.priceCardWalletRow}>
-                    <View style={styles.priceCardWalletInner}>
+                  <View style={styles.priceCardWalletInner}>
+                    <View style={{ flex: 1, gap: 2 }}>
                       <Text style={styles.priceCardAmount}>
                         {walletAmount != null ? `${num(walletAmount)} XAF` : "-"}
                       </Text>
@@ -2982,18 +2982,14 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 10,
   },
-  priceCardWalletRow: {
+  priceCardWalletInner: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-  },
-  priceCardWalletInner: {
-    flex: 1,
     backgroundColor: "#fff",
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    gap: 2,
+    gap: 10,
   },
   priceWalletIcon: { width: 40, height: 40 },
   priceCardPlainRow: { paddingHorizontal: 6, paddingTop: 12 },
