@@ -1,4 +1,5 @@
 import { listProducts } from "@/lib/data/products"
+import { listProductsByIds } from "@/lib/data/feed"
 import { listRegions } from "@/lib/data/regions"
 import { ProductCard } from "@/components/organisms/ProductCard/ProductCard"
 import { DynamicHeading } from "./DynamicHeading"
@@ -13,6 +14,7 @@ export const ProductShelf = async ({
   withLocation = false,
   perRow = 6,
   flushTop = false,
+  rankedIds,
 }: {
   heading?: string
   locale?: string
@@ -21,6 +23,7 @@ export const ProductShelf = async ({
   withLocation?: boolean
   perRow?: number
   flushTop?: boolean
+  rankedIds?: string[]
 }) => {
   const user = await retrieveCustomer().catch(() => null)
   const savedCity = (user as any)?.addresses?.[0]?.city as
@@ -30,12 +33,21 @@ export const ProductShelf = async ({
   let products: any[] = []
   try {
     const regions = await listRegions()
-    const result = await listProducts({
-      queryParams: { limit, offset },
-      countryCode: locale,
-      regionId: regions?.[0]?.id,
-    })
-    products = result?.response?.products || []
+    const regionId = regions?.[0]?.id
+    if (rankedIds?.length) {
+      products = await listProductsByIds({
+        ids: rankedIds,
+        countryCode: locale,
+        regionId,
+      })
+    } else {
+      const result = await listProducts({
+        queryParams: { limit, offset },
+        countryCode: locale,
+        regionId,
+      })
+      products = result?.response?.products || []
+    }
   } catch {
     products = []
   }

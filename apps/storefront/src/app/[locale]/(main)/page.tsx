@@ -9,11 +9,13 @@ import {
   ShopByStyleSection,
 } from "@/components/sections"
 import { ForYouShelf } from "@/components/sections/ForYouShelf/ForYouShelf"
+import { HomeFeed } from "@/components/sections/HomeFeed/HomeFeed"
 
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import Script from "next/script"
 import { listRegions } from "@/lib/data/regions"
+import { getRankedProductIds } from "@/lib/data/feed"
 import {
   buildHreflangAlternates,
   getStorefrontLocales,
@@ -110,6 +112,12 @@ export default async function Home({
 
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Hybreed"
 
+  const region = (await listRegions().catch(() => []))?.[0]
+  const rankedIds = await getRankedProductIds({
+    limit: 20,
+    regionId: region?.id,
+  }).catch(() => [])
+
   return (
     <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start text-primary">
       <link
@@ -152,12 +160,21 @@ export default async function Home({
       <div className="px-[5px] lg:px-10 w-full">
         <HomeCategories heading="Shop by category" />
       </div>
-      <ProductShelf locale={locale} withLocation />
+      <ProductShelf
+        locale={locale}
+        withLocation
+        rankedIds={rankedIds.slice(0, 10)}
+      />
       <ForYouShelf locale={locale} />
       <BannerSection />
-      <ProductShelf heading="More to love" locale={locale} offset={10} />
+      <ProductShelf
+        heading="More to love"
+        locale={locale}
+        rankedIds={rankedIds.slice(10, 20)}
+      />
       <ShopByStyleSection />
       <BlogSection />
+      <HomeFeed excludeIds={rankedIds} regionId={region?.id} />
     </main>
   )
 }
