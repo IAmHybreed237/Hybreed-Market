@@ -1434,10 +1434,10 @@ const menuStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F5F5F7" },
+  safe: { flex: 1, backgroundColor: "#f6f7fb" },
   page: {
     flexGrow: 1,
-    backgroundColor: "#F5F5F7",
+    backgroundColor: "#f6f7fb",
     paddingHorizontal: 8,
     paddingTop: 4,
     paddingBottom: 24,
@@ -1498,7 +1498,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   logoutCancelText: { fontSize: 16, fontWeight: "600", color: "#1F1F23" },
-  scroll: { flex: 1, backgroundColor: "#F5F5F7" },
+  scroll: { flex: 1, backgroundColor: "#f6f7fb" },
   headerBar: {
     backgroundColor: "#fff",
     borderBottomLeftRadius: 24,
