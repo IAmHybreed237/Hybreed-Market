@@ -106,6 +106,7 @@ const HeartIcon = ({
 );
 
 const walletIcon = require("../../../assets/img/wallet-icon.png");
+const hbWalletIcon = require("../../../assets/img/wallet/wallet.png");
 
 
 const FloatBtns = createAnimatedComponent(View as any);
@@ -1935,12 +1936,15 @@ const SheetModal = ({
                       <Text style={[styles.priceCardAmount, { fontSize: 19, fontWeight: "700", color: "#00C451" }]}>
                         {walletAmount != null ? `${num(walletAmount)} XAF` : "-"}
                       </Text>
-                      <Text style={[styles.priceCardLabelWallet, { color: "#00C451" }]}>
-                        {t("pdp.with_wallet")}
-                      </Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+                        <Text style={[styles.priceCardLabelWallet, { color: "#00C451" }]}>
+                          {t("pdp.with_wallet")}
+                        </Text>
+                        <Ionicons name="chevron-forward" size={13} color="#00C451" />
+                      </View>
                     </View>
                     <Image
-                      source={walletIcon}
+                      source={hbWalletIcon}
                       style={styles.priceWalletIcon}
                       contentFit="contain"
                     />
