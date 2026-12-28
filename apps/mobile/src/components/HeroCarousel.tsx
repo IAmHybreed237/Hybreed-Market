@@ -12,10 +12,12 @@ import {
 import { CssGradient } from "./CssGradient";
 import { useT } from "../lib/i18n";
 import type { TranslationKey } from "../lib/i18n/en";
+import { getBanners, openBannerLink, slotBanners, type Banner } from "../lib/banners";
+import { mediaAsset } from "../lib/data";
 
 const bannerMobile = require("../../assets/img/hero/banner-mobile.png");
 
-const SLIDES = [
+const DEFAULT_SLIDES = [
   {
     kind: "image" as const,
     heading: "hero.sale" as TranslationKey,
@@ -75,9 +77,10 @@ const SLIDES = [
   },
 ];
 
-const REAL_SLIDE_COUNT = SLIDES.length;
+// fallback only — shown until the first admin banner exists for the slot
+const REAL_SLIDE_COUNT = DEFAULT_SLIDES.length;
 // web loops slides + a clone of slide 0 for the silent wrap-around
-const LOOPED = [...SLIDES, SLIDES[0]];
+const DEFAULT_LOOPED = [...DEFAULT_SLIDES, DEFAULT_SLIDES[0]];
 
 const goTo = (href: string) => {
   if (href === "/seller") {
@@ -87,7 +90,7 @@ const goTo = (href: string) => {
   }
 };
 
-const SlideContent = ({ slide }: { slide: (typeof LOOPED)[number] }) => {
+const SlideContent = ({ slide }: { slide: (typeof DEFAULT_LOOPED)[number] }) => {
   const t = useT();
   if (slide.kind === "image") {
     return (
@@ -121,13 +124,58 @@ const SlideContent = ({ slide }: { slide: (typeof LOOPED)[number] }) => {
   );
 };
 
+
+/** Pure-image admin slide — the artwork itself carries whatever copy the
+    designer put in it; the tap target comes from the banner's link. */
+const AdminSlide = ({ banner }: { banner: Banner }) => {
+  const t = useT();
+  return (
+    <Pressable
+      style={styles.slideInner}
+      onPress={() => openBannerLink(banner)}
+      accessibilityLabel="Advertisement"
+    >
+      <Image
+        source={{ uri: mediaAsset(banner.image, "card") }}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        transition={150}
+      />
+      <View style={styles.adBadge} pointerEvents="none">
+        <Text style={styles.adText}>{t("hero.ad")}</Text>
+      </View>
+    </Pressable>
+  );
+};
+
 export const HeroCarousel = () => {
   const { width } = useWindowDimensions();
   const slideWidth = width;
   const slideHeight = ((width - 12) * 400) / 750;
   const [index, setIndex] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const listRef = useRef<FlatList<(typeof LOOPED)[number]>>(null);
+  const listRef = useRef<FlatList<unknown>>(null);
+
+  // admin-managed slides win as soon as one exists; bundled slides are the
+  // fallback so the slot never renders empty (fresh install, offline, …)
+  const [adminSlides, setAdminSlides] = useState<Banner[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void getBanners().then(feed => {
+      if (!alive) return;
+      setAdminSlides(slotBanners(feed, "home_hero").filter(b => b.image));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const useAdmin = adminSlides.length > 0;
+  const looped: unknown[] = useAdmin
+    ? [...adminSlides, adminSlides[0]]
+    : DEFAULT_LOOPED;
+  const realCount = useAdmin ? adminSlides.length : REAL_SLIDE_COUNT;
+
 
   const scrollTo = useCallback(
     (i: number, animated = true) => {
@@ -140,16 +188,16 @@ export const HeroCarousel = () => {
   useEffect(() => {
     if (dragging) return;
     const t = setTimeout(() => {
-      scrollTo((index + 1) % LOOPED.length);
+      scrollTo((index + 1) % looped.length);
     }, 7000);
     return () => clearTimeout(t);
-  }, [index, dragging, scrollTo]);
+  }, [index, dragging, scrollTo, looped.length]);
 
   const onMomentumScrollEnd = useCallback(
     (e: { nativeEvent: { contentOffset: { x: number } } }) => {
       const i = Math.round(e.nativeEvent.contentOffset.x / slideWidth);
       setIndex(i);
-      if (i === REAL_SLIDE_COUNT) {
+      if (i === realCount) {
         // silently snap back to slide 0 after reaching the clone
         requestAnimationFrame(() => {
           listRef.current?.scrollToOffset({ offset: 0, animated: false });
@@ -157,24 +205,30 @@ export const HeroCarousel = () => {
         });
       }
     },
-    [slideWidth]
+    [slideWidth, realCount]
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: (typeof LOOPED)[number] }) => (
+    ({ item }: { item: unknown }) => (
       <View style={{ width: slideWidth, height: slideHeight }}>
-        <SlideContent slide={item} />
+        {useAdmin ? (
+          <AdminSlide banner={item as Banner} />
+        ) : (
+          <SlideContent slide={item as (typeof DEFAULT_LOOPED)[number]} />
+        )}
       </View>
     ),
-    [slideWidth, slideHeight]
+    [slideWidth, slideHeight, useAdmin]
   );
 
   return (
     <View style={styles.section}>
       <FlatList
         ref={listRef}
-        data={LOOPED}
-        keyExtractor={(item, i) => `${item.heading}-${i}`}
+        data={looped}
+        keyExtractor={(item, i) =>
+          useAdmin ? `${(item as Banner).key}-${i}` : `${(item as (typeof DEFAULT_LOOPED)[number]).heading}-${i}`
+        }
         renderItem={renderItem}
         horizontal
         pagingEnabled

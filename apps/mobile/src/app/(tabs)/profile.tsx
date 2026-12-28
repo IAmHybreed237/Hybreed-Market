@@ -47,6 +47,7 @@ import {
   type WalletStatement,
   mediaAsset,
 } from "../../lib/data";
+import { getBanners, openBannerLink, slotBanners, type Banner } from "../../lib/banners";
 
 const Chevron = ({ size = 16 }: { size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" stroke="#8A8A96">
@@ -274,6 +275,19 @@ export default function ProfileScreen() {
   const [loading, setLoading] = useState(true);
   const name = getCustomerName(customer);
   const cardW = (width - 16 - 10) / 3;
+
+    // admin promo banner for the ad strip — fallback gradient when empty
+  const [profilePromo, setProfilePromo] = useState<Banner | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void getBanners().then(feed => {
+      if (!alive) return;
+      setProfilePromo(slotBanners(feed, "profile_promo")[0] ?? null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // reload on every focus — tabs stay mounted, so sign-in / logout elsewhere
   // must be picked up when the user comes back here
@@ -814,22 +828,39 @@ export default function ProfileScreen() {
             </ScrollView>
           </View>
 
-          {/* 6) PROMO BANNER */}
-          <View style={styles.promoCard}>
-            <CssGradient
-              angle={120}
-              stops={[
-                { offset: 0, color: "#2563EB" },
-                { offset: 1, color: "#60A5FA" },
-              ]}
-            />
-            <View style={styles.promoTextWrap}>
-              <Text style={styles.promoText}>{t("profile.promo_deals")}</Text>
+          {/* 6) PROMO BANNER — admin artwork wins; the gradient placeholder
+              is the fallback while the slot has no live banner */}
+          {profilePromo?.image ? (
+            <Pressable
+              style={styles.promoCard}
+              onPress={() => openBannerLink(profilePromo)}
+            >
+              <Image
+                source={{ uri: mediaAsset(profilePromo.image, "card") }}
+                style={StyleSheet.absoluteFill}
+                resizeMode="cover"
+              />
+              <View style={styles.promoAd}>
+                <Text style={styles.promoAdText}>{t("hero.ad")}</Text>
+              </View>
+            </Pressable>
+          ) : (
+            <View style={styles.promoCard}>
+              <CssGradient
+                angle={120}
+                stops={[
+                  { offset: 0, color: "#2563EB" },
+                  { offset: 1, color: "#60A5FA" },
+                ]}
+              />
+              <View style={styles.promoTextWrap}>
+                <Text style={styles.promoText}>{t("profile.promo_deals")}</Text>
+              </View>
+              <View style={styles.promoAd}>
+                <Text style={styles.promoAdText}>{t("hero.ad")}</Text>
+              </View>
             </View>
-            <View style={styles.promoAd}>
-              <Text style={styles.promoAdText}>{t("hero.ad")}</Text>
-            </View>
-          </View>
+          )}
 
           {/* 6b) ORDERS HUB — sellers also get the quick-card entries here
               since the header cards are hidden for them */}

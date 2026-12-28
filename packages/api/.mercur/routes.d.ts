@@ -510,6 +510,9 @@ export type Routes = {
             };
         };
         auctions: typeof import("../src/api/admin/auctions/route");
+        banners: typeof import("../src/api/admin/banners/route") & {
+            upload: typeof import("../src/api/admin/banners/upload/route");
+        };
         custom: typeof import("../src/api/admin/custom/route");
         escrow: typeof import("../src/api/admin/escrow/route");
         installments: typeof import("../src/api/admin/installments/route") & {
@@ -691,6 +694,7 @@ export type Routes = {
                 verify: typeof import("../src/api/store/auth/whatsapp/verify/route");
             };
         };
+        banners: typeof import("../src/api/store/banners/route");
         custom: typeof import("../src/api/store/custom/route");
         deals: typeof import("../src/api/store/deals/route");
         directPurchases: typeof import("../src/api/store/direct-purchases/route");

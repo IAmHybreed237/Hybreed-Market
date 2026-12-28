@@ -1,31 +1,58 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mediaAsset } from "../lib/data";
 import { useT } from "../lib/i18n";
 import { theme } from "../theme";
+import { getBanners, openBannerLink, slotBanners, type Banner } from "../lib/banners";
 
 export const HomeBanner = () => {
   const t = useT();
+  // the first live admin banner wins; everything falls back to the built-in
+  // copy/artwork so the card never renders empty
+  const [banner, setBanner] = useState<Banner | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void getBanners().then(feed => {
+      if (!alive) return;
+      setBanner(slotBanners(feed, "home_mid")[0] ?? null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const chip = banner?.text_chip || t("banner.chip");
+  const heading = banner?.text_heading || t("banner.heading");
+  const sub = banner?.text_sub || t("banner.sub");
+  const cta = banner?.text_cta || t("banner.explore");
+  const image = banner?.image
+    ? mediaAsset(banner.image, "card")
+    : mediaAsset("/images/banner-section/Image.jpg", "card");
+  const onPress = () => {
+    if (banner) openBannerLink(banner);
+    else router.push("/(tabs)/catalog");
+  };
+
   return (
   <View style={styles.card}>
     <View style={styles.textCol}>
       <View style={styles.chip}>
-        <Text style={styles.chipText}>{t("banner.chip")}</Text>
+        <Text style={styles.chipText}>{chip}</Text>
       </View>
       <Text style={styles.heading}>
-        {t("banner.heading")}
+        {heading}
       </Text>
       <Text style={styles.sub}>
-        {t("banner.sub")}
+        {sub}
       </Text>
-      <Pressable style={styles.btn} onPress={() => router.push("/(tabs)/catalog")}>
-        <Text style={styles.btnText}>{t("banner.explore")}</Text>
+      <Pressable style={styles.btn} onPress={onPress}>
+        <Text style={styles.btnText}>{cta}</Text>
       </Pressable>
     </View>
     <Image
-      source={{ uri: mediaAsset("/images/banner-section/Image.jpg", "card") }}
+      source={{ uri: image }}
       style={styles.image}
       contentFit="cover"
       transition={200}

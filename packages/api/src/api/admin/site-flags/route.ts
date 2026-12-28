@@ -7,6 +7,7 @@ import {
   isConfigKey,
   isPrebuiltKey,
 } from "../../../lib/site-flag-keys"
+import { isBannerKey } from "../../../lib/banner-slots"
 
 const KEY_PATTERN = /^[a-z][a-z0-9_]{1,40}$/
 
@@ -44,7 +45,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     : rows
 
   const visible = (all ?? [])
-    .filter((f: any) => !isConfigKey(f.key))
+    .filter((f: any) => !isConfigKey(f.key) && !isBannerKey(f.key))
     .sort((a: any, b: any) => {
       if (a.key === DEFAULT_FLAG_KEY) return -1
       if (b.key === DEFAULT_FLAG_KEY) return 1
@@ -102,7 +103,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         f.enabled &&
         f.key !== key &&
         f.key !== DEFAULT_FLAG_KEY &&
-        !isConfigKey(f.key),
+        !isConfigKey(f.key) &&
+        !isBannerKey(f.key),
     )
     if (conflict) {
       res.status(409).json({
