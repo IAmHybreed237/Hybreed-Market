@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -237,6 +238,7 @@ export default function WalletScreen() {
   const [balance, setBalance] = useState(0);
   const [points, setPoints] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [monthSpend, setMonthSpend] = useState(0);
   const [escrow, setEscrow] = useState(0);
   const [debt, setDebt] = useState(0);
@@ -294,7 +296,7 @@ export default function WalletScreen() {
     return () => clearInterval(t);
   }, [promoStep]);
 
-  const refreshDebt = () => {
+  const refreshDebt = () =>
     listInstallmentPlans().then(plans => {
       const active = plans.filter(p => p.status === "active");
       setDebt(
@@ -310,21 +312,21 @@ export default function WalletScreen() {
         .sort();
       setNextDue(dues[0] ?? null);
     });
-  };
 
-  const refreshWallet = () => {
-    getWalletStatement().then(w => {
-      if (!w) return;
-      setBalance(w.balance);
-      setPoints(w.points);
-      setMonthSpend(monthlySpend(w.entries));
-      setBonusClaimed(w.first_topup_bonus_claimed);
-    });
-    getEscrow().then(e => {
-      if (e) setEscrow(e.total);
-    });
-    refreshDebt();
-  };
+  const refreshWallet = () =>
+    Promise.all([
+      getWalletStatement().then(w => {
+        if (!w) return;
+        setBalance(w.balance);
+        setPoints(w.points);
+        setMonthSpend(monthlySpend(w.entries));
+        setBonusClaimed(w.first_topup_bonus_claimed);
+      }),
+      getEscrow().then(e => {
+        if (e) setEscrow(e.total);
+      }),
+      refreshDebt(),
+    ]).then(() => {});
 
   useEffect(() => {
     let alive = true;
@@ -360,7 +362,31 @@ export default function WalletScreen() {
         showsVerticalScrollIndicator={false}
         onScroll={e => setScrolled(e.nativeEvent.contentOffset.y > 4)}
         scrollEventThrottle={16}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              refreshWallet().finally(() => setRefreshing(false));
+            }}
+            tintColor="#2563EB"
+            colors={["#2563EB"]}
+            progressBackgroundColor="#FFFFFF"
+            progressViewOffset={insets.top + 44}
+          />
+        }
       >
+        {/* extends the hero color into the pull-down bounce area */}
+        <View
+          style={{
+            position: "absolute",
+            top: -800,
+            left: 0,
+            right: 0,
+            height: 800,
+            backgroundColor: "#E6EDFB",
+          }}
+        />
         {/* B - hero panel */}
         <View style={styles.panel}>
           {/* B1 bento */}
