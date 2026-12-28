@@ -19,6 +19,7 @@ const updateStoreCurrencies = createWorkflow(
   (input: {
     supported_currencies: { currency_code: string; is_default?: boolean }[];
     store_id: string;
+    default_region_id?: string;
   }) => {
     const normalizedInput = transform({ input }, (data) => {
       return {
@@ -30,6 +31,9 @@ const updateStoreCurrencies = createWorkflow(
               is_default: currency.is_default ?? false,
             })
           ),
+          ...(data.input.default_region_id
+            ? { default_region_id: data.input.default_region_id }
+            : {}),
         },
       };
     });
@@ -54,7 +58,9 @@ export default async function setupCameroon({ container }: ExecArgs) {
     r.countries?.some((c) => c.iso_2 === "cm")
   );
 
+  let cmRegionId: string | undefined;
   if (cmRegion) {
+    cmRegionId = cmRegion.id;
     logger.info(`Cameroon already assigned to region ${cmRegion.id}, skipping.`);
   } else {
     const { result } = await createRegionsWorkflow(container).run({
@@ -69,6 +75,7 @@ export default async function setupCameroon({ container }: ExecArgs) {
         ],
       },
     });
+    cmRegionId = result[0].id;
     logger.info(`Created Cameroon region: ${result[0].id}`);
   }
 
@@ -83,18 +90,18 @@ export default async function setupCameroon({ container }: ExecArgs) {
     logger.info("Created tax region for cm.");
   }
 
-  // 3. Add XAF to store supported currencies (keep EUR as default until
-  //    products carry XAF prices)
+  // 3. XAF as the store's default currency, Cameroon as the default region
   const [store] = await storeModuleService.listStores();
   await updateStoreCurrencies(container).run({
     input: {
       store_id: store.id,
+      default_region_id: cmRegionId,
       supported_currencies: [
-        { currency_code: "eur", is_default: true },
+        { currency_code: "xaf", is_default: true },
+        { currency_code: "eur" },
         { currency_code: "usd" },
-        { currency_code: "xaf" },
       ],
     },
   });
-  logger.info("Added xaf to store currencies.");
+  logger.info("Set xaf as default currency and Cameroon as default region.");
 }
