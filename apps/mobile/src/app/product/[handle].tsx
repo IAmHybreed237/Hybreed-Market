@@ -3092,7 +3092,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   priceWalletIcon: { width: 40, height: 40 },
-  priceCardPlainRow: { paddingHorizontal: 6, paddingTop: 12 },
+  priceCardPlainRow: { paddingHorizontal: 6, paddingTop: 8 },
   pricePlainAmounts: {
     flexDirection: "row",
     alignItems: "baseline",
