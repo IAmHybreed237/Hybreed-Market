@@ -695,15 +695,17 @@ const Toggle = ({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 // ---- Screen ----
 
 export default function SearchScreen() {
-  const params = useLocalSearchParams<{ q?: string; similar?: string }>();
+  const params = useLocalSearchParams<{ q?: string; similar?: string; max?: string }>();
   const qParam = typeof params.q === "string" ? params.q : "";
   const similarParam = typeof params.similar === "string" ? params.similar : "";
+  const maxParam = Number(params.max) || 0;
   // remount on q/similar change so all filter/search state resets like the web page
   return (
     <SearchScreenInner
-      key={`${qParam}|${similarParam}`}
+      key={`${qParam}|${similarParam}|${maxParam}`}
       initialQ={qParam}
       similarId={similarParam || null}
+      initialMax={maxParam}
     />
   );
 }
@@ -711,9 +713,11 @@ export default function SearchScreen() {
 function SearchScreenInner({
   initialQ,
   similarId,
+  initialMax,
 }: {
   initialQ: string;
   similarId: string | null;
+  initialMax?: number;
 }) {
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -721,7 +725,9 @@ function SearchScreenInner({
 
   const [q, setQ] = useState(initialQ);
   const [sort, setSort] = useState<SortId>("popular");
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<Filters>(() =>
+    initialMax ? { ...EMPTY_FILTERS, max: initialMax } : EMPTY_FILTERS,
+  );
   const [products, setProducts] = useState<Product[]>([]);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);

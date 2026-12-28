@@ -106,7 +106,7 @@ const HeartIcon = ({
 );
 
 const walletIcon = require("../../../assets/img/wallet-icon.png");
-const cheaperArt = require("../../../assets/img/sell-hero.png");
+
 
 const FloatBtns = createAnimatedComponent(View as any);
 const MiniHdr = createAnimatedComponent(View as any);
@@ -1543,6 +1543,7 @@ export default function ProductScreen() {
         pipWeeks={pipWeeks}
         amount={amount}
         oldAmount={oldAmount}
+        similar={likeList}
         firstImage={gallery[0]}
         outOfStock={outOfStock}
         onCheckoutFromParts={checkoutFromParts}
@@ -1669,6 +1670,7 @@ const SheetModal = ({
   pipWeeks,
   amount,
   oldAmount,
+  similar,
   firstImage,
   outOfStock,
   onCheckoutFromParts,
@@ -1686,6 +1688,7 @@ const SheetModal = ({
   pipWeeks: number;
   amount: number | null;
   oldAmount: number | null;
+  similar: Product[];
   firstImage?: string;
   outOfStock: boolean;
   onCheckoutFromParts: () => void;
@@ -1765,6 +1768,14 @@ const SheetModal = ({
   }));
   if (!sheet) return null;
   const walletAmount = amount != null ? Math.round(amount * 0.97) : null;
+  const cheaper = (() => {
+    if (amount == null) return { count: 0, min: null as number | null };
+    const prices = similar
+      .filter(p => p.id !== product.id)
+      .map(p => getProductPrice(p)?.amount)
+      .filter((n): n is number => n != null && n < amount);
+    return { count: prices.length, min: prices.length ? Math.min(...prices) : null };
+  })();
 
   return (
     <View style={styles.sheetOverlay}>
@@ -1939,16 +1950,42 @@ const SheetModal = ({
                     </Text>
                   </View>
                 </View>
-                <View style={styles.cheaperCard}>
-                  <Text style={styles.cheaperTitle}>
-                    {t("pdp.cheaper_options")}
-                  </Text>
-                  <Image
-                    source={cheaperArt}
-                    style={styles.cheaperArt}
-                    contentFit="contain"
-                  />
-                </View>
+                {cheaper.count > 0 && (
+                  <Pressable
+                    style={styles.cheaperCard}
+                    onPress={() => {
+                      onClose();
+                      router.push({
+                        pathname: "/search",
+                        params: {
+                          similar: product.id,
+                          max: String(amount! - 1),
+                        },
+                      } as never);
+                    }}
+                  >
+                    {firstImage ? (
+                      <Image
+                        source={
+                          mediaAsset(firstImage, "thumb") ?? firstImage
+                        }
+                        style={styles.cheaperThumb}
+                        contentFit="cover"
+                      />
+                    ) : null}
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.cheaperTitle}>
+                        {t("pdp.cheaper_options")}
+                      </Text>
+                      <Text style={styles.cheaperFrom}>
+                        {t("pdp.cheaper_from", {
+                          price: `${num(cheaper.min ?? 0)} XAF`,
+                        })}
+                      </Text>
+                    </View>
+                    <Text style={styles.cheaperCount}>{cheaper.count}</Text>
+                  </Pressable>
+                )}
                 <Text style={styles.priceNote}>
                   {t("pdp.wallet_note")}
                 </Text>
@@ -3012,18 +3049,34 @@ const styles = StyleSheet.create({
     backgroundColor: "#f6f7fb",
     borderRadius: 20,
     marginTop: 10,
-    paddingLeft: 16,
+    padding: 10,
     flexDirection: "row",
     alignItems: "center",
+    gap: 12,
     overflow: "hidden",
   },
+  cheaperThumb: {
+    width: 52,
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: "#fff",
+  },
   cheaperTitle: {
-    flex: 1,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "600",
     color: "#1F1F23",
   },
-  cheaperArt: { width: 72, height: 72 },
+  cheaperFrom: {
+    fontSize: 12,
+    color: "#8A8A96",
+    marginTop: 2,
+  },
+  cheaperCount: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#8A8A96",
+    marginRight: 4,
+  },
   priceCardLabelWallet: {
     fontSize: 12,
     fontWeight: "500",
