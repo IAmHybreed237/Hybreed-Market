@@ -4,7 +4,7 @@ import { Badge, Button } from "@/components/atoms"
 import { CartDropdownItem, Dropdown } from "@/components/molecules"
 import { usePrevious } from "@/hooks/usePrevious"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
-import { CartIcon } from "@/icons"
+import { HeaderCartIcon } from "@/icons/header"
 import { convertToLocale } from "@/lib/helpers/money"
 import { filterValidCartItems } from "@/lib/helpers/filter-valid-cart-items"
 import { HttpTypes } from "@medusajs/types"
@@ -74,15 +74,18 @@ export const CartDropdown = () => {
     >
       <LocalizedClientLink
         href="/cart"
-        className="relative"
+        className="relative flex flex-col items-center justify-center gap-1 px-1 h-full text-white hover:text-white/80 transition-colors"
         aria-label="Go to cart"
       >
-        <CartIcon size={24} />
-        {Boolean(cartItemsCount) && (
-          <Badge className="absolute -top-2 -right-2 w-4 h-4 p-0">
-            {cartItemsCount}
-          </Badge>
-        )}
+        <span className="relative">
+          <HeaderCartIcon size={26} />
+          {Boolean(cartItemsCount) && (
+            <Badge className="absolute -top-2 -right-2 w-4 h-4 p-0">
+              {cartItemsCount}
+            </Badge>
+          )}
+        </span>
+        <span className="text-[14px] leading-4 hidden sm:block">Cart</span>
       </LocalizedClientLink>
       <Dropdown show={open}>
         <div className="lg:w-[460px] shadow-lg">

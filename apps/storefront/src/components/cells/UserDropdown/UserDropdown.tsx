@@ -2,7 +2,7 @@
 
 import { LogoutButton, NavigationItem } from "@/components/atoms"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
-import { ProfileIcon } from "@/icons"
+import { HeaderProfileIcon } from "@/icons/header"
 import { useUnreads } from "@talkjs/react"
 import { useState } from "react"
 
@@ -31,10 +31,18 @@ export const UserDropdown = ({
     >
       <LocalizedClientLink
         href={isLoggedIn ? "/user" : "/login"}
-        className="relative"
+        className="relative flex flex-col items-center justify-center gap-1 px-1 h-full text-white hover:text-white/80 transition-colors"
         aria-label="Go to user profile"
       >
-        <ProfileIcon size={26} />
+        <span className="relative">
+          <HeaderProfileIcon size={26} />
+          {isLoggedIn && (
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E83B55] text-[10px] font-bold text-white flex items-center justify-center pointer-events-none">
+              1
+            </span>
+          )}
+        </span>
+        <span className="text-[14px] leading-4 hidden sm:block">Profile</span>
       </LocalizedClientLink>
       {open && (
         <div className="absolute right-0 top-full pt-2 z-50" data-testid="user-dropdown">

@@ -45,11 +45,13 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { HbMark } from "@/components/atoms"
 import {
   LocationIcon,
-  OrderIcon,
-  HeartIcon,
-  SparkIcon,
   ArrowDownIcon,
 } from "@/icons"
+import {
+  HeaderAssistantIcon,
+  HeaderOrdersIcon,
+  HeaderFavoritesIcon,
+} from "@/icons/header"
 import { listCategories } from "@/lib/data/categories"
 import { getActiveFlag } from "@/lib/data/site-flags"
 import { getWalletStatement } from "@/lib/data/wallet"
@@ -219,46 +221,29 @@ export const Header = async ({ locale }: { locale: string }) => {
           >
             <HeaderNavItem
               href="/categories"
-              icon={<SparkIcon size={26} />}
+              icon={<HeaderAssistantIcon size={26} />}
               label="Assistant"
             />
             <HeaderNavItem
               href="/user/orders"
-              icon={<OrderIcon size={26} />}
+              icon={<HeaderOrdersIcon size={26} />}
               label="Orders"
             />
             <HeaderNavItem
               href="/user/favorites"
-              icon={<HeartIcon size={26} />}
+              icon={<HeaderFavoritesIcon size={26} />}
               label="Favorites"
             />
-            <div className="relative flex flex-col items-center justify-center gap-1 h-full text-white">
-              <span className="relative">
-                <UserDropdown
-                  isLoggedIn={isLoggedIn}
-                  walletBalance={fmtBalance}
-                  userName={
-                    [user?.first_name, user?.last_name]
-                      .filter(Boolean)
-                      .join(" ") || user?.email || undefined
-                  }
-                />
-                {isLoggedIn && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E83B55] text-[10px] font-bold text-white flex items-center justify-center pointer-events-none">
-                    1
-                  </span>
-                )}
-              </span>
-              <span className="text-[13px] leading-4 hidden sm:block">
-                Profile
-              </span>
-            </div>
-            <div className="flex flex-col items-center justify-center gap-1 h-full text-white">
-              <CartDropdown />
-              <span className="text-[13px] leading-4 hidden sm:block">
-                Cart
-              </span>
-            </div>
+            <UserDropdown
+              isLoggedIn={isLoggedIn}
+              walletBalance={fmtBalance}
+              userName={
+                [user?.first_name, user?.last_name]
+                  .filter(Boolean)
+                  .join(" ") || user?.email || undefined
+              }
+            />
+            <CartDropdown />
 
           </div>
         </div>
