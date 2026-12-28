@@ -1305,7 +1305,15 @@ const MenuSheet = ({ onClose }: { onClose: () => void }) => {
           <View style={menuStyles.handleAbove} pointerEvents="none">
             <View style={menuStyles.handle} />
           </View>
-          <View {...panResponder.panHandlers} style={{ flexShrink: 1 }}>
+          <View
+            {...panResponder.panHandlers}
+            style={{
+              flexShrink: 1,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              overflow: "hidden",
+            }}
+          >
           <ScrollView
             style={menuStyles.scroll}
             contentContainerStyle={menuStyles.scrollContent}
@@ -1363,6 +1371,8 @@ const menuStyles = StyleSheet.create({
     right: 0,
     bottom: 0,
     justifyContent: "flex-end",
+    zIndex: 50,
+    elevation: 50,
   },
   backdrop: {
     position: "absolute",
