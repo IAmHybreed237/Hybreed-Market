@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { ShoppingBag } from "@medusajs/icons"
 import { getAuthHeaders } from "@mercurjs/admin"
 import {
   Badge,
@@ -14,6 +15,7 @@ declare const __BACKEND_URL__: string
 
 export const config = {
   label: "Pickup desk",
+  icon: ShoppingBag,
 }
 
 type Shipment = {

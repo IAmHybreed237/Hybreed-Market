@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { UserGroup } from "@medusajs/icons"
 import { getAuthHeaders } from "@mercurjs/admin"
 import {
   Badge,
@@ -13,6 +14,7 @@ declare const __BACKEND_URL__: string
 
 export const config = {
   label: "Seller applications",
+  icon: UserGroup,
 }
 
 type Application = {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Adjustments } from "@medusajs/icons"
 import { getAuthHeaders } from "@mercurjs/admin"
 import {
   Button,
@@ -12,6 +13,7 @@ declare const __BACKEND_URL__: string
 
 export const config = {
   label: "Platform settings",
+  icon: Adjustments,
 }
 
 type Config = {

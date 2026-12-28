@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { CircleSliders } from "@medusajs/icons"
 import { getAuthHeaders } from "@mercurjs/admin"
 import { Button, Heading, Input, Switch, Text } from "@medusajs/ui"
 
@@ -6,6 +7,7 @@ declare const __BACKEND_URL__: string
 
 export const config = {
   label: "Site flags",
+  icon: CircleSliders,
 }
 
 type Flag = {

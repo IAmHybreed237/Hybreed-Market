@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Cash } from "@medusajs/icons"
 import { getAuthHeaders } from "@mercurjs/admin"
 import {
   Badge,
@@ -14,6 +15,7 @@ declare const __BACKEND_URL__: string
 
 export const config = {
   label: "Wallet top-ups",
+  icon: Cash,
 }
 
 type Topup = {
