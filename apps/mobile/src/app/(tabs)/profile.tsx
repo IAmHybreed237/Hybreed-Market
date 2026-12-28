@@ -255,6 +255,13 @@ export default function ProfileScreen() {
   const logout = async () => {
     setLogoutOpen(false);
     await setAuthToken(null);
+    // tabs never unmount, so replace() to the same screen won't reset
+    // state — clear it by hand or the seller/buyer view stays stale
+    setCustomer(null);
+    setWallet(null);
+    setSellerState(null);
+    setActiveOrderItems([]);
+    setHub({ wishlistCount: 0 });
     router.replace("/(tabs)/profile" as never);
   };
   const [customer, setCustomer] = useState<Customer | null>(null);
