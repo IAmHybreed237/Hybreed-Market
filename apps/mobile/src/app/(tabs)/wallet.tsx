@@ -353,6 +353,7 @@ export default function WalletScreen() {
 
   return (
     <View style={styles.page}>
+      <View style={styles.bounceBand} pointerEvents="none" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -376,17 +377,6 @@ export default function WalletScreen() {
           />
         }
       >
-        {/* extends the hero color into the pull-down bounce area */}
-        <View
-          style={{
-            position: "absolute",
-            top: -800,
-            left: 0,
-            right: 0,
-            height: 800,
-            backgroundColor: "#E6EDFB",
-          }}
-        />
         {/* B - hero panel */}
         <View style={styles.panel}>
           {/* B1 bento */}
@@ -832,8 +822,16 @@ export default function WalletScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: "#F5F5F7" },
-  scroll: { flex: 1, backgroundColor: "#F5F5F7" },
-  content: { flexGrow: 1 },
+  scroll: { flex: 1, backgroundColor: "transparent" },
+  bounceBand: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 500,
+    backgroundColor: "#E6EDFB",
+  },
+  content: { flexGrow: 1, backgroundColor: "#F5F5F7" },
 
   // B - hero panel
   panel: {
