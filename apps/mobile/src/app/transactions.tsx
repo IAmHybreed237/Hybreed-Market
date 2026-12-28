@@ -193,7 +193,11 @@ export default function TransactionsScreen() {
   }, [load]);
 
   const sections = useMemo(() => {
-    const list = entries ?? [];
+    // points earn/redeem are a loyalty ledger, not money — they'd show
+    // "+500 XAF" for 500 points. Keep this page to real XAF movement.
+    const list = (entries ?? []).filter(
+      e => e.type !== "points_earn" && e.type !== "points_redeem",
+    );
     const byDay = new Map<string, WalletEntry[]>();
     for (const e of list) {
       const k = dayKey(e.created_at);
@@ -275,7 +279,7 @@ export default function TransactionsScreen() {
             <Text style={styles.signInBtnText}>{t("fav.signin_cta")}</Text>
           </Pressable>
         </View>
-      ) : entries.length === 0 ? (
+      ) : sections.length === 0 ? (
         <View style={styles.emptyWrap}>
           <MaterialCommunityIcons
             name="swap-horizontal"
