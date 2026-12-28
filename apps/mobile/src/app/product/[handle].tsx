@@ -1547,6 +1547,10 @@ export default function ProductScreen() {
         firstImage={gallery[0]}
         outOfStock={outOfStock}
         onCheckoutFromParts={checkoutFromParts}
+        onAddToCart={() => {
+          setSheet(null);
+          buy(false);
+        }}
       />
       {viewerIdx !== null && (
         <ProductImageViewer
@@ -1674,6 +1678,7 @@ const SheetModal = ({
   firstImage,
   outOfStock,
   onCheckoutFromParts,
+  onAddToCart,
 }: {
   sheet: null | "sizes" | "delivery" | "parts" | "about" | "price";
   onClose: () => void;
@@ -1692,6 +1697,7 @@ const SheetModal = ({
   firstImage?: string;
   outOfStock: boolean;
   onCheckoutFromParts: () => void;
+  onAddToCart: () => void;
 }) => {
   const insets = useSafeAreaInsets();
   const t = useT();
@@ -1776,6 +1782,11 @@ const SheetModal = ({
       .filter((n): n is number => n != null && n < amount);
     return { count: prices.length, min: prices.length ? Math.min(...prices) : null };
   })();
+  const etaDays = Number(product.metadata?.delivery_days) || 0;
+  const etaText =
+    etaDays === 1
+      ? t("mpc.tomorrow")
+      : t("pdp.deliver_in", { days: etaDays > 0 ? etaDays : "2–5" });
 
   return (
     <View style={styles.sheetOverlay}>
@@ -2045,6 +2056,34 @@ const SheetModal = ({
                 <Text style={styles.partsCtaText}>
                   {outOfStock ? t("pdp.out_of_stock") : t("pdp.to_checkout")}
                 </Text>
+              </Pressable>
+            </View>
+          )}
+
+          {sheet === "price" && (
+            <View
+              style={[
+                styles.sheetFooter,
+                {
+                  paddingHorizontal: 12,
+                  paddingTop: 12,
+                  paddingBottom: insets.bottom + 16,
+                },
+              ]}
+            >
+              <Pressable
+                style={[styles.priceCta, outOfStock && styles.partsCtaDisabled]}
+                onPress={onAddToCart}
+                disabled={outOfStock}
+              >
+                <Text style={styles.partsCtaText}>
+                  {outOfStock ? t("pdp.out_of_stock") : t("pdp.add_to_cart")}
+                </Text>
+                {!outOfStock && (
+                  <Text style={styles.priceCtaSub}>
+                    {t("pdp.deliver_eta", { when: etaText })}
+                  </Text>
+                )}
               </Pressable>
             </View>
           )}
@@ -3015,6 +3054,19 @@ const styles = StyleSheet.create({
     height: 56,
     alignItems: "center",
     justifyContent: "center",
+  },
+  priceCta: {
+    backgroundColor: "#2563EB",
+    borderRadius: 20,
+    paddingVertical: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+  },
+  priceCtaSub: {
+    color: "rgba(255,255,255,0.8)",
+    fontSize: 13,
+    fontWeight: "500",
   },
   partsCtaDisabled: { backgroundColor: colors.neutral[300] },
   partsCtaText: { color: "#fff", fontSize: 18, fontWeight: "600" },

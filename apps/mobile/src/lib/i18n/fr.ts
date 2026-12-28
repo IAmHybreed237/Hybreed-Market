@@ -305,6 +305,8 @@ export const fr: Record<TranslationKey, string> = {
   "pdp.ask_sub": "Posez vos questions au vendeur",
   "pdp.full_terms": "Conditions complètes",
   "pdp.delivery_sub": "Au point de retrait ou par coursier",
+  "pdp.deliver_eta": "Nous le livrerons {{when}}",
+  "pdp.deliver_in": "dans {{days}} jours",
   "pdp.read_more": "Lire la suite",
   "pdp.seller": "Vendeur",
   "pdp.used_item_sh": "Cet article d'occasion — {{count}} sur Second Hand",

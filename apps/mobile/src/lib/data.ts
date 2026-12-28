@@ -70,6 +70,7 @@ export type Product = {
     condition?: string;
     secondhand?: boolean;
     pay_in_parts?: { enabled?: boolean };
+    delivery_days?: number;
   } | null;
 };
 

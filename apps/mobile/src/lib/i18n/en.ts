@@ -307,6 +307,8 @@ export const en = {
   "pdp.ask_sub": "Send Questions To The Seller",
   "pdp.full_terms": "Full Terms",
   "pdp.delivery_sub": "To pickup point or by courier",
+  "pdp.deliver_eta": "We'll deliver it {{when}}",
+  "pdp.deliver_in": "in {{days}} days",
   "pdp.read_more": "Read more",
   "pdp.seller": "Seller",
   "pdp.used_item_sh": "This item used — {{count}} on Second Hand",
