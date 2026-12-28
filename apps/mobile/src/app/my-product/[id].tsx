@@ -286,7 +286,9 @@ export default function MyProductDetail() {
           >
             <BackIcon />
           </Pressable>
-          <Text style={styles.headerTitle}>{t("mpd.title")}</Text>
+          <Text style={styles.headerTitle} pointerEvents="none">
+            {t("mpd.title")}
+          </Text>
         </View>
       </View>
 
@@ -312,7 +314,7 @@ export default function MyProductDetail() {
           keyboardDismissMode="on-drag"
         >
           {/* identity */}
-          <View style={styles.card}>
+          <View style={[styles.card, styles.fullCard]}>
             <View style={styles.identityRow}>
               <View style={styles.thumbWrap}>
                 {product.thumbnail ? (
@@ -337,7 +339,7 @@ export default function MyProductDetail() {
           </View>
 
           {/* variants */}
-          <View style={styles.card}>
+          <View style={[styles.card, styles.fullCard]}>
             <Text style={styles.sectionTitle}>{t("mp.variants")}</Text>
             {product.variants.map((v, i) => {
               const out = v.quantity === 0;
@@ -584,14 +586,23 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 12,
   },
-  backBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: "700", color: C.text },
+  backBtn: { padding: 4, zIndex: 1 },
+  headerTitle: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    textAlign: "center",
+    fontSize: 18,
+    fontWeight: "700",
+    color: C.text,
+  },
   scroll: { flex: 1 },
   body: { padding: 12, gap: 8 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   emptyTitle: { fontSize: 17, fontWeight: "700", color: C.text },
   emptySub: { fontSize: 14, color: C.muted, textAlign: "center", marginTop: 6 },
   card: { backgroundColor: C.card, borderRadius: 20, padding: 16 },
+  fullCard: { marginHorizontal: -12 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   thumbWrap: {
     width: 72,
