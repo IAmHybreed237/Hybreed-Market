@@ -511,10 +511,15 @@ export type Routes = {
         };
         auctions: typeof import("../src/api/admin/auctions/route");
         custom: typeof import("../src/api/admin/custom/route");
+        escrow: typeof import("../src/api/admin/escrow/route");
+        installments: typeof import("../src/api/admin/installments/route") & {
+            $id: typeof import("../src/api/admin/installments/[id]/route");
+        };
         pickup: {
             handover: typeof import("../src/api/admin/pickup/handover/route");
             scan: typeof import("../src/api/admin/pickup/scan/route");
         };
+        platformSettings: typeof import("../src/api/admin/platform-settings/route");
         priorityOrders: typeof import("../src/api/admin/priority-orders/route");
         productQuestions: typeof import("../src/api/admin/product-questions/route") & {
             $id: {
@@ -535,6 +540,8 @@ export type Routes = {
         };
         siteFlags: typeof import("../src/api/admin/site-flags/route");
         wallet: {
+            accounts: typeof import("../src/api/admin/wallet/accounts/route");
+            adjust: typeof import("../src/api/admin/wallet/adjust/route");
             topups: typeof import("../src/api/admin/wallet/topups/route") & {
                 $id: typeof import("../src/api/admin/wallet/topups/[id]/route");
             };
