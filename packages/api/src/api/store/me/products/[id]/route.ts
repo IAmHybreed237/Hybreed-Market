@@ -201,7 +201,13 @@ async function fetchDetail(req: MedusaRequest, productId: string) {
         v.manage_inventory && rawQty != null && rawQty < 999999
           ? Math.round(rawQty)
           : null
-      const compareAt = Number(v.metadata?.compare_at_price ?? 0)
+      const metaCompare = Number(v.metadata?.compare_at_price ?? 0)
+      const autoUntil = Number(v.metadata?.auto_compare_at_until ?? 0)
+      const autoCompare =
+        autoUntil > Date.now()
+          ? Number(v.metadata?.auto_compare_at_price ?? 0)
+          : 0
+      const compareAt = metaCompare > 0 ? metaCompare : autoCompare
       return {
         id: v.id,
         title: v.title,
@@ -212,6 +218,7 @@ async function fetchDetail(req: MedusaRequest, productId: string) {
         manage_inventory: !!v.manage_inventory,
         quantity: tracked,
         compare_at: compareAt > 0 ? compareAt : null,
+        compare_at_auto: metaCompare <= 0 && autoCompare > 0,
       }
     }),
   }
@@ -679,22 +686,44 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
     }
 
     // --- compare-at ("was") price for strikethrough display ---
-    if (vu.compare_at !== undefined) {
+    // A seller-typed value dominates. Otherwise a real 5%+ price drop
+    // auto-anchors the previous price for 14 days, so the markdown the
+    // wishlist alert promised is actually visible on the PDP. Any increase
+    // or minor edit clears the auto anchor so it never goes stale.
+    const priceNum =
+      typeof vu.price === "number" && Number.isFinite(vu.price)
+        ? Math.round(vu.price)
+        : null
+    const oldPrice = oldPriceByVariant.get(vu.id)
+    const isDrop =
+      oldPrice != null && priceNum != null && priceNum < oldPrice * 0.95
+    if (vu.compare_at !== undefined || priceNum != null) {
       const [variant] = await productService.listProductVariants({
         id: vu.id,
         product_id: productId,
       })
       if (variant) {
         const metadata = { ...(variant.metadata ?? {}) }
-        const val = Number(vu.compare_at)
-        if (val > 0) metadata.compare_at_price = Math.round(val)
-        else delete metadata.compare_at_price
+        if (vu.compare_at !== undefined) {
+          const val = Number(vu.compare_at)
+          if (val > 0) metadata.compare_at_price = Math.round(val)
+          else delete metadata.compare_at_price
+        }
+        if (priceNum != null) {
+          if (isDrop && !metadata.compare_at_price) {
+            metadata.auto_compare_at_price = oldPrice
+            metadata.auto_compare_at_until = Date.now() + 14 * 24 * 60 * 60 * 1000
+          } else {
+            delete metadata.auto_compare_at_price
+            delete metadata.auto_compare_at_until
+          }
+        }
         await productService.updateProductVariants(variant.id, { metadata })
       }
     }
 
     // --- price edit ---
-    if (typeof vu.price === "number" && Number.isFinite(vu.price)) {
+    if (priceNum != null) {
       const { data: links } = await query.graph({
         entity: "product_variant_price_set",
         fields: ["price_set_id"],
@@ -703,11 +732,10 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
       const priceSetId = (links ?? [])[0]?.price_set_id as string | undefined
       if (priceSetId) {
         await pricingService.updatePriceSets(priceSetId, {
-          prices: [{ currency_code: "xaf", amount: Math.round(vu.price) }],
+          prices: [{ currency_code: "xaf", amount: priceNum }],
         })
-        const oldPrice = oldPriceByVariant.get(vu.id)
-        if (oldPrice != null && vu.price < oldPrice) {
-          priceDrops.push({ oldPrice, newPrice: Math.round(vu.price) })
+        if (oldPrice != null && priceNum < oldPrice) {
+          priceDrops.push({ oldPrice, newPrice: priceNum })
         }
       }
     }

@@ -30,7 +30,11 @@ export type ProductVariant = {
     max_quantity?: number | null;
   }[];
   inventory_quantity?: number;
-  metadata?: { compare_at_price?: number } | null;
+  metadata?: {
+    compare_at_price?: number;
+    auto_compare_at_price?: number;
+    auto_compare_at_until?: number;
+  } | null;
   options?: {
     option_id?: string;
     option?: { id?: string; title?: string };
@@ -95,7 +99,11 @@ export type Offer = {
   created_at?: string;
   product_variant?: {
     id: string;
-    metadata?: { compare_at_price?: number } | null;
+    metadata?: {
+      compare_at_price?: number;
+      auto_compare_at_price?: number;
+      auto_compare_at_until?: number;
+    } | null;
   };
   product?: {
     id: string;
@@ -106,13 +114,28 @@ export type Offer = {
   };
 };
 
+/** Auto strikethrough from a real 5%+ price drop — set server-side,
+ *  expires ~14 days later. Seller's own compare-at still dominates. */
+const autoCompareAt = (
+  meta?: {
+    auto_compare_at_price?: number;
+    auto_compare_at_until?: number;
+  } | null,
+): number =>
+  Number(meta?.auto_compare_at_until ?? 0) > Date.now()
+    ? Number(meta?.auto_compare_at_price ?? 0)
+    : 0;
+
 /** The "was" price for strikethrough display — seller-set compare-at wins
  *  over the price-list original since it's the deliberate anchor. */
 export const offerCompareAt = (o: Offer): number | null => {
   const meta = Number(o.product_variant?.metadata?.compare_at_price ?? 0);
   const orig = o.calculated_price?.original_amount ?? 0;
   const amount = o.calculated_price?.calculated_amount ?? Infinity;
-  const candidate = Math.max(meta, orig);
+  const candidate =
+    meta > 0
+      ? Math.max(meta, orig)
+      : Math.max(autoCompareAt(o.product_variant?.metadata), orig);
   return candidate > amount && Number.isFinite(amount) ? candidate : null;
 };
 
@@ -292,7 +315,7 @@ const PRODUCT_SEARCH_FIELDS =
   `${PRODUCT_CARD_FIELDS},*attribute_values.attribute`;
 
 const PRODUCT_DETAIL_FIELDS =
-  "*variants.calculated_price,+variants.inventory_quantity,*variants.prices,*variants.options,*attribute_values,*attribute_values.attribute,*categories" +
+  "*variants.calculated_price,+variants.inventory_quantity,*variants.prices,*variants.options,+variants.metadata,*attribute_values,*attribute_values.attribute,*categories" +
   ",+sellers.id,+sellers.name,+sellers.handle,+sellers.is_premium,+sellers.logo,+sellers.banner";
 
 const OFFER_FIELDS =
@@ -1125,10 +1148,11 @@ export const getVariantPrice = (variant?: ProductVariant | null) => {
     "xaf";
   const meta = Number(variant?.metadata?.compare_at_price ?? 0);
   const orig = variant?.calculated_price?.original_amount ?? 0;
-  const compare =
-    amount != null && Math.max(meta, orig) > amount
+  const anchor =
+    meta > 0
       ? Math.max(meta, orig)
-      : null;
+      : Math.max(autoCompareAt(variant?.metadata), orig);
+  const compare = amount != null && anchor > amount ? anchor : null;
   return { amount, currency, compare };
 };
 
@@ -2943,6 +2967,7 @@ export type SellerVariant = {
   manage_inventory: boolean;
   quantity: number | null;
   compare_at: number | null;
+  compare_at_auto?: boolean;
 };
 
 export type SellerProductDetail = SellerProduct & {
