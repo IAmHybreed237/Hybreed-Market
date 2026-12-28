@@ -2977,7 +2977,7 @@ const styles = StyleSheet.create({
 
   /* price sheet */
   priceCardOuter: {
-    backgroundColor: "#F5F5F7",
+    backgroundColor: "#f6f7fb",
     borderRadius: 20,
     padding: 10,
     marginTop: 10,
@@ -2989,7 +2989,7 @@ const styles = StyleSheet.create({
   },
   priceCardWalletInner: {
     flex: 1,
-    backgroundColor: "#F4F8FF",
+    backgroundColor: "#fff",
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -3013,7 +3013,7 @@ const styles = StyleSheet.create({
     textDecorationLine: "line-through",
   },
   cheaperCard: {
-    backgroundColor: "#F5F5F7",
+    backgroundColor: "#f6f7fb",
     borderRadius: 20,
     marginTop: 10,
     paddingLeft: 16,
