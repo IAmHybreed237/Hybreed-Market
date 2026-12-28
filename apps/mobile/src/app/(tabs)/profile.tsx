@@ -104,18 +104,6 @@ const LiveDot = () => {
   );
 };
 
-const BackIcon = () => (
-  <Svg width={26} height={26} viewBox="0 0 24 24" stroke="#2563EB">
-    <Path
-      d="M19 12H5M12 19l-7-7 7-7"
-      fill="none"
-      strokeWidth={2.2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </Svg>
-);
-
 const BurgerIcon = () => (
   <Svg width={28} height={28} viewBox="0 0 24 24" stroke="#2563EB">
     <Path
@@ -324,18 +312,7 @@ export default function ProfileScreen() {
         <View style={styles.topBar}>
           {loading ? (
             <SkeletonBox style={{ width: 96, height: 18 }} />
-          ) : liveSeller ? (
-            <Pressable
-              style={styles.backWrap}
-              onPress={() =>
-                router.canGoBack()
-                  ? router.back()
-                  : router.push("/(tabs)" as never)
-              }
-            >
-              <BackIcon />
-            </Pressable>
-          ) : (
+          ) : liveSeller ? null : (
             <>
               <Pressable style={styles.nameWrap} onPress={() =>
                 customer
@@ -350,7 +327,10 @@ export default function ProfileScreen() {
             </>
           )}
           <Pressable
-            style={styles.bellWrap}
+            style={[
+              styles.bellWrap,
+              liveSeller && { marginLeft: 0, marginRight: "auto" },
+            ]}
             onPress={() => router.push("/notifications")}
           >
             <BellIcon />
