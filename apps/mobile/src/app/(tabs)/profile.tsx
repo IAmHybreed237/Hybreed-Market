@@ -359,83 +359,87 @@ export default function ProfileScreen() {
             <BurgerIcon />
           </Pressable>
         </View>
-        {loading ? (
-          <View style={styles.headerCards}>
-            <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
-            <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
-            <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
-          </View>
-        ) : (
-          <View style={styles.headerCards}>
-            <Pressable
-              style={[card, styles.miniCard, styles.miniCardGrey, { width: cardW }]}
-              onPress={() => router.push("/(tabs)/favorites" as never)}
-            >
-              <Svg width={24} height={24} viewBox="0 0 24 24">
-                <Path
-                  fill="#949EAA"
-                  d="M12 6.6C10.9 4.6 9 3.5 6.9 3.5C4.2 3.5 2 5.7 2 8.5C2 12.4 5.2 15.6 10.4 19.9Q12 21.3 13.6 19.9C18.8 15.6 22 12.4 22 8.5C22 5.7 19.8 3.5 17.1 3.5C15 3.5 13.1 4.6 12 6.6Z"
-                />
-              </Svg>
-              <Text style={styles.miniTitle} numberOfLines={1}>
-                {t("profile.mini.favorites")}
-              </Text>
-              {loading ? (
-                <SkeletonBox style={{ width: 50, height: 12 }} />
-              ) : (
-                <Text style={styles.miniSub} numberOfLines={1}>
-                  {t(hub.wishlistCount === 1 ? "profile.mini.products_one" : "profile.mini.products_many", { count: hub.wishlistCount })}
-                </Text>
-              )}
-            </Pressable>
-            <Pressable
-              style={[card, styles.miniCard, styles.miniCardGrey, { width: cardW }]}
-              onPress={() => router.push("/history" as never)}
-            >
-              <Svg width={24} height={24} viewBox="0 0 24 24">
-                <Path
-                  fill="#949EAA"
-                  d="M6.5 8.5H17.5Q19.5 8.5 19.5 10.5V18Q19.5 22 15.5 22H8.5Q4.5 22 4.5 18V10.5Q4.5 8.5 6.5 8.5Z"
-                />
-                <Path
-                  fill="#949EAA"
-                  d="M7.5 9V7A4.5 4.5 0 0 1 16.5 7V9H14.5V7A2.5 2.5 0 0 0 9.5 7V9Z"
-                />
-              </Svg>
-              <Text style={styles.miniTitle} numberOfLines={1}>
-                {t("profile.hub.history")}
-              </Text>
-              {loading ? (
-                <SkeletonBox style={{ width: 50, height: 12 }} />
-              ) : (
-                <Text style={styles.miniSub} numberOfLines={1}>
-                  {t("profile.mini.order_again")}
-                </Text>
-              )}
-            </Pressable>
-            <Pressable
-              style={[card, styles.pssCard, styles.miniCardGrey, { width: cardW }]}
-              onPress={() => router.push("/installments")}
-            >
-              <Image
-                source={require("../../../assets/img/profile/pay-small-small.png")}
-                style={styles.pssImg}
-              />
-              <Text style={styles.miniTitle} numberOfLines={1}>
-                Pay Small Small
-              </Text>
-              <Text style={styles.miniSub} numberOfLines={1}>
-                {t("profile.mini.installments")}
-              </Text>
-            </Pressable>
-          </View>
-        )}
       </View>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.page}
         showsVerticalScrollIndicator={false}
       >
+        {/* quick cards live in a white panel at the top of the scroll content:
+            they scroll away with the page while the top bar stays pinned */}
+        <View style={[styles.cardsPanel, { paddingTop: insets.top + 52 }]}>
+          {loading ? (
+            <View style={styles.headerCards}>
+              <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
+              <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
+              <SkeletonBox style={{ width: cardW, height: 78, borderRadius: 24 }} />
+            </View>
+          ) : (
+            <View style={styles.headerCards}>
+              <Pressable
+                style={[card, styles.miniCard, styles.miniCardGrey, { width: cardW }]}
+                onPress={() => router.push("/(tabs)/favorites" as never)}
+              >
+                <Svg width={24} height={24} viewBox="0 0 24 24">
+                  <Path
+                    fill="#949EAA"
+                    d="M12 6.6C10.9 4.6 9 3.5 6.9 3.5C4.2 3.5 2 5.7 2 8.5C2 12.4 5.2 15.6 10.4 19.9Q12 21.3 13.6 19.9C18.8 15.6 22 12.4 22 8.5C22 5.7 19.8 3.5 17.1 3.5C15 3.5 13.1 4.6 12 6.6Z"
+                  />
+                </Svg>
+                <Text style={styles.miniTitle} numberOfLines={1}>
+                  {t("profile.mini.favorites")}
+                </Text>
+                {loading ? (
+                  <SkeletonBox style={{ width: 50, height: 12 }} />
+                ) : (
+                  <Text style={styles.miniSub} numberOfLines={1}>
+                    {t(hub.wishlistCount === 1 ? "profile.mini.products_one" : "profile.mini.products_many", { count: hub.wishlistCount })}
+                  </Text>
+                )}
+              </Pressable>
+              <Pressable
+                style={[card, styles.miniCard, styles.miniCardGrey, { width: cardW }]}
+                onPress={() => router.push("/history" as never)}
+              >
+                <Svg width={24} height={24} viewBox="0 0 24 24">
+                  <Path
+                    fill="#949EAA"
+                    d="M6.5 8.5H17.5Q19.5 8.5 19.5 10.5V18Q19.5 22 15.5 22H8.5Q4.5 22 4.5 18V10.5Q4.5 8.5 6.5 8.5Z"
+                  />
+                  <Path
+                    fill="#949EAA"
+                    d="M7.5 9V7A4.5 4.5 0 0 1 16.5 7V9H14.5V7A2.5 2.5 0 0 0 9.5 7V9Z"
+                  />
+                </Svg>
+                <Text style={styles.miniTitle} numberOfLines={1}>
+                  {t("profile.hub.history")}
+                </Text>
+                {loading ? (
+                  <SkeletonBox style={{ width: 50, height: 12 }} />
+                ) : (
+                  <Text style={styles.miniSub} numberOfLines={1}>
+                    {t("profile.mini.order_again")}
+                  </Text>
+                )}
+              </Pressable>
+              <Pressable
+                style={[card, styles.pssCard, styles.miniCardGrey, { width: cardW }]}
+                onPress={() => router.push("/installments")}
+              >
+                <Image
+                  source={require("../../../assets/img/profile/pay-small-small.png")}
+                  style={styles.pssImg}
+                />
+                <Text style={styles.miniTitle} numberOfLines={1}>
+                  Pay Small Small
+                </Text>
+                <Text style={styles.miniSub} numberOfLines={1}>
+                  {t("profile.mini.installments")}
+                </Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
         {/* sections */}
         <View style={styles.sections}>
           {loading ? (
@@ -1500,6 +1504,11 @@ const styles = StyleSheet.create({
   logoutCancelText: { fontSize: 16, fontWeight: "600", color: "#1F1F23" },
   scroll: { flex: 1, backgroundColor: "#f6f7fb" },
   headerBar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
     backgroundColor: "#fff",
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
@@ -1529,7 +1538,16 @@ const styles = StyleSheet.create({
   sections: { marginTop: 4, gap: 8 },
   row: { flexDirection: "row", gap: 8 },
   quickRow: { flexDirection: "row", gap: 5 },
-  headerCards: { flexDirection: "row", gap: 5, paddingHorizontal: 8, paddingBottom: 8 },
+  headerCards: { flexDirection: "row", gap: 5, paddingBottom: 8 },
+  cardsPanel: {
+    backgroundColor: "#fff",
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    marginHorizontal: -8,
+    marginTop: -4,
+    marginBottom: 4,
+    paddingHorizontal: 8,
+  },
   miniCardGrey: { backgroundColor: "#f6f7fb" },
   miniCard: {
     height: 78,
@@ -1539,10 +1557,11 @@ const styles = StyleSheet.create({
   miniTitle: {
     fontSize: 14,
     fontWeight: "600",
+    lineHeight: 17,
     color: "#1F1F23",
     marginTop: "auto",
   },
-  miniSub: { fontSize: 12, color: "#8A8A96", marginTop: 2 },
+  miniSub: { fontSize: 12, lineHeight: 14, color: "#8A8A96", marginTop: 0 },
   pssCard: {
     height: 78,
     padding: 10,
