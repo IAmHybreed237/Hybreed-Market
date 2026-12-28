@@ -17,7 +17,7 @@ export const ForYouShelf = ({ locale }: { locale: string }) => {
     const headers = { "x-publishable-api-key": KEY }
     Promise.all([
       fetch(
-        `${API}/store/products?limit=10&fields=title,handle,thumbnail,*variants.calculated_price,*variants.prices&${cats
+        `${API}/store/products?limit=12&fields=title,handle,thumbnail,*variants.calculated_price,*variants.prices&${cats
           .map((c) => `category_id[]=${c}`)
           .join("&")}`,
         { headers }
@@ -46,6 +46,16 @@ export const ForYouShelf = ({ locale }: { locale: string }) => {
 
   if (!products.length) return null
 
+  // keep every row full: only render complete rows for each grid
+  const desktopProducts = products.slice(
+    0,
+    Math.floor(products.length / 6) * 6
+  )
+  const mobileProducts = products.slice(
+    0,
+    Math.floor(products.length / 2) * 2
+  )
+
   return (
     <section className="w-full px-3 lg:px-10 mt-6 lg:mt-4 mb-4">
       <div className="max-w-[1400px] mx-auto">
@@ -54,7 +64,7 @@ export const ForYouShelf = ({ locale }: { locale: string }) => {
           className="lg:hidden grid grid-cols-2"
           style={{ columnGap: "4px", rowGap: "24px" }}
         >
-          {products.map((p) => (
+          {mobileProducts.map((p) => (
             <MobileProductCard key={p.id} p={p} />
           ))}
         </div>
@@ -63,7 +73,7 @@ export const ForYouShelf = ({ locale }: { locale: string }) => {
           className="hidden lg:grid"
           style={{ gridTemplateColumns: "repeat(6, 1fr)", gap: "16px" }}
         >
-          {products.map((p) => (
+          {desktopProducts.map((p) => (
             <ProductCard
               key={p.id}
               product={p}

@@ -175,6 +175,16 @@ export const HomeFeed = ({
 
   if (!products.length && done) return null
 
+  // keep every row full: only render complete rows for each grid
+  const desktopProducts = products.slice(
+    0,
+    Math.floor(products.length / 6) * 6
+  )
+  const mobileProducts = products.slice(
+    0,
+    Math.floor(products.length / 2) * 2
+  )
+
   return (
     <section className="w-full px-3 lg:px-10" data-testid="home-feed">
       <div className="max-w-[1400px] mx-auto">
@@ -183,7 +193,7 @@ export const HomeFeed = ({
           className="lg:hidden grid grid-cols-2"
           style={{ columnGap: "4px", rowGap: "24px" }}
         >
-          {products.map((p) => (
+          {mobileProducts.map((p) => (
             <MobileProductCard key={p.id} p={p} />
           ))}
         </div>
@@ -191,7 +201,7 @@ export const HomeFeed = ({
           className="hidden lg:grid"
           style={{ gridTemplateColumns: "repeat(6, 1fr)", gap: "16px" }}
         >
-          {products.map((p) => (
+          {desktopProducts.map((p) => (
             <ProductCard
               key={p.id}
               product={p}

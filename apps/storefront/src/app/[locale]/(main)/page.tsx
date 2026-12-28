@@ -112,7 +112,7 @@ export default async function Home({
 
   const region = (await listRegions().catch(() => []))?.[0]
   const rankedIds = await getRankedProductIds({
-    limit: 20,
+    limit: 24,
     regionId: region?.id,
   }).catch(() => [])
 
@@ -161,14 +161,14 @@ export default async function Home({
       <ProductShelf
         locale={locale}
         withLocation
-        rankedIds={rankedIds.slice(0, 10)}
+        rankedIds={rankedIds.slice(0, 12)}
       />
       <ForYouShelf locale={locale} />
       <BannerSection />
       <ProductShelf
-        heading="More to love"
         locale={locale}
-        rankedIds={rankedIds.slice(10, 20)}
+        hideHeading
+        rankedIds={rankedIds.slice(12, 24)}
       />
       <HomeFeed excludeIds={rankedIds} regionId={region?.id} />
     </main>

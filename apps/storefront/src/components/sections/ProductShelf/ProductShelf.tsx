@@ -14,6 +14,7 @@ export const ProductShelf = async ({
   withLocation = false,
   perRow = 6,
   flushTop = false,
+  hideHeading = false,
   rankedIds,
 }: {
   heading?: string
@@ -23,6 +24,7 @@ export const ProductShelf = async ({
   withLocation?: boolean
   perRow?: number
   flushTop?: boolean
+  hideHeading?: boolean
   rankedIds?: string[]
 }) => {
   const user = await retrieveCustomer().catch(() => null)
@@ -54,23 +56,36 @@ export const ProductShelf = async ({
 
   if (!products.length) return null
 
+  // keep every row full: only render complete rows for each grid
+  const desktopProducts = products.slice(
+    0,
+    Math.floor(products.length / perRow) * perRow
+  )
+  const mobileProducts = products.slice(
+    0,
+    Math.floor(products.length / 2) * 2
+  )
+  if (!desktopProducts.length && !mobileProducts.length) return null
+
   return (
     <section
       className={`w-full px-3 lg:px-10 ${flushTop ? "" : "-mt-14 lg:mt-0"}`}
       data-testid="product-shelf"
     >
       <div className="max-w-[1400px] mx-auto">
-        <DynamicHeading
-          base={heading}
-          savedLocation={savedCity}
-          withLocation={withLocation}
-        />
+        {!hideHeading && (
+          <DynamicHeading
+            base={heading}
+            savedLocation={savedCity}
+            withLocation={withLocation}
+          />
+        )}
         {/* mobile cards - spec layout */}
         <div
           className="lg:hidden grid grid-cols-2"
           style={{ columnGap: "4px", rowGap: "24px" }}
         >
-          {products.map((p) => (
+          {mobileProducts.map((p) => (
             <MobileProductCard key={p.id} p={p} />
           ))}
         </div>
@@ -79,7 +94,7 @@ export const ProductShelf = async ({
           className="hidden lg:grid"
           style={{ gridTemplateColumns: `repeat(${perRow}, 1fr)`, gap: "16px" }}
         >
-          {products.map((p) => (
+          {desktopProducts.map((p) => (
             <ProductCard
               key={p.id}
               product={p}
