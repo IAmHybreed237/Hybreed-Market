@@ -208,7 +208,13 @@ export const Header = async ({ locale }: { locale: string }) => {
               className="w-[clamp(173px,calc(44vw-401px),213px)] h-auto max-w-none"
             />
           </LocalizedClientLink>
-          <div className="absolute left-[44%] -translate-x-1/2 flex items-center gap-2 w-full max-w-[700px]">
+          <div
+            className={`absolute -translate-x-1/2 flex items-center gap-2 w-full ${
+              isLoggedIn
+                ? "left-[44%] max-w-[700px]"
+                : "left-[48%] max-w-[800px]"
+            }`}
+          >
             <CatalogDropdown
               categories={categories}
               parentCategories={parentCategories}
@@ -216,7 +222,11 @@ export const Header = async ({ locale }: { locale: string }) => {
             <NavbarSearch placeholder="Search Hybreed" />
           </div>
           <div
-            className="absolute right-[calc((56%-350px)*0.04)] top-1/2 -translate-y-1/2 w-[calc((56%-350px)*0.92)] h-[65px] flex items-center justify-between"
+            className={`absolute right-[calc((56%-350px)*0.04)] top-1/2 -translate-y-1/2 h-[65px] flex items-center ${
+              isLoggedIn
+                ? "w-[calc((56%-350px)*0.92)] justify-between"
+                : "w-auto justify-end gap-8"
+            }`}
             data-testid="header-actions"
           >
             <HeaderNavItem
@@ -224,16 +234,20 @@ export const Header = async ({ locale }: { locale: string }) => {
               icon={<HeaderAssistantIcon size={26} />}
               label="Assistant"
             />
-            <HeaderNavItem
-              href="/user/orders"
-              icon={<HeaderOrdersIcon size={26} />}
-              label="Orders"
-            />
-            <HeaderNavItem
-              href="/user/favorites"
-              icon={<HeaderFavoritesIcon size={26} />}
-              label="Favorites"
-            />
+            {isLoggedIn && (
+              <>
+                <HeaderNavItem
+                  href="/user/orders"
+                  icon={<HeaderOrdersIcon size={26} />}
+                  label="Orders"
+                />
+                <HeaderNavItem
+                  href="/user/favorites"
+                  icon={<HeaderFavoritesIcon size={26} />}
+                  label="Favorites"
+                />
+              </>
+            )}
             <UserDropdown
               isLoggedIn={isLoggedIn}
               walletBalance={fmtBalance}

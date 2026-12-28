@@ -42,7 +42,9 @@ export const UserDropdown = ({
             </span>
           )}
         </span>
-        <span className="text-[14px] leading-4 hidden sm:block">Profile</span>
+        <span className="text-[14px] leading-4 hidden sm:block">
+          {isLoggedIn ? "Profile" : "Sign in"}
+        </span>
       </LocalizedClientLink>
       {open && (
         <div className="absolute right-0 top-full pt-2 z-50" data-testid="user-dropdown">
