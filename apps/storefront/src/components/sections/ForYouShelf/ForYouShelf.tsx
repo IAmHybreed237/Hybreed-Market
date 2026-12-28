@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { getTopCategories } from "@/lib/behavior"
 import { ProductCard } from "@/components/organisms/ProductCard/ProductCard"
+import { MobileProductCard } from "@/components/sections/ProductShelf/MobileProductCard"
 
 const API = "http://localhost:9000"
 const KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || ""
@@ -46,16 +47,30 @@ export const ForYouShelf = ({ locale }: { locale: string }) => {
   if (!products.length) return null
 
   return (
-    <section className="px-3 lg:px-10 mt-6 mb-4 max-w-[1400px] mx-auto w-full">
-      <h2 className="text-xl font-bold text-[#1F1F23] mb-3">Picked for you</h2>
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {products.map((p) => (
-          <ProductCard
-            key={p.id}
-            product={p}
-            className="lg:!w-full !min-w-0"
-          />
-        ))}
+    <section className="w-full px-3 lg:px-10 mt-6 lg:mt-4 mb-4">
+      <div className="max-w-[1400px] mx-auto">
+        {/* mobile cards - same layout as ProductShelf above */}
+        <div
+          className="lg:hidden grid grid-cols-2"
+          style={{ columnGap: "4px", rowGap: "24px" }}
+        >
+          {products.map((p) => (
+            <MobileProductCard key={p.id} p={p} />
+          ))}
+        </div>
+        {/* desktop cards */}
+        <div
+          className="hidden lg:grid"
+          style={{ gridTemplateColumns: "repeat(6, 1fr)", gap: "16px" }}
+        >
+          {products.map((p) => (
+            <ProductCard
+              key={p.id}
+              product={p}
+              className="lg:!w-full !min-w-0"
+            />
+          ))}
+        </div>
       </div>
     </section>
   )

@@ -1,6 +1,5 @@
 import {
   BannerSection,
-  BlogSection,
   HeroCarousel,
   SlimBanner,
   HomeCategories,
@@ -171,7 +170,6 @@ export default async function Home({
         locale={locale}
         rankedIds={rankedIds.slice(10, 20)}
       />
-      <BlogSection />
       <HomeFeed excludeIds={rankedIds} regionId={region?.id} />
     </main>
   )
