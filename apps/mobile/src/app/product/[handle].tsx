@@ -3056,7 +3056,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   priceCta: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#005BFE",
     borderRadius: 20,
     paddingVertical: 10,
     alignItems: "center",
