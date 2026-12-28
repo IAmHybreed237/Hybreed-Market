@@ -1716,13 +1716,20 @@ const SheetModal = ({
 
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // animate the panel back down before unmounting — the same slide the
+  // open animation used, reversed
+  const dismiss = () => {
+    slideY.value = withTiming(SCREEN_H, { duration: 220 }, finished => {
+      if (finished) runOnJS(onCloseRef.current)();
+    });
+  };
   // layout effect: hide the tab bar before paint so the scene resize
   // doesn't flash the buy bar mid-animation
   useLayoutEffect(() => {
     if (!sheet) return;
     setTabBarHidden(true);
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      onCloseRef.current();
+      dismiss();
       return true;
     });
     return () => {
@@ -1791,7 +1798,7 @@ const SheetModal = ({
 
   return (
     <View style={styles.sheetOverlay}>
-      <Pressable style={styles.sheetBackdrop} onPress={onClose} />
+      <Pressable style={styles.sheetBackdrop} onPress={dismiss} />
         <SheetPanel
           style={[styles.sheetPanel, sheet === "parts" ? styles.sheetPanelTall : null, sheet === "price" ? styles.sheetPanelWhite : null, panelAnim]}
           {...panResponder.panHandlers}
@@ -1969,7 +1976,7 @@ const SheetModal = ({
                   <Pressable
                     style={styles.cheaperCard}
                     onPress={() => {
-                      onClose();
+                      dismiss();
                       router.push({
                         pathname: "/search",
                         params: {
@@ -2077,7 +2084,11 @@ const SheetModal = ({
             >
               <Pressable
                 style={[styles.priceCta, outOfStock && styles.partsCtaDisabled]}
-                onPress={onAddToCart}
+                onPress={() => {
+                  slideY.value = withTiming(SCREEN_H, { duration: 220 }, finished => {
+                    if (finished) runOnJS(onAddToCart)();
+                  });
+                }}
                 disabled={outOfStock}
               >
                 <Text style={styles.partsCtaText}>
