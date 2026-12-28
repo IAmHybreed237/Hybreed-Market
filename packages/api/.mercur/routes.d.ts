@@ -513,6 +513,9 @@ export type Routes = {
         banners: typeof import("../src/api/admin/banners/route") & {
             upload: typeof import("../src/api/admin/banners/upload/route");
         };
+        catalogProducts: typeof import("../src/api/admin/catalog-products/route") & {
+            upload: typeof import("../src/api/admin/catalog-products/upload/route");
+        };
         custom: typeof import("../src/api/admin/custom/route");
         escrow: typeof import("../src/api/admin/escrow/route");
         installments: typeof import("../src/api/admin/installments/route") & {
