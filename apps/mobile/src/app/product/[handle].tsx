@@ -1947,7 +1947,7 @@ const SheetModal = ({
                   </View>
                   <View style={styles.priceCardPlainRow}>
                     <View style={styles.pricePlainAmounts}>
-                      <Text style={styles.priceCardAmount}>
+                      <Text style={[styles.priceCardAmount, { color: "#627282" }]}>
                         {amount != null ? `${num(amount)} XAF` : "-"}
                       </Text>
                       {oldAmount ? (
