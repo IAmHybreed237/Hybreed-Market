@@ -358,7 +358,7 @@ export default function WalletScreen() {
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top, paddingBottom: 100 },
+          { paddingBottom: 100 },
         ]}
         showsVerticalScrollIndicator={false}
         onScroll={e => setScrolled(e.nativeEvent.contentOffset.y > 4)}
@@ -378,7 +378,7 @@ export default function WalletScreen() {
         }
       >
         {/* B - hero panel */}
-        <View style={styles.panel}>
+        <View style={[styles.panel, { paddingTop: 52 + insets.top }]}>
           {/* B1 bento */}
           <View style={styles.bento}>
             {/* left column */}
