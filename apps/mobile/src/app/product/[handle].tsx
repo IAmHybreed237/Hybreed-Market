@@ -1937,7 +1937,7 @@ const SheetModal = ({
                         {walletAmount != null ? `${num(walletAmount)} XAF` : "-"}
                       </Text>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-                        <Text style={[styles.priceCardLabelWallet, { color: "#00C451" }]}>
+                        <Text style={[styles.priceCardLabelWallet, { color: "#00C451", marginTop: 0 }]}>
                           {t("pdp.with_wallet")}
                         </Text>
                         <Ionicons name="chevron-forward" size={13} color="#00C451" />
