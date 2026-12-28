@@ -725,6 +725,7 @@ export const en = {
   "wallet.prod_certs": "Certificates",
   "wallet.prod_certs_sub": "To shop on Hybreed",
   "wallet.cashback": "Your cashback: {{count}} pts",
+  "wallet.cashback_short": "Cashback: {{count}} pts",
   "wallet.prod_pss": "Pay Small Small",
   "wallet.prod_points": "Hybreed bonus points",
   // ── transactions ──

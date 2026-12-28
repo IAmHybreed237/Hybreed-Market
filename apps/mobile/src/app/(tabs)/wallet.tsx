@@ -363,8 +363,10 @@ export default function WalletScreen() {
             {/* left column */}
             <View style={styles.col}>
               <View style={[tile, styles.discountCard]}>
-                <Text style={styles.discountLabel}>
-                  {t("wallet.cashback", { count: groupNum(points) })}
+                <Text style={styles.discountLabel} numberOfLines={1}>
+                  {t(points >= 1000 ? "wallet.cashback_short" : "wallet.cashback", {
+                    count: groupNum(points),
+                  })}
                 </Text>
                 <Pressable
                   style={styles.discountBox}
@@ -829,7 +831,7 @@ const styles = StyleSheet.create({
     flexDirection: "column",
   },
   discountLabel: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "500",
     color: "#1F1F23",
   },
