@@ -3088,7 +3088,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   cheaperCount: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: "700",
     color: "#6B6B76",
   },
