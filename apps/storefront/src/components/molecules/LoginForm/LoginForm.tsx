@@ -10,8 +10,26 @@ import { requestWhatsAppCode, verifyWhatsAppCode } from '@/lib/data/customer';
 
 type Step = 'phone' | 'code' | 'name';
 
+const CMFlag = () => (
+  <svg
+    width="18"
+    height="13"
+    viewBox="0 0 18 13"
+    className="rounded-[2px] overflow-hidden shrink-0"
+    aria-hidden
+  >
+    <rect width="6" height="13" fill="#009e60" />
+    <rect x="6" width="6" height="13" fill="#ce1126" />
+    <rect x="12" width="6" height="13" fill="#fcd116" />
+    <path
+      d="M9 3.9l.8 2.3h2.4l-1.9 1.5.7 2.3L9 8.6l-1.9 1.4.7-2.3-1.9-1.5h2.4z"
+      fill="#fcd116"
+    />
+  </svg>
+)
+
 const COUNTRIES = [
-  { dial: '237', name: 'Cameroon', flag: '🇨🇲' },
+  { dial: '237', name: 'Cameroon', flag: '🇨🇲', code: 'cm' },
   { dial: '234', name: 'Nigeria', flag: '🇳🇬' },
   { dial: '233', name: 'Ghana', flag: '🇬🇭' },
   { dial: '225', name: "Côte d'Ivoire", flag: '🇨🇮' },
@@ -157,7 +175,7 @@ export const LoginForm = () => {
       className="flex items-center justify-center px-4 py-10 min-h-[70vh]"
       data-testid="login-page"
     >
-      <div className="w-full max-w-[420px] space-y-4">
+      <div className="w-full max-w-[520px] space-y-4">
         {authMessage && (
           <Alert
             title={authMessage}
@@ -172,7 +190,7 @@ export const LoginForm = () => {
         >
           <div className="flex items-center justify-center gap-2.5">
             <HbMark h={34} />
-            <span className="text-[46px] leading-[34px] font-bold text-white">
+            <span className="text-[42px] leading-none font-bold text-white">
               ID
             </span>
           </div>
@@ -202,7 +220,13 @@ export const LoginForm = () => {
                   className="flex items-center gap-1.5 shrink-0"
                   aria-label="Select country"
                 >
-                  <span className="text-[18px] leading-none">{country.flag}</span>
+                  {country.code === 'cm' ? (
+                    <CMFlag />
+                  ) : (
+                    <span className="text-[18px] leading-none">
+                      {country.flag}
+                    </span>
+                  )}
                   <Chevron />
                 </button>
                 <span className="text-[15px] font-medium text-white shrink-0">
@@ -240,7 +264,11 @@ export const LoginForm = () => {
                           }}
                           className="w-full flex items-center gap-3 px-4 py-2.5 text-[14px] text-white hover:bg-[#3A3942] transition-colors"
                         >
-                          <span className="text-[16px]">{c.flag}</span>
+                          {c.code === 'cm' ? (
+                            <CMFlag />
+                          ) : (
+                            <span className="text-[16px]">{c.flag}</span>
+                          )}
                           <span className="flex-1 truncate">{c.name}</span>
                           <span className="text-[#8E8D94]">+{c.dial}</span>
                         </button>
@@ -256,8 +284,12 @@ export const LoginForm = () => {
               )}
               <button
                 type="submit"
-                disabled={!phoneValid || busy}
-                className="mt-4 w-full h-[52px] rounded-[14px] bg-[#005BFE] hover:bg-[#1A6BFF] text-white text-[15px] font-bold transition-colors disabled:opacity-50"
+                disabled={busy}
+                onClick={() => {
+                  if (!phoneValid)
+                    setError('Enter a valid WhatsApp number');
+                }}
+                className="mt-4 w-full h-[52px] rounded-[14px] bg-[#005BFE] hover:bg-[#1A6BFF] text-white text-[15px] font-bold transition-colors disabled:opacity-60"
                 data-testid="login-submit-button"
               >
                 {busy ? 'Please wait…' : 'Send Code'}
@@ -358,8 +390,12 @@ export const LoginForm = () => {
               )}
               <button
                 type="submit"
-                disabled={name.trim().length < 2 || busy}
-                className="mt-4 w-full h-[52px] rounded-[14px] bg-[#005BFE] hover:bg-[#1A6BFF] text-white text-[15px] font-bold transition-colors disabled:opacity-50"
+                disabled={busy}
+                onClick={() => {
+                  if (name.trim().length < 2)
+                    setError('Tell us your name');
+                }}
+                className="mt-4 w-full h-[52px] rounded-[14px] bg-[#005BFE] hover:bg-[#1A6BFF] text-white text-[15px] font-bold transition-colors disabled:opacity-60"
                 data-testid="login-finish-button"
               >
                 {busy ? 'Please wait…' : 'Finish'}
