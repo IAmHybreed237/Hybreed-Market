@@ -1932,7 +1932,7 @@ const SheetModal = ({
                 <View style={styles.priceCardOuter}>
                   <View style={styles.priceCardWalletInner}>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={styles.priceCardAmount}>
+                      <Text style={[styles.priceCardAmount, { fontSize: 19, fontWeight: "700" }]}>
                         {walletAmount != null ? `${num(walletAmount)} XAF` : "-"}
                       </Text>
                       <Text style={styles.priceCardLabelWallet}>
