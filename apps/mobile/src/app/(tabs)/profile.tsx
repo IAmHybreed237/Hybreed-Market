@@ -1529,7 +1529,7 @@ const styles = StyleSheet.create({
   sections: { marginTop: 4, gap: 8 },
   row: { flexDirection: "row", gap: 8 },
   quickRow: { flexDirection: "row", gap: 5 },
-  headerCards: { flexDirection: "row", gap: 5, paddingHorizontal: 8, paddingBottom: 14 },
+  headerCards: { flexDirection: "row", gap: 5, paddingHorizontal: 8, paddingBottom: 8 },
   miniCardGrey: { backgroundColor: "#f6f7fb" },
   miniCard: {
     height: 78,
