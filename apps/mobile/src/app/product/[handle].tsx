@@ -119,9 +119,9 @@ const ShareIcon = ({ size = 20, color = "#fff" }: { size?: number; color?: strin
   </Svg>
 );
 
-const ChevronRight = ({ size = 16, color = "#8A8A96" }: { size?: number; color?: string }) => (
+const ChevronRight = ({ size = 16, color = "#8A8A96", sw = 2 }: { size?: number; color?: string; sw?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" {...stroke}>
-    <Polyline points="9 18 15 12 9 6" stroke={color} strokeWidth={2} />
+    <Polyline points="9 18 15 12 9 6" stroke={color} strokeWidth={sw} />
   </Svg>
 );
 
@@ -1940,7 +1940,7 @@ const SheetModal = ({
                         <Text style={[styles.priceCardLabelWallet, { color: "#00C451", marginTop: 0 }]}>
                           {t("pdp.with_wallet")}
                         </Text>
-                        <Ionicons name="chevron-forward" size={13} color="#00C451" />
+                        <ChevronRight size={13} color="#00C451" sw={2.8} />
                       </View>
                     </View>
                     <Image
