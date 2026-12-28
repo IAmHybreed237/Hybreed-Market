@@ -10,6 +10,53 @@ import { defineMiddlewares } from "@medusajs/medusa"
 import { WALLET_MODULE } from "../modules/wallet/service"
 import { storeWishlistMiddlewares } from "./store/wishlist/middlewares"
 
+const sellerAsCollection = async (
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) => {
+  const originalJson = res.json.bind(res)
+  res.json = ((body: any) => {
+    void (async () => {
+      try {
+        const products = Array.isArray(body?.products)
+          ? body.products
+          : body?.product
+            ? [body.product]
+            : []
+        const targets = products.filter(
+          (p: any) => p && p.id && p.collection === null
+        )
+        if (targets.length) {
+          const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+          const { data } = await query.graph({
+            entity: "product",
+            fields: ["id", "sellers.id", "sellers.name"],
+            filters: { id: targets.map((p: any) => p.id) },
+          })
+          const sellersById = new Map(
+            (data ?? []).map((p: any) => [p.id, p.sellers ?? []])
+          )
+          for (const product of targets) {
+            const names = (sellersById.get(product.id) ?? [])
+              .map((s: any) => s?.name)
+              .filter(Boolean)
+            if (names.length) {
+              product.collection = { id: null, title: names.join(", ") }
+            }
+          }
+        }
+      } catch {
+        // enrichment is best-effort
+      } finally {
+        originalJson(body)
+      }
+    })()
+    return res
+  }) as typeof res.json
+  next()
+}
+
 /**
  * Blocks wallet payment sessions when the customer's Hybreed Balance can't
  * cover the payment collection amount. Runs after optional customer auth so
@@ -63,6 +110,11 @@ const walletBalanceGuard = async (
 export default defineMiddlewares({
   routes: [
     ...storeWishlistMiddlewares,
+    {
+      matcher: "/admin/products*",
+      method: ["GET"],
+      middlewares: [sellerAsCollection],
+    },
     {
       // optional auth: attach the customer when signed in, but anonymous
       // tracking by device_id must also flow

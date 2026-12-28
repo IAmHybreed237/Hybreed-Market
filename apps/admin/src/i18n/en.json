@@ -1,4 +1,7 @@
 {
+  "fields": {
+    "collection": "Seller"
+  },
   "customFields": {
     "title": "Custom Fields",
     "description": "Manage your custom fields and configurations",

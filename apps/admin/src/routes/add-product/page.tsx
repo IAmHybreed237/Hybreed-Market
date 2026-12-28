@@ -247,10 +247,7 @@ const AddProductPage = () => {
     setMsg(null)
   }
 
-  const catLabel = (c: Category) => {
-    const depth = categories.filter((x) => x.parent_category_id && x.id === c.id).length
-    return `${c.parent_category_id ? "— " : ""}${c.name}`
-  }
+  const catLabel = (c: Category) => `${c.parent_category_id ? "— " : ""}${c.name}`
 
   if (done) {
     return (
