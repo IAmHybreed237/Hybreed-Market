@@ -77,7 +77,6 @@ const icon = (d: string, s = 20, c = "currentColor", sw = 1.75) => (
 );
 
 const IC = {
-  bell: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
   dots: "M5 12h.01M12 12h.01M19 12h.01",
   qr: "M3 7V4h3M17 4h3v3M21 17v3h-3M7 20H4v-3M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z",
   pie: "M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z",
@@ -94,7 +93,15 @@ const IC = {
     "M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z",
 };
 
-const BellIcon = () => icon(IC.bell, 28, "#1F1F23");
+const BellIcon = () => (
+  <Svg width={28} height={28} viewBox="0 0 24 24" stroke="#1F1F23" {...strokeIcon}>
+    <Path
+      d="M6.3 16.5c-.7-.7-.9-1.4-.9-2.3 0-1.3.3-2.6.7-3.8 1.1-2.6 3.1-4 4.65-4.45a1.25 1.25 0 0 1 2.5 0c1.55.45 3.55 1.85 4.65 4.45.4 1.2.7 2.5.7 3.8 0 .9-.2 1.6-.9 2.3H6.3z"
+      strokeWidth={2}
+    />
+    <Circle cx={12} cy={19.9} r={1.3} fill="#1F1F23" stroke="none" />
+  </Svg>
+);
 const DotsIcon = () => icon(IC.dots, 28, "#1F1F23");
 const CardIcon = () => icon(IC.card, 24, "#fff");
 
@@ -229,6 +236,7 @@ export default function WalletScreen() {
   const { width } = useWindowDimensions();
   const [balance, setBalance] = useState(0);
   const [points, setPoints] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const [monthSpend, setMonthSpend] = useState(0);
   const [escrow, setEscrow] = useState(0);
   const [debt, setDebt] = useState(0);
@@ -350,6 +358,8 @@ export default function WalletScreen() {
           { paddingTop: insets.top, paddingBottom: 100 },
         ]}
         showsVerticalScrollIndicator={false}
+        onScroll={e => setScrolled(e.nativeEvent.contentOffset.y > 4)}
+        scrollEventThrottle={16}
       >
         {/* B - hero panel */}
         <View style={styles.panel}>
@@ -747,7 +757,7 @@ export default function WalletScreen() {
         style={[
           styles.header,
           { paddingTop: insets.top },
-          styles.headerScrolled,
+          scrolled && styles.headerScrolled,
         ]}
       >
         <View style={styles.headerRow}>
@@ -1170,11 +1180,11 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: "transparent",
+    backgroundColor: "#E6EDFB",
     zIndex: 10,
   },
   headerScrolled: {
-    backgroundColor: "#F5F5F7",
+    backgroundColor: "#fff",
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
