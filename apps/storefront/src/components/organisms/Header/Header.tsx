@@ -51,6 +51,7 @@ import {
   ArrowDownIcon,
 } from "@/icons"
 import { listCategories } from "@/lib/data/categories"
+import { getActiveFlag } from "@/lib/data/site-flags"
 import { getWalletStatement } from "@/lib/data/wallet"
 import { listRegions } from "@/lib/data/regions"
 import { retrieveCustomer } from "@/lib/data/customer"
@@ -99,6 +100,16 @@ export const Header = async ({ locale }: { locale: string }) => {
 
   const regions = await listRegions()
 
+  const flag = await getActiveFlag().catch(() => null)
+  const hex = (c?: string) => (c && /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : null)
+  const flagColor1 = hex(flag?.color1)
+  const flagColor2 = hex(flag?.color2)
+  const flagStyle = flagColor1
+    ? {
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05)), linear-gradient(97.26deg, ${flagColor1} 0%, ${flagColor2 ?? flagColor1} 100%)`,
+      }
+    : undefined
+
   const { categories, parentCategories } = (await listCategories({
     query: { include_ancestors_tree: true },
   })) as {
@@ -114,7 +125,8 @@ export const Header = async ({ locale }: { locale: string }) => {
     <header
       className="header-gradient fixed lg:sticky top-0 left-0 right-0 z-40 rounded-b-[28px] lg:rounded-none"
       data-testid="header"
-      data-status-color="#2563EB"
+      data-status-color={flagColor1 ?? "#2563EB"}
+      style={flagStyle}
     >
       <div className="max-w-[1400px] mx-auto px-[5px] lg:px-10 pt-3 pb-2 lg:pb-6">
         {/* Row 1 - utility strip (desktop only) */}
