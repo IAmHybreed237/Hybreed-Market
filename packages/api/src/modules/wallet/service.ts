@@ -151,6 +151,54 @@ class WalletModuleService extends MedusaService({
     return entry
   }
 
+  /**
+   * Admin debit (adjustments, clawbacks). Idempotent on `reference`;
+   * refuses to take the balance below zero.
+   */
+  async debit(input: {
+    customerId: string
+    amount: number
+    currencyCode: string
+    reference?: string
+    description?: string
+  }) {
+    const { customerId, amount, currencyCode, reference, description } = input
+    if (!(amount > 0)) throw new Error("Debit amount must be positive")
+
+    if (reference) {
+      const [existing] = await this.listWalletEntries({ reference })
+      if (existing) return existing
+    }
+
+    const account = await this.getOrCreateAccount(customerId, currencyCode)
+    const balance = toNum(account.balance)
+    if (balance < amount) {
+      const err = new Error("Insufficient wallet balance") as Error & { status?: number }
+      err.status = 402
+      throw err
+    }
+
+    const entry = first(
+      await this.createWalletEntries({
+        account_id: account.id,
+        amount: bn(-amount),
+        currency_code: currencyCode,
+        type: "adjustment",
+        status: "completed",
+        reference: reference ?? null,
+        order_id: null,
+        description: description ?? "Manual adjustment",
+      })
+    )
+
+    await this.updateWalletAccounts({
+      id: account.id,
+      balance: bn(balance - amount),
+    })
+
+    return entry
+  }
+
   /** Awards HB loyalty points (1 pt per 100 XAF by default). */
   async awardPoints(customerId: string, points: number) {
     if (points <= 0) return
@@ -162,16 +210,34 @@ class WalletModuleService extends MedusaService({
     })
   }
 
+  /** Removes HB points (admin clawback). Clamps at zero. */
+  async removePoints(customerId: string, points: number) {
+    if (points <= 0) return
+    const account = await this.getOrCreateAccount(customerId)
+    const current = toNum(account.points)
+    await this.updateWalletAccounts({
+      id: account.id,
+      points: bn(Math.max(0, current - points)),
+    })
+  }
+
   /**
-   * Converts HB points into spendable wallet balance at 1 pt = 1 XAF.
-   * Minimum redemption: 100 pts. The ledger entry carries the positive XAF
-   * amount (it is a balance credit) with the burned points in metadata, so
-   * the statement reads "+500 XAF - points redeemed".
+   * Converts HB points into spendable wallet balance (rate: XAF per
+   * point). Minimum redemption: 100 pts. The ledger entry carries the
+   * positive XAF amount (it is a balance credit) with the burned points
+   * in metadata, so the statement reads "+500 XAF - points redeemed".
    */
-  async redeemPoints(input: { customerId: string; points: number }) {
+  async redeemPoints(input: {
+    customerId: string
+    points: number
+    rate?: number
+    minimum?: number
+  }) {
+    const rate = input.rate ?? 1
+    const minimum = input.minimum ?? 100
     const points = Math.floor(input.points)
-    if (!Number.isFinite(points) || points < 100) {
-      const err = new Error("Minimum redemption is 100 points") as Error & { status?: number }
+    if (!Number.isFinite(points) || points < minimum) {
+      const err = new Error(`Minimum redemption is ${minimum} points`) as Error & { status?: number }
       err.status = 400
       throw err
     }
@@ -184,7 +250,7 @@ class WalletModuleService extends MedusaService({
       throw err
     }
 
-    const xaf = points // 1 pt = 1 XAF
+    const xaf = Math.round(points * rate)
     const balance = toNum(account.balance)
 
     const entry = first(
@@ -257,6 +323,7 @@ class WalletModuleService extends MedusaService({
     topupId: string
     reviewedBy?: string
     reviewNote?: string
+    bonusPoints?: number
   }) {
     const topup = await this.retrieveTopupRequest(input.topupId)
     if (topup.status === "approved") return topup
@@ -299,7 +366,7 @@ class WalletModuleService extends MedusaService({
       })
     )
     await this.recordFundingSource(account, topup.sender_phone)
-    await this.awardFirstTopupBonus(account)
+    await this.awardFirstTopupBonus(account, input.bonusPoints)
     return updated
   }
 
@@ -308,8 +375,12 @@ class WalletModuleService extends MedusaService({
    * points. Guarded by an account metadata flag and an idempotent reference
    * so it can never pay out twice, even under retries or concurrent approvals.
    */
-  async awardFirstTopupBonus(account: { id: string; customer_id?: string; metadata?: Record<string, unknown> | null }) {
+  async awardFirstTopupBonus(
+    account: { id: string; customer_id?: string; metadata?: Record<string, unknown> | null },
+    bonusPoints = 1000
+  ) {
     if (account.metadata?.first_topup_bonus_awarded) return
+    if (!(bonusPoints > 0)) return
 
     const reference = `first_topup_bonus_${account.id}`
     const [existing] = await this.listWalletEntries({ reference })
@@ -332,12 +403,12 @@ class WalletModuleService extends MedusaService({
       status: "completed",
       reference,
       description: "First top-up bonus",
-      metadata: { points: 1000, reason: "first_topup" },
+      metadata: { points: bonusPoints, reason: "first_topup" },
     })
 
     await this.updateWalletAccounts({
       id: account.id,
-      points: bn(points + 1000),
+      points: bn(points + bonusPoints),
       metadata: {
         ...((fresh.metadata as Record<string, unknown> | null) ?? {}),
         first_topup_bonus_awarded: true,

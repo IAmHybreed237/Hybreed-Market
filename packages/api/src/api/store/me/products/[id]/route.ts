@@ -11,11 +11,12 @@ import {
   realHigh,
   withHistory,
   bigChange,
-  AUTO_TTL_DAYS,
   DAY,
   type PriceMeta,
   type GuardError,
+  type GuardCfg,
 } from "../../../../../lib/price-guard"
+import { loadPlatformConfig } from "../../../../../lib/platform-config"
 
 /**
  * The seller's own product detail + instant edits for the mobile app.
@@ -251,9 +252,11 @@ async function maybeSendPriceDropAlert(
   req: MedusaRequest,
   product: { id: string; title: string; handle: string },
   oldPrice: number,
-  newPrice: number
+  newPrice: number,
+  dropRatio = 1.05
 ) {
-  if (!(oldPrice > 0) || !(newPrice > 0) || newPrice >= oldPrice * 0.95) return
+  if (!(oldPrice > 0) || !(newPrice > 0) || newPrice >= oldPrice / dropRatio)
+    return
 
   const productService = req.scope.resolve("product") as any
   const [prod] = await productService.listProducts({ id: product.id })
@@ -419,6 +422,16 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
   // A rejected edit must not leave half-applied state, so the whole
   // request fails on the first problem.
   const now = Date.now()
+  const platform = await loadPlatformConfig(req.scope)
+  const guardCfg: GuardCfg = {
+    minDiscount: platform.price_guard.min_discount,
+    freeRatio: platform.price_guard.free_ratio,
+    maxRatio: platform.price_guard.max_ratio,
+    maxSaleDays: platform.price_guard.max_sale_days,
+    maxSalesPerQuarter: platform.price_guard.max_sales_per_quarter,
+    manualTtlDays: platform.price_guard.manual_ttl_days,
+    realPriceMinDays: platform.price_guard.real_price_min_days,
+  }
   type CompareDecision = {
     compare: number | null
     until: number | null
@@ -469,7 +482,8 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
           typed,
           (variant.metadata ?? {}) as PriceMeta,
           vu.sale_days,
-          now
+          now,
+          guardCfg
         )
         if (!decision.ok) {
           res
@@ -825,12 +839,20 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
         if (decision?.newSale) {
           metadata.sale_windows = [...(metadata.sale_windows ?? []), now]
         }
-        const anchor = realHigh(metadata.price_history, now, 30)
-        const isRealDrop = anchor > 0 && priceNum < anchor * 0.95
+        const anchor = realHigh(
+          metadata.price_history,
+          now,
+          30,
+          platform.price_guard.real_price_min_days
+        )
+        const isRealDrop =
+          anchor > 0 &&
+          priceNum < anchor / platform.price_guard.drop_alert_ratio
         const manualLive = Number(metadata.compare_at_price ?? 0) > 0
         if (isRealDrop && !manualLive) {
           metadata.auto_compare_at_price = anchor
-          metadata.auto_compare_at_until = now + AUTO_TTL_DAYS * DAY
+          metadata.auto_compare_at_until =
+            now + platform.price_guard.auto_ttl_days * DAY
         } else {
           metadata.auto_compare_at_price = ""
           metadata.auto_compare_at_until = ""
@@ -871,7 +893,8 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
         req,
         { id: productId, title: prod.title, handle: prod.handle },
         biggest.oldPrice,
-        biggest.newPrice
+        biggest.newPrice,
+        platform.price_guard.drop_alert_ratio
       ).catch(() => {})
     }
   }

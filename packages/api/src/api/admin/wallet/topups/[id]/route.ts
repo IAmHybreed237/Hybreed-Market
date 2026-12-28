@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { WALLET_MODULE } from "../../../../../modules/wallet/service"
+import { loadPlatformConfig } from "../../../../../lib/platform-config"
 
 /**
  * POST /admin/wallet/topups/:id - approve or reject a top-up request.
@@ -20,6 +21,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     (req.auth_context?.actor_id as string | undefined) ?? undefined
 
   try {
+    const cfg =
+      action === "approve" ? await loadPlatformConfig(req.scope) : null
     const topup =
       action === "approve"
         ? await service.approveTopUp({
@@ -28,6 +31,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
             reviewNote: req.body?.review_note
               ? String(req.body.review_note)
               : undefined,
+            bonusPoints: cfg?.points.first_topup_bonus,
           })
         : await service.rejectTopUp({
             topupId: req.params.id,

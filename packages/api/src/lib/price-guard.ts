@@ -47,11 +47,12 @@ export const activeSaleEnd = (m: PriceMeta | null | undefined, now: number) => {
   return e > now && manualCompare(m, now) > 0 ? e : 0
 }
 
-/** Highest price that was genuinely live (>= 3 days) inside the window. */
+/** Highest price that was genuinely live (>= minDays) inside the window. */
 export const realHigh = (
   history: { p: number; t: number }[] | undefined,
   now: number,
-  windowDays: number
+  windowDays: number,
+  minDays = REAL_PRICE_MIN_DAYS
 ) => {
   const h = history ?? []
   const from = now - windowDays * DAY
@@ -59,7 +60,7 @@ export const realHigh = (
   for (let i = 0; i < h.length; i++) {
     const end = h[i + 1]?.t ?? now
     if (end < from) continue
-    if (end - h[i].t >= REAL_PRICE_MIN_DAYS * DAY) high = Math.max(high, h[i].p)
+    if (end - h[i].t >= minDays * DAY) high = Math.max(high, h[i].p)
   }
   return high
 }
@@ -87,29 +88,48 @@ export const bigChange = (oldPrice: number | undefined, newPrice: number) =>
  * - up to 5x with a limited-time sale window -> allowed (expires with sale)
  * - otherwise rejected with a code the app turns into guidance
  */
+/** Optional overrides from the admin platform settings. */
+export type GuardCfg = {
+  minDiscount?: number
+  freeRatio?: number
+  maxRatio?: number
+  maxSaleDays?: number
+  maxSalesPerQuarter?: number
+  manualTtlDays?: number
+  realPriceMinDays?: number
+}
+
 export const checkCompare = (
   price: number,
   compare: number,
   meta: PriceMeta,
   saleDays: number | undefined,
-  now: number
+  now: number,
+  cfg?: GuardCfg
 ):
   | { ok: true; compare: number | null; until: number | null; saleEnds: number | null; newSale: boolean }
   | { ok: false; error: GuardError } => {
-  if (!(compare >= price * MIN_DISCOUNT)) {
+  const minDiscount = cfg?.minDiscount ?? MIN_DISCOUNT
+  const freeRatio = cfg?.freeRatio ?? FREE_RATIO
+  const maxRatio = cfg?.maxRatio ?? MAX_RATIO
+  const maxSaleDays = cfg?.maxSaleDays ?? MAX_SALE_DAYS
+  const maxSalesPerQuarter = cfg?.maxSalesPerQuarter ?? MAX_SALES_PER_QUARTER
+  const manualTtlDays = cfg?.manualTtlDays ?? MANUAL_TTL_DAYS
+
+  if (!(compare >= price * minDiscount)) {
     return { ok: true, compare: null, until: null, saleEnds: null, newSale: false }
   }
-  const high = realHigh(meta.price_history, now, 90)
-  if (compare <= price * FREE_RATIO || compare <= high) {
+  const high = realHigh(meta.price_history, now, 90, cfg?.realPriceMinDays)
+  if (compare <= price * freeRatio || compare <= high) {
     return {
       ok: true,
       compare,
-      until: now + MANUAL_TTL_DAYS * DAY,
+      until: now + manualTtlDays * DAY,
       saleEnds: null,
       newSale: false,
     }
   }
-  if (compare > price * MAX_RATIO) {
+  if (compare > price * maxRatio) {
     return {
       ok: false,
       error: {
@@ -135,7 +155,7 @@ export const checkCompare = (
     }
   }
   const recent = (meta.sale_windows ?? []).filter((t) => t > now - 90 * DAY)
-  if (recent.length >= MAX_SALES_PER_QUARTER) {
+  if (recent.length >= maxSalesPerQuarter) {
     return {
       ok: false,
       error: {
@@ -145,6 +165,6 @@ export const checkCompare = (
       },
     }
   }
-  const end = now + Math.min(days, MAX_SALE_DAYS) * DAY
+  const end = now + Math.min(days, maxSaleDays) * DAY
   return { ok: true, compare, until: end, saleEnds: end, newSale: true }
 }

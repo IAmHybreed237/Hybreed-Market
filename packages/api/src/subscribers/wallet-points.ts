@@ -1,8 +1,7 @@
 import { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { WALLET_MODULE } from "../modules/wallet/service"
-
-const WALLET_MULTIPLIER = 2
+import { loadPlatformConfig } from "../lib/platform-config"
 
 const toNum = (v: unknown): number => {
   if (v == null) return 0
@@ -49,8 +48,11 @@ export default async function awardOrderPoints({
       String(s?.provider_id ?? "").includes("pp_wallet")
     )
 
+    const cfg = await loadPlatformConfig(container as any)
     const points = Math.floor(
-      (paidTotal / 100) * (walletPaid ? WALLET_MULTIPLIER : 1)
+      (paidTotal / 100) *
+        cfg.points.earn_per_100 *
+        (walletPaid ? cfg.points.wallet_multiplier : 1)
     )
     if (points <= 0) return
 

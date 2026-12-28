@@ -1,11 +1,11 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import {
-  STREAK_DAYS,
   getLoyaltyCustomer,
   loyaltyState,
   readLoyalty,
   saveLoyalty,
 } from "../../../lib/loyalty"
+import { loadPlatformConfig } from "../../../lib/platform-config"
 
 /**
  * GET /store/loyalty - loyalty state for the authenticated customer.
@@ -34,8 +34,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     return
   }
 
-  const streakDay = s.streakDone + 1 > STREAK_DAYS.length ? 1 : s.streakDone + 1
-  const earned = STREAK_DAYS[streakDay - 1]
+  const { loyalty } = await loadPlatformConfig(req.scope)
+  const streakDay =
+    s.streakDone + 1 > loyalty.streak_days.length ? 1 : s.streakDone + 1
+  const earned = loyalty.streak_days[streakDay - 1]
   const next = {
     ...l,
     streakDay,

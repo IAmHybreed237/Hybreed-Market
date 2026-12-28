@@ -1,11 +1,11 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import {
-  TASK_XP,
   getLoyaltyCustomer,
   loyaltyState,
   readLoyalty,
   saveLoyalty,
 } from "../../../../lib/loyalty"
+import { loadPlatformConfig } from "../../../../lib/platform-config"
 
 /**
  * POST /store/loyalty/task { id } - claim XP for a completed task (once per task).
@@ -18,7 +18,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const id = Number((req.body as any)?.id)
-  const xp = TASK_XP[id]
+  const { loyalty } = await loadPlatformConfig(req.scope)
+  const xp = loyalty.task_xp[String(id)]
   if (xp == null) {
     res.status(400).json({ message: "Unknown task" })
     return
